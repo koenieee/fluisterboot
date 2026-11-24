@@ -1,0 +1,19 @@
+# firmware
+firmware/target
+firmware/target-ble
+firmware/.embuild
+firmware/sdkconfig
+firmware/host-tests/target
+firmware/.env
+*.hostbak
+
+# mechaniek
+__pycache__/
+mechaniek/*/referentie/
+mechaniek/stuurkop/print_*/
+
+# lokaal
+/backup
+/.serena
+.pytest_cache/
+firmware/taken/*.log

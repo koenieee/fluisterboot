@@ -1,0 +1,507 @@
+openapi: 3.1.0
+info:
+  title: Fluisterboot API
+  version: "1.0"
+  summary: HTTP-API van de Fluisterboot-firmware (ESP32-S3)
+  description: |
+    De firmware draait een kleine HTTP-server op poort 80, bereikbaar als
+    `http://flstrboot.local/` (mDNS) op het thuisnetwerk, of als
+    `http://192.168.71.1/` op het eigen access point **Fluisterboot**.
+
+    **Wachtwoord.** Alles wat iets verandert vraagt de header `X-Password` met het
+    OTA-wachtwoord van het bouwen (`FLSTR_OTA_PASSWORD` in `firmware/.env`). De oude header
+    `X-OTA-Password` werkt ook. Is er bij het bouwen geen wachtwoord gezet, dan
+    staat alles open; `GET /api/status` meldt dat in `wachtwoord_nodig`.
+    `POST /api/stop` vraagt nooit een wachtwoord: stoppen mag altijd.
+
+    **Wie bestuurt.** Een aangesloten USB-controller gaat altijd voor. Zonder
+    controller volgt de boot `POST /api/besturen`, maar alleen zolang die minstens
+    elke seconde komt (deadman). Valt hij weg, dan gaat het gas naar 0; het roer
+    blijft staan waar het stond.
+
+    **Fouten** komen terug als JSON `{"fout": "..."}` met status 400 (ongeldige
+    invoer) of 401 (wachtwoord). Een JSON-body mag hoogstens 4096 bytes zijn.
+
+    **Bluetooth (BLE).** Dezelfde API, met dezelfde paden en antwoorden, gaat ook via BLE
+    (`firmware/src/ble.rs`, dienst `1b50ca63-672c-40c2-a94c-0f46bcd15559`). Een verzoek is JSON
+    `{"m": "GET"|"POST", "p": "/api/log?na=12", "b": {...}}` op kenmerk `verzoek`; het antwoord
+    `{"code": 200, "json": {...}}` komt als notify op `antwoord`. Beide in stukken van 180 bytes:
+    eerste byte 1 = laatste stuk, 0 = er komt meer. Een gekoppelde telefoon (pincode van het
+    e-paper, KEY2 3 s) geldt als ingelogd; `X-Password` is daar niet nodig. Extra via BLE:
+    `besturen` (2 bytes: stap, roer in %, zonder antwoord) en `status` (compact, 2× per seconde).
+    Alleen via HTTP: de pagina's `/` en `/handleiding`.
+    Het transport (UUID's, koppelen, OTA) voor een app: `docs/api/BLE.md`.
+
+    Bron: `firmware/src/api.rs` (de routes, voor beide), `firmware/src/net.rs` (HTTP). Uitleg van alle instellingen: `docs/INSTELLINGEN.md`.
+servers:
+  - url: http://flstrboot.local
+    description: Thuisnetwerk (mDNS)
+  - url: http://192.168.71.1
+    description: Eigen access point "Fluisterboot"
+
+tags:
+  - name: Pagina's
+  - name: Status
+  - name: Besturen
+  - name: Instellingen
+  - name: Logs
+  - name: Onderhoud
+
+components:
+  securitySchemes:
+    wachtwoord:
+      type: apiKey
+      in: header
+      name: X-Password
+      description: Het OTA-wachtwoord van het bouwen (`FLSTR_OTA_PASSWORD`). Leeg bij het bouwen = geen controle.
+
+  responses:
+    Ok:
+      description: Gelukt
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Ok" }
+    Ongeldig:
+      description: Ongeldige of te grote body, of een waarde buiten de grenzen
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Fout" }
+    GeenToegang:
+      description: "`X-Password` ontbreekt of klopt niet"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Fout" }
+
+  parameters:
+    Na:
+      name: na
+      in: query
+      required: false
+      description: Alleen regels met een nummer vanaf `na`. Gebruik `volgende` uit het vorige antwoord om bij te blijven.
+      schema: { type: integer, minimum: 0, default: 0 }
+
+  schemas:
+    Ok:
+      type: object
+      properties:
+        ok: { type: boolean, const: true }
+      required: [ok]
+
+    Fout:
+      type: object
+      properties:
+        fout: { type: string, examples: ["vooruit: 1 tot 8 stappen"] }
+      required: [fout]
+
+    Status:
+      type: object
+      description: Wat de besturing nu doet. Alles is wat de firmware stuurt, behalve `metingen` en `accu`.
+      properties:
+        bron:
+          type: string
+          enum: [geen, controller, wifi]
+          description: Wie er nu bestuurt
+        controller:
+          type: [string, "null"]
+          description: Naam van de aangesloten USB-controller, of null
+        stap:
+          type: integer
+          description: Gasstap; positief = vooruit, negatief = achteruit, 0 = neutraal
+        gas: { type: integer, minimum: 0, maximum: 100, description: "Gas naar de motorcontroller, %" }
+        richting: { type: string, enum: [vooruit, neutraal, achteruit] }
+        relais: { type: boolean, description: "Relais bekrachtigd (= achteruit)" }
+        roer: { type: integer, minimum: -100, maximum: 100, description: "Gestuurde roerstand, −100 = helemaal links" }
+        servo: { type: boolean, description: "De servo krijgt pulsen (na het opstarten pas bij het eerste commando)" }
+        servo_us: { type: integer, description: "Pulsbreedte naar de servo in µs; 0 = geen puls" }
+        pca: { type: boolean, description: "PCA9685 gevonden" }
+        pca_fouten: { type: integer, description: "Mislukte schrijfacties en afwijkende teruglezingen sinds het opstarten" }
+        wifi:
+          type: [string, "null"]
+          description: '"sta <ip>" op het thuisnetwerk, "ap <ip>" op het eigen access point, null zonder netwerk'
+          examples: ["sta 192.168.1.50"]
+        pad:
+          oneOf:
+            - $ref: "#/components/schemas/Gamepad"
+            - type: "null"
+        profiel: { type: string, description: "Naam van het actieve profiel" }
+        leren: { type: boolean, description: "Toetsen toewijzen loopt: de controller stuurt niet" }
+        metingen:
+          oneOf:
+            - $ref: "#/components/schemas/Metingen"
+            - type: "null"
+          description: null zonder ADS1115
+        accu:
+          oneOf:
+            - $ref: "#/components/schemas/AccuStand"
+            - type: "null"
+          description: null zonder metingen of zonder gekozen accu
+        ventilator: { type: boolean }
+        lus:
+          oneOf:
+            - $ref: "#/components/schemas/LusStand"
+            - type: "null"
+        versie: { type: string, description: "Firmwareversie (git describe)" }
+        uptime_s: { type: integer }
+        ram_intern_vrij: { type: integer, description: "Vrij intern RAM in bytes (zonder PSRAM)" }
+        ram_intern_min: { type: integer, description: "Laagste vrije interne RAM sinds het opstarten, in bytes" }
+        ram_krap: { type: boolean, description: "Intern RAM is sinds het opstarten onder 20 KB geweest (middelste led knippert oranje)" }
+        stacks: { type: object, additionalProperties: { type: integer }, description: "Per taak de krapste vrije stack in bytes (meetversie)" }
+        wachtwoord_nodig: { type: boolean, description: "Of `X-Password` gecontroleerd wordt" }
+        geheimen_in_nvs: { type: boolean, description: "Of api_wachtwoord en (wifi_ssid of ap_wachtwoord ≥ 8) in de NVS staan" }
+
+    Gamepad:
+      type: object
+      description: Ruwe stand van de controller, om toetsen toe te wijzen
+      properties:
+        assen:
+          type: array
+          minItems: 6
+          maxItems: 6
+          description: "HID-assen X, Y, Z, Rx, Ry, Rz (usage 0x30–0x35), −1 … 1; null = die as heeft de controller niet"
+          items: { type: [number, "null"] }
+        hat:
+          type: [integer, "null"]
+          minimum: 0
+          maximum: 7
+          description: "D-pad: 0 = boven, met de klok mee; null = los"
+        knoppen:
+          type: integer
+          description: "Bitmasker: bit n = knop n+1"
+
+    Metingen:
+      type: object
+      properties:
+        accu_v: { type: number, description: "Accuspanning, V" }
+        stroom_a: { type: number, description: "Motorstroom, A; negatief = achteruit" }
+        stroom_vol: { type: boolean, description: "Buiten het meetbereik (~35 A): de echte stroom is groter" }
+        vermogen_w: { type: number }
+        verbruik_ah: { type: number, description: "Verbruikt sinds het opstarten" }
+        temp_c: { type: number }
+        overstroom: { type: boolean, description: "Schakeluitgang van de stroomsensor (staat nu uit, altijd false)" }
+
+    AccuStand:
+      type: object
+      properties:
+        pct: { type: number, description: "Laadtoestand 0–100 %" }
+        bruikbaar_pct: { type: number, description: "0 = op de grens van de soort (lood: half leeg)" }
+        over_ah: { type: number }
+        gem_stroom_a: { type: number, description: "Gemiddelde vaarstroom (tijdconstante 3 min)" }
+        vaartijd_min:
+          type: [integer, "null"]
+          description: null zolang er nog niet gevaren is
+
+    LusStand:
+      type: object
+      description: Duur van een ronde van de besturingslus (20 ms), over de laatste 5 s
+      properties:
+        rondes: { type: integer }
+        gem_ms: { type: number }
+        max_ms: { type: number }
+        delen:
+          type: array
+          items:
+            type: object
+            properties:
+              naam: { type: string, enum: [wachten, verwerken, pca, ads, rest] }
+              gem_ms: { type: number }
+              max_ms: { type: number }
+
+    Toets:
+      description: 'Een knop (`{"knop": 5}`, HID-nummer 1–32) of een stand van het D-pad (`{"hat": 0}`, 0 = boven, met de klok mee tot 7)'
+      oneOf:
+        - type: object
+          properties: { knop: { type: integer, minimum: 1, maximum: 32 } }
+          required: [knop]
+          additionalProperties: false
+        - type: object
+          properties: { hat: { type: integer, minimum: 0, maximum: 7 } }
+          required: [hat]
+          additionalProperties: false
+
+    Profiel:
+      type: object
+      description: Welke toetsen en assen wat doen. Bij meer toetsen per functie is één genoeg (behalve `accu`).
+      properties:
+        naam: { type: string, minLength: 1, maxLength: 24 }
+        gas_op: { type: array, items: { $ref: "#/components/schemas/Toets" }, minItems: 1, maxItems: 4 }
+        gas_neer: { type: array, items: { $ref: "#/components/schemas/Toets" }, minItems: 1, maxItems: 4 }
+        stop: { type: array, items: { $ref: "#/components/schemas/Toets" }, minItems: 1, maxItems: 4 }
+        roer:
+          type: array
+          maxItems: 6
+          items: { type: integer, minimum: 48, maximum: 53 }
+          description: "HID-usages van de roerassen, 0x30 (48) = X … 0x35 (53) = Rz; de grootste uitslag wint"
+        roer_omkeren: { type: boolean }
+        roer_modus: { type: string, enum: [snelheid, terugveer] }
+        centreren: { type: array, items: { $ref: "#/components/schemas/Toets" }, maxItems: 4 }
+        accu:
+          type: array
+          items: { $ref: "#/components/schemas/Toets" }
+          maxItems: 4
+          description: Deze toetsen allemaal tegelijk tonen de accu
+      required: [naam]
+
+    AccuKeuze:
+      type: object
+      properties:
+        naam: { type: string, minLength: 1, maxLength: 20 }
+        soort: { type: string, enum: [lood, lifepo4] }
+        ah: { type: number, minimum: 1, maximum: 1000 }
+      required: [naam, soort, ah]
+
+    Instellingen:
+      type: object
+      description: |
+        Alle instellingen, zoals `GET /api/instellingen` ze geeft (zonder de wachtwoorden).
+        Bij `POST` stuur je alleen de velden die veranderen. Uitleg per veld: `docs/INSTELLINGEN.md`.
+      additionalProperties: false
+      properties:
+        wifi_ssid: { type: string, maxLength: 32 }
+        wifi_wachtwoord: { type: string, maxLength: 64, writeOnly: true }
+        ap_wachtwoord: { type: string, maxLength: 64, writeOnly: true, description: "Korter dan 8 tekens = geen access point" }
+        api_wachtwoord: { type: string, maxLength: 64, writeOnly: true, description: "Wachtwoord voor `X-Password` (de API)" }
+        vooruit: { type: array, items: { type: integer, minimum: 1, maximum: 100 }, minItems: 1, maxItems: 8, default: [20, 40, 60, 80, 100] }
+        achteruit: { type: array, items: { type: integer, minimum: 1, maximum: 100 }, maxItems: 8, default: [20, 40, 60] }
+        relais_pauze_ms: { type: integer, minimum: 100, maximum: 5000, default: 500 }
+        dode_zone: { type: number, minimum: 0, maximum: 0.5, default: 0.12 }
+        roer_snelheid_ms: { type: integer, minimum: 300, maximum: 30000, default: 2000 }
+        servo_midden_us: { type: integer, minimum: 1000, maximum: 2000, default: 1500 }
+        servo_uitslag_us: { type: integer, minimum: 100, maximum: 1000, default: 960, description: "midden ± uitslag moet binnen 500–2500 µs blijven" }
+        servo_omkeren: { type: boolean, default: false }
+        servo_slag_ms: { type: integer, minimum: 300, maximum: 30000, default: 2000 }
+        servo_optrek_ms: { type: integer, minimum: 0, maximum: 5000, default: 500 }
+        servo_rust_ms: { type: integer, description: "0 (altijd vasthouden) of 200–60000", default: 0 }
+        led_helderheid: { type: integer, minimum: 0, maximum: 100, default: 30 }
+        led_omkeren: { type: boolean, default: false }
+        accus: { type: array, items: { $ref: "#/components/schemas/AccuKeuze" }, minItems: 1, maxItems: 8 }
+        accu: { type: string, description: "Naam uit `accus`", default: Vrachtwagen }
+        profielen: { type: array, items: { $ref: "#/components/schemas/Profiel" }, minItems: 1, maxItems: 8 }
+        profiel: { type: string, description: "Naam uit `profielen`", default: Standaard }
+
+paths:
+  /:
+    get:
+      tags: [Pagina's]
+      summary: Webpagina
+      description: Status, besturen via WiFi, instellingen, profielen, firmware uploaden. Zit in de firmware, werkt zonder internet.
+      responses:
+        "200": { description: HTML, content: { text/html: {} } }
+
+  /handleiding:
+    get:
+      tags: [Pagina's]
+      summary: Handleiding voor op het water
+      description: Controller (uit het actieve profiel), knoppen, leds, verbinden en problemen.
+      responses:
+        "200": { description: HTML, content: { text/html: {} } }
+
+  /api/status:
+    get:
+      tags: [Status]
+      summary: Huidige stand
+      description: De webpagina vraagt dit elke seconde.
+      responses:
+        "200":
+          description: Status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Status" }
+
+  /api/besturen:
+    post:
+      tags: [Besturen]
+      summary: Gas en roer via WiFi
+      description: |
+        Werkt alleen zonder USB-controller, en alleen zolang dit minstens elke
+        seconde komt (de webpagina stuurt elke 300 ms). Daarna gas 0.
+        `roer` is via WiFi altijd de stand (los van de roermodus van het profiel);
+        de servo loopt er begrensd heen (`servo_slag_ms`, `servo_optrek_ms`).
+        Een wissel van richting wacht op de relaispauze.
+      security: [{ wachtwoord: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                stap:
+                  type: integer
+                  description: "Gasstap, begrensd op −len(achteruit) … len(vooruit)"
+                roer:
+                  type: number
+                  minimum: -1
+                  maximum: 1
+                  default: 0
+                  description: "Roerstand, −1 = helemaal links (begrensd)"
+              required: [stap]
+            example: { stap: 2, roer: -0.5 }
+      responses:
+        "200": { $ref: "#/components/responses/Ok" }
+        "400": { $ref: "#/components/responses/Ongeldig" }
+        "401": { $ref: "#/components/responses/GeenToegang" }
+
+  /api/stop:
+    post:
+      tags: [Besturen]
+      summary: Noodstop
+      description: Gas meteen 0. Stopt ook het besturen via WiFi en zet testkanalen (`/api/kanaal`) uit. Zonder wachtwoord.
+      responses:
+        "200": { $ref: "#/components/responses/Ok" }
+
+  /api/centreren:
+    post:
+      tags: [Besturen]
+      summary: Roer naar het midden
+      description: Zet de roerstand op 0; de servo loopt er begrensd heen.
+      security: [{ wachtwoord: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/Ok" }
+        "401": { $ref: "#/components/responses/GeenToegang" }
+
+  /api/kanaal:
+    post:
+      tags: [Onderhoud]
+      summary: Eén PCA9685-kanaal testen
+      description: Zet één kanaal direct op een duty, tot de volgende STOP. Voor de werkbank.
+      security: [{ wachtwoord: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                kanaal: { type: integer, minimum: 0, maximum: 15 }
+                duty: { type: integer, minimum: 0, maximum: 4095 }
+              required: [kanaal, duty]
+            example: { kanaal: 13, duty: 4095 }
+      responses:
+        "200": { $ref: "#/components/responses/Ok" }
+        "400": { $ref: "#/components/responses/Ongeldig" }
+        "401": { $ref: "#/components/responses/GeenToegang" }
+
+  /api/instellingen:
+    get:
+      tags: [Instellingen]
+      summary: Alle instellingen (zonder wachtwoorden)
+      responses:
+        "200":
+          description: Instellingen
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Instellingen" }
+    post:
+      tags: [Instellingen]
+      summary: Instellingen wijzigen
+      description: |
+        Alleen de meegegeven velden veranderen. Een onbekend veld of een waarde buiten
+        de grenzen geeft 400 en verandert niets. Lijsten (`vooruit`, `profielen`,
+        `accus`) vervang je in hun geheel. Opgeslagen in NVS; geldt meteen, behalve
+        WiFi-velden (`herstart_nodig`).
+      security: [{ wachtwoord: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Instellingen" }
+            examples:
+              stappen: { summary: Gasstappen, value: { vooruit: [15, 30, 50, 75, 100] } }
+              profiel: { summary: Profiel kiezen, value: { profiel: Stuur } }
+              servo: { summary: Servo afstellen, value: { servo_midden_us: 1520, servo_omkeren: true } }
+      responses:
+        "200":
+          description: Opgeslagen
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  herstart_nodig: { type: boolean, description: "WiFi- of AP-gegevens veranderd: geldt pas na een herstart" }
+        "400": { $ref: "#/components/responses/Ongeldig" }
+        "401": { $ref: "#/components/responses/GeenToegang" }
+
+  /api/leren:
+    post:
+      tags: [Instellingen]
+      summary: Toetsen toewijzen
+      description: Zolang dit herhaald wordt (vervalt na 1 s) stuurt de controller niet; gas uit, roer stil. `pad` in de status toont dan wat er ingedrukt is.
+      security: [{ wachtwoord: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/Ok" }
+        "401": { $ref: "#/components/responses/GeenToegang" }
+
+  /api/log:
+    get:
+      tags: [Logs]
+      summary: Logregels
+      description: De laatste 150 regels van de Rust-logs (de C-logs van ESP-IDF staan alleen op de seriële poort).
+      parameters: [{ $ref: "#/components/parameters/Na" }, { $ref: "#/components/parameters/Max" }]
+      responses:
+        "200":
+          description: Regels
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  regels:
+                    type: array
+                    description: "[nummer, tekst]"
+                    items:
+                      type: array
+                      prefixItems: [{ type: integer }, { type: string }]
+                  volgende: { type: integer, description: "Geef dit mee als `na` bij de volgende vraag" }
+              example: { regels: [[41, "WiFi sta: 192.168.1.50"]], volgende: 42 }
+
+  /api/meetlog:
+    get:
+      tags: [Logs]
+      summary: Meetlog als CSV
+      description: |
+        10 regels per seconde, de laatste 10 minuten. Kolommen:
+        `nr,t_s,accu_v,accu_v_ruw,stroom_a,stroom_a_ruw,gas_pct,stap,relais,roer_pct,servo_us,temp_c`.
+        `_ruw` is de laatste losse ADS1115-meting (ongedempt, laat korte dips zien).
+        Via Bluetooth is `json` in het antwoord dezelfde CSV als tekst.
+      parameters: [{ $ref: "#/components/parameters/Na" }, { $ref: "#/components/parameters/Max" }]
+      responses:
+        "200":
+          description: CSV (als bijlage `meetlog.csv`)
+          content:
+            text/csv:
+              example: |
+                nr,t_s,accu_v,accu_v_ruw,stroom_a,stroom_a_ruw,gas_pct,stap,relais,roer_pct,servo_us,temp_c
+                1200,120.0,12.61,12.60,8.42,8.51,40,2,0,-10,1404,24.5
+
+  /api/herstart:
+    post:
+      tags: [Onderhoud]
+      summary: Herstarten
+      description: Antwoordt meteen en herstart na 2 s.
+      security: [{ wachtwoord: [] }]
+      responses:
+        "200": { $ref: "#/components/responses/Ok" }
+        "401": { $ref: "#/components/responses/GeenToegang" }
+
+  /ota/upload:
+    post:
+      tags: [Onderhoud]
+      summary: Firmware bijwerken (OTA)
+      description: |
+        Body is de app-image (`.bin` uit `firmware/build.sh --build-only`, niet de ELF),
+        hoogstens 4 MB. Tijdens het uploaden staat de USB-poort uit en lopen de leds
+        blauw vol. Daarna herstart; de nieuwe image keurt zichzelf goed zodra het
+        netwerk geprobeerd is, anders valt de bootloader terug op de vorige.
+
+        `curl -H "X-Password: …" --data-binary @flstrboot.bin http://flstrboot.local/ota/upload`
+      security: [{ wachtwoord: [] }]
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+      responses:
+        "200": { description: "Geschreven, herstart volgt", content: { text/plain: { example: "OK: 1342 KB flashed, rebooting" } } }
+        "401": { description: "Wachtwoord fout", content: { text/plain: { example: "Wrong X-Password" } } }
+        "500": { description: "Mislukt (geen app-image, te groot, afgebroken)", content: { text/plain: {} } }

@@ -1,0 +1,3 @@
+# Overschrijft de Xtensa-target uit ../.cargo/config.toml
+[build]
+target = "x86_64-unknown-linux-gnu"

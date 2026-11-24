@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluisterboot: handleiding</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 34rem; padding: 1rem; background: #f4f6f8; color: #222; }
+  h1 { font-size: 1.4rem; margin: 0 0 .5rem; }
+  section { background: #fff; border-radius: .6rem; padding: .8rem 1rem; margin: .8rem 0; box-shadow: 0 1px 3px #0002; }
+  h2 { font-size: 1.05rem; margin: 0 0 .6rem; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { padding: .25rem .3rem .25rem 0; vertical-align: top; text-align: left; }
+  tr + tr td { border-top: 1px solid #eee; }
+  td:first-child { font-weight: bold; width: 32%; }
+  .klein { color: #666; font-size: .9rem; }
+  .led { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; margin-right: .3rem; vertical-align: middle; }
+</style>
+</head>
+<body>
+<h1>Handleiding <a href="/" style="font-size:.9rem;font-weight:normal;float:right">← terug</a></h1>
+
+<section>
+  <h2>Controller <span class="klein" id="profiel"></span></h2>
+  <table id="pad">
+    <tr><td>Gas op</td><td>D-pad ↑ of Y</td></tr>
+    <tr><td>Gas neer</td><td>D-pad ↓ of A</td></tr>
+    <tr><td>Stop</td><td>L of R: gas meteen 0</td></tr>
+    <tr><td>Roer midden</td><td>−</td></tr>
+    <tr><td>Accu tonen</td><td>− en + samen: 8 s peilglas op de leds en % op het scherm</td></tr>
+    <tr><td>Roer</td><td>stick</td></tr>
+  </table>
+  <p class="klein">Gas gaat in stappen: vanuit neutraal eerst vooruit of achteruit, het relais wacht even bij het omkeren. Controller weg: gas uit, het roer blijft staan.</p>
+</section>
+
+<section>
+  <h2>Knoppen op het kastje</h2>
+  <table>
+    <tr><th>Knop</th><th>Kort</th><th>3 s vasthouden</th></tr>
+    <tr><td>knop 1</td><td>QR-code aan/uit</td><td>eigen hotspot "Fluisterboot", tot herstart</td></tr>
+    <tr><td>knop 2</td><td>volgend profiel</td><td>spiekbriefje op het scherm</td></tr>
+    <tr><td>knop 3</td><td>STOP: gas 0</td><td>Bluetooth-koppelmodus (60 s)</td></tr>
+  </table>
+    <p><b>knop 3 10 s vasthouden:</b> herstarten (na 3 s gaat eerst de koppelmodus aan).</p>
+  <p><b>knop 1 + knop 2 samen 5 s:</b> fabrieksinstellingen. Instellingen en profielen worden gewist; de ESP herstart als je beide loslaat.</p>
+  <p><b>knop 1 ingedrukt bij het aanzetten:</b> flashmodus, de controller werkt dan niet.</p>
+  <p class="klein">QR-code en spiekbriefje gaan na 2 minuten vanzelf weg. Het kleurenscherm doet ~25 s over een verversing.</p>
+</section>
+
+<section>
+  <h2>Leds</h2>
+  <table>
+    <tr><td>Roer</td><td>balk vanuit het midden van de spiegel naar de kant van het roer; <span class="led" style="background:#2e7d32"></span>groen vooruit, <span class="led" style="background:#c62828"></span>rood achteruit, wit neutraal. Feller = meer gas</td></tr>
+    <tr><td>Komeet rond</td><td>geen controller en geen WiFi</td></tr>
+    <tr><td>Regenboog</td><td>controller verbindt</td></tr>
+    <tr><td>Peilglas</td><td>accu (− en +): hoe verder naar voren, hoe voller. Groen &gt; 50 %, oranje 20–50 %, rood eronder</td></tr>
+    <tr><td>Paars ademen</td><td>knoppen toewijzen op de webpagina</td></tr>
+    <tr><td>Midden spiegel knippert rood</td><td>PCA9685 weg of een I²C-fout (10 s)</td></tr>
+    <tr><td>3× rood bij opstarten</td><td>herstart na een crash, watchdog of spanningsdip</td></tr>
+    <tr><td>Blauwe balk</td><td>firmware-update bezig; groen = klaar, herstart</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Op het water verbinden</h2>
+  <ol>
+    <li>Houd knop 1 3 s vast: de hotspot "Fluisterboot" gaat aan.</li>
+    <li>Scan de QR op het scherm: de telefoon verbindt.</li>
+    <li>Scan daarna de nieuwe QR: de webpagina opent.</li>
+  </ol>
+  <p class="klein">Thuis zit hij op het thuisnetwerk; de webpagina staat op het adres onder de QR (knop 1).</p>
+</section>
+
+<section>
+  <h2>Problemen</h2>
+  <table>
+    <tr><td>Controller doet niets</td><td>kijk of de regenboog kwam; anders dongle eruit en erin, of knop 3 10 s (herstart)</td></tr>
+    <tr><td>Relais klikt, motor hapert</td><td>kijk in het logboek (webpagina) naar PCA-fouten; dan zit er een storing op I²C</td></tr>
+    <tr><td>Roer staat scheef</td><td>druk − (roer midden)</td></tr>
+    <tr><td>Alles hangt</td><td>knop 3 10 s, of de stroom eraf</td></tr>
+  </table>
+</section>
+
+<script>
+// De controllertabel uit het actieve profiel; zonder verbinding blijven de standaardtoetsen staan
+const HAT = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
+const KNOPNAMEN = { 1: "A", 2: "B", 4: "X", 5: "Y", 7: "L", 8: "R", 9: "ZL", 10: "ZR", 11: "−", 12: "+", 13: "home", 14: "L3", 15: "R3" };
+const ASSEN = { 48: "linkerstick ↔", 49: "Y", 50: "rechterstick ↔", 51: "Rx", 52: "Ry", 53: "Rz" };
+const naam = t => t.knop !== undefined ? (KNOPNAMEN[t.knop] || "knop " + t.knop) : "D-pad " + HAT[t.hat];
+const lijst = (ts, en) => ts.length ? ts.map(naam).join(en) : "–";
+fetch("/api/instellingen").then(r => r.json()).then(i => {
+  const p = i.profielen.find(p => p.naam === i.profiel);
+  if (!p) return;
+  document.getElementById("profiel").textContent = "(profiel " + p.naam + ")";
+  const rij = (wat, uitleg) => "<tr><td>" + wat + "</td><td>" + uitleg + "</td></tr>";
+  document.getElementById("pad").innerHTML =
+    rij("Gas op", lijst(p.gas_op, ", ")) +
+    rij("Gas neer", lijst(p.gas_neer, ", ")) +
+    rij("Stop", lijst(p.stop, ", ") + ": gas meteen 0") +
+    rij("Roer midden", lijst(p.centreren, ", ")) +
+    rij("Accu tonen", lijst(p.accu, " en ") + " samen: 8 s peilglas op de leds en % op het scherm") +
+    rij("Roer", p.roer.map(a => ASSEN[a] || "as " + a).join(" of ") +
+      (p.roer_modus === "terugveer" ? "; loslaten = roer terug naar het midden" : "; loslaten = roer blijft staan"));
+}).catch(() => {});
+</script>
+</body>
+</html>

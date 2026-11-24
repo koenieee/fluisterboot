@@ -1,0 +1,164 @@
+{
+ "vingerafdruk": "9f499aa4bcb27bd2",
+ "datum": "2026-11-23 10:12",
+ "standen": [
+  {},
+  {
+   "dongle": 25
+  },
+  {
+   "dongle": 50.0
+  },
+  {
+   "kajuit": 5
+  },
+  {
+   "kajuit": 20
+  },
+  {
+   "kajuit": 60
+  },
+  {
+   "dek": 5
+  },
+  {
+   "dek": 20
+  },
+  {
+   "dek": 60
+  }
+ ],
+ "botsingen": [],
+ "verwacht": [
+  {
+   "stand": {},
+   "a": "dek",
+   "b": "poortjes",
+   "volume": 6.03,
+   "ok": true
+  },
+  {
+   "stand": {},
+   "a": "kajuit",
+   "b": "schachtkap",
+   "volume": 3.01,
+   "ok": true
+  },
+  {
+   "stand": {},
+   "a": "kajuit",
+   "b": "slede",
+   "volume": 1.44,
+   "ok": true
+  },
+  {
+   "stand": {},
+   "a": "klemraam",
+   "b": "bw_E-paper_2.66_Waveshare",
+   "volume": 3.29,
+   "ok": true
+  },
+  {
+   "stand": {},
+   "a": "knopjes",
+   "b": "bw_EE04_ePaper_board",
+   "volume": 6.15,
+   "ok": true
+  },
+  {
+   "stand": {},
+   "a": "slede",
+   "b": "bw_8BitDo-ontvanger",
+   "volume": 4.2,
+   "ok": true
+  },
+  {
+   "stand": {},
+   "a": "bw_USB-C-stekker_(OTG-kabel)",
+   "b": "bw_EE04_ePaper_board",
+   "volume": 70.21,
+   "ok": true
+  },
+  {
+   "stand": {
+    "kajuit": 5
+   },
+   "a": "dek",
+   "b": "kajuit",
+   "volume": 29.58,
+   "ok": true
+  },
+  {
+   "stand": {
+    "kajuit": 5
+   },
+   "a": "kajuit",
+   "b": "slede",
+   "volume": 1.44,
+   "ok": true
+  },
+  {
+   "stand": {
+    "kajuit": 20
+   },
+   "a": "kajuit",
+   "b": "slede",
+   "volume": 1.44,
+   "ok": true
+  },
+  {
+   "stand": {
+    "kajuit": 60
+   },
+   "a": "kajuit",
+   "b": "slede",
+   "volume": 1.44,
+   "ok": true
+  },
+  {
+   "stand": {
+    "dek": 5
+   },
+   "a": "romp",
+   "b": "dek",
+   "volume": 29.58,
+   "ok": true
+  },
+  {
+   "stand": {
+    "dek": 5
+   },
+   "a": "kajuit",
+   "b": "slede",
+   "volume": 1.44,
+   "ok": true
+  },
+  {
+   "stand": {
+    "dek": 20
+   },
+   "a": "romp",
+   "b": "dek",
+   "volume": 0.47,
+   "ok": true
+  },
+  {
+   "stand": {
+    "dek": 20
+   },
+   "a": "kajuit",
+   "b": "slede",
+   "volume": 1.44,
+   "ok": true
+  },
+  {
+   "stand": {
+    "dek": 60
+   },
+   "a": "kajuit",
+   "b": "slede",
+   "volume": 1.44,
+   "ok": true
+  }
+ ]
+}

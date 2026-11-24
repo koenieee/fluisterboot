@@ -1,0 +1,21 @@
+# XIAO ESP32-S3 Plus: 16 MB flash, 8 MB octal PSRAM
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_USE_MALLOC=y
+
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=16000
+
+# Pad binnen de build-container, zie build.sh
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="/project/partitions.csv"
+CONFIG_PARTITION_TABLE_FILENAME="/project/partitions.csv"
+
+# Nieuwe OTA-image moet zichzelf goedkeuren, anders terug naar de vorige
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
+# Logs over de USB-C zolang die niet in host-modus staat
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+
+# Hub tussen ESP en controllers (dongle + stuur)
+CONFIG_USB_HOST_HUBS_SUPPORTED=y

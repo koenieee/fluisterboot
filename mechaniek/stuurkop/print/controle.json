@@ -1,0 +1,25 @@
+{
+ "status": "botsingen",
+ "model": "f3cd63d295ce12f0",
+ "tijd": "2026-11-23 09:43",
+ "botsingen": [
+  "kantel 0, stuur -75, diepte +0: klem_a x servoschijf: 5 mm3",
+  "kantel 0, stuur +0, diepte +0: klem_a x servoschijf: 5 mm3",
+  "kantel 0, stuur +75, diepte +0: klem_a x servoschijf: 5 mm3",
+  "kantel 0, stuur +0, diepte -60: klem_a x servoschijf: 5 mm3",
+  "kantel 0, stuur +0, diepte -80: klem_a x servoschijf: 5 mm3",
+  "kantel 0, stuur +0, diepte +150: klem_a x servoschijf: 5 mm3",
+  "kantel 45, stuur +0, diepte +0: klem_a x servoschijf: 5 mm3",
+  "kantel 55, stuur +0, diepte +0: klem_a x servoschijf: 5 mm3",
+  "kantel 55, stuur +30, diepte -40: klem_a x servoschijf: 5 mm3",
+  "los, kantel 0, stuur -75: klem_a x servoschijf: 5 mm3",
+  "los, kantel 0, stuur +75: klem_a x servoschijf: 5 mm3",
+  "los, kantel 0, stuur +0: klem_a x servoschijf: 5 mm3",
+  "los, kantel 55, stuur +30: klem_a x servoschijf: 5 mm3",
+  "los, kantel 55, stuur -75: klem_a x servoschijf: 5 mm3",
+  "hendel 50 graden, kantel 0: klem_a x servoschijf: 5 mm3",
+  "hendel 92 graden, kantel 0: klem_a x servoschijf: 5 mm3",
+  "hendel 92 graden, kantel 30: klem_a x servoschijf: 5 mm3",
+  "hendel 92 graden, kantel 55: klem_a x servoschijf: 5 mm3"
+ ]
+}

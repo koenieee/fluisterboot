@@ -1,0 +1,8 @@
+# Vaste versies voor de modellen in mechaniek/ (getest 23-11-2026). Gebruik ./py in de hoofdmap,
+# of: pip install -r mechaniek/requirements.txt
+build123d==0.13.0
+bd_warehouse==0.4.0
+trimesh==5.2.1
+pytest
+# alleen voor stuurkop/scan_zwart.py (3D-scan inlezen) en stuurkop/animatie.py (video):
+#   pillow, matplotlib, vtk
