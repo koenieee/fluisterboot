@@ -1,4 +1,4 @@
-//! API-handlers zonder HTTP of ESP-IDF: voor fase 1 (HTTP) en fase 2 (BLE).
+//! API-handlers zonder HTTP of ESP-IDF: dezelfde voor HTTP (`net.rs`) en Bluetooth (`ble.rs`).
 //!
 //! `net.rs` vertaalt HTTP-verzoeken naar `Verzoek`, roept `verwerk()` aan,
 //! en stuurt het `Antwoord` terug als JSON. `net.rs` zet een `Opdracht` om

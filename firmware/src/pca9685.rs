@@ -115,7 +115,7 @@ impl<'d> Pca9685<'d> {
         self.set_duty(kanaal, tikken.clamp(1, MAX_DUTY - 1))
     }
 
-    /// Kanaal als schakeluitgang (relais, ventilator)
+    /// Kanaal als schakeluitgang (relais)
     pub fn set_digitaal(&mut self, kanaal: u8, hoog: bool) -> Result<()> {
         self.set_duty(kanaal, if hoog { MAX_DUTY } else { 0 })
     }

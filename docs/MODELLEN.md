@@ -76,7 +76,7 @@ midden. Details en ontkoppelen: [`mechaniek/stuurkop/README.md`](../mechaniek/st
 
 ## Bootkastje (`mechaniek/bootkastje/`)
 
-Een bootje van ~23 × 14 cm dat de motorcontroller, de draagprint, de voedingen en de ESP bevat.
+Een bootje van ~23 × 14 cm dat de motorcontroller, de gaatjesprint, de voedingen en de ESP bevat.
 
 | Printdeel | Wat |
 |---|---|

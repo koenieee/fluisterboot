@@ -1,6 +1,6 @@
 //! BLE-kaders: berichten in stukken knippen en weer samenvoegen, verzoeken als
 //! JSON naar `api::verwerk()`, de koppelmodus en de pincode. Zonder ESP-IDF, zodat
-//! het in de host-tests draait. De GATT-dienst zelf komt in taak 2b.
+//! het in de host-tests draait. De GATT-dienst zelf staat in `ble.rs`.
 //!
 //! Een stuk is `[vlag, data...]`: vlag 1 = laatste stuk, 0 = er komt meer.
 

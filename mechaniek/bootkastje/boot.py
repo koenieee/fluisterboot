@@ -1059,7 +1059,7 @@ def led_d(poten=4.0) -> Part:
 
 
 def leds() -> Part:
-    """De 17 WS2812D's op hun plek, in het kokertje van hun poortje (19-10-2026; eerder stukjes strip)."""
+    """De 17 WS2812D's op hun plek, in het kokertje van hun poortje ."""
     op = Pos(0, -POORT[1], 0) * _NAAR_WAND * led_d()
     s = Part()
     for x, y, hk in led_plekken():
@@ -1085,7 +1085,7 @@ def rooster_sleufjes():
 
 
 def kajuit_lucht() -> Part:
-    """Luchtroosters in de zijwanden (14-10-2026: i.p.v. raampjes): per vak twee rijen sleufjes, buiten laag en
+    """Luchtroosters in de zijwanden per vak twee rijen sleufjes, buiten laag en
     binnen 45 graden hoger, door de wand en de band erachter (4 diep), met staafjes ertussen, niet bij het
     klikslot. De warme lucht van de XL4015's gaat via de kajuit eruit. Bakboord is het spiegelbeeld in het
     midden van de kajuit (14-10-2026: Plane.XZ.offset spiegelde om y = -7, de sleuven sneden binnenin)."""
@@ -1744,16 +1744,15 @@ if __name__ == "__main__":
              (sum(xt60_kapjes(), Part()), "xt60kapjes", ZWART, "XT60-klemkapjes (2x)", "Bovenste helft van de kraag "
               "achter de spiegel, los: met twee M3 x 12 op de romp geschroefd klemt hij de XT60 vast. Hij ligt meteen op het "
               "huis met 1,5 ruimte tussen de oren: hoe hard je klemt bepaal je met de schroeven. Print 2x, bovenkant op het bed.", "print"),
-             (delen["dek"] - breekpilaartje("dek"), "dek", ROOD, "Dek met bumper (v2)", "Nieuwe versie (19-10-2026), romp en kajuit blijven gelijk. "
-              "Gaatjesprint (22 hoog) zakt door de vloer, op paaltjes vanaf de onderkant van het dek, op vier pootjes uit de vloer, vast met korte schroefjes in de hoekgaten, kabels gaan eronder door naar de romp. Relais 4 lager in een kuil in de vloer. Geen "
-              "klemlijstjes meer: elke WS2812D zit in zijn poortje, dat je met een schroevendraaiertje in het wrikgleufje "
-              "onder de flens van buiten uitwrikt; de led komt aan zijn draadjes mee naar buiten. Geen steunwand meer: met "
+             (delen["dek"] - breekpilaartje("dek"), "dek", ROOD, "Dek met bumper", "Gaatjesprint (22 hoog) zakt door de vloer, op paaltjes vanaf de onderkant van het dek, op vier pootjes uit de vloer, vast met korte schroefjes in de hoekgaten, kabels gaan eronder door naar de romp. Relais 4 lager in een kuil in de vloer. "
+              "Elke WS2812D zit in zijn poortje, dat je met een schroevendraaiertje in het wrikgleufje "
+              "onder de flens van buiten uitwrikt; de led komt aan zijn draadjes mee naar buiten. Met "
               "de kajuit eraf ligt de ledgang open naar het midden; de band en het dek rond de kajuit printen op support. Rand: 17 leds (7 spiegel, 5 per zijkant), oplopende "
               "verschansing, twee kabelklemmen. De kajuit schuift er naar achter af.", "print"),
              *[(breekpilaartje(n_), f"breek_{n_}", "#ffd600", f"Breekpilaartje {n_} (geel)",
                 "Onder het losse uiteinde van de klikslottong: de tong print dan als brug in plaats van door te zakken. "
                 "Zit in het printbestand vast aan het deel; na het printen losknippen.", "print") for n_ in ("dek", "kajuit")],
-             (delen["kajuit"] - breekpilaartje("kajuit"), "kajuit", WIT, "Kajuit", "Het deksel van het motorkastje op een wand van 12: EE04 (4 hoek- en 3 zijklemmen), scherm "
+             (delen["kajuit"] - breekpilaartje("kajuit"), "kajuit", WIT, "Kajuit", "Op een wand van 12: EE04 (4 hoek- en 3 zijklemmen), scherm "
               "in het dak, knoppen aan de achterkant, dongle voorin. Luchtroosters aan beide kanten (sleufjes van 6 met staafjes). Print met "
               "het dak op het bed.", "print"),
              (sum((l_ for l_, _, _ in kb), Part()), "kajuit_tekst", PINE, "Kajuit: knopnamen (bordje)", "1, 2, 3, RST en 1/0 "
@@ -1765,15 +1764,15 @@ if __name__ == "__main__":
               "veertongetjes drukken het glas 0,4 tegen het venster; een kliktongetje aan elke buitenrand valt in een kuiltje "
               "in het dak. Eruit: de kliktongetjes van onder omlaag drukken. Plat printen, nokjes boven.", "print"),
              (knopjes(), "knopjes", WIT, "Knopjes en schuifje", "Bedienen 1–3 (KEY1–3), RST en de aan/uit-schuif (1/0) van de EE04. "
-              "Het dopje (17-10-2026) gaat van buiten op het staafje, plat in de nagelkuil: zo kan het staafje niet meer draaien en neemt het SW1 mee.", "print"),
+              "Het dopje gaat van buiten op het staafje, plat in de nagelkuil: zo kan het staafje niet meer draaien en neemt het SW1 mee.", "print"),
              (delen["slede"], "slede", ORANJE, "Dongleslede", "Met de 8BitDo-ontvanger, schuift voorin uit de kajuit. "
               "De ontvanger klikt er van boven in (2 klikhaakjes), 4 ribbels klemmen hem, en de lipjes vooraan trekken hem mee uit de bus. "
               "Printen met de buitenkant (kraag, steel en greep in één vlak) op het bed: bijna geen support.", "print"),
-             (delen["hoorn"], "hoorn", WIT, "Luchthoorn (greep)", "Midden op het voordek, i.p.v. de radar (20-10-2026): "
+             (delen["hoorn"], "hoorn", WIT, "Luchthoorn (greep)", "Midden op het voordek: "
               "de ventilator blaast de warme lucht uit de romp door de hoorn naar buiten; bovenin twee monden naar de zijkanten, "
               "met onderin elke mond een drempel tegen spatwater. Hals Ø 24 om vast te pakken; de uitgeschoven slede gaat onder de bochten door. Rechtop printen in één stuk, tree support (boot_hoorn.3mf): 4,3 g, één takje door de hals. "
               "Vast met 3 x M3 van onder het dek in inserts (Ø 4,2).", "print"),
-             (leds(), "leds", "#fafafa", "17 leds (WS2812D-F5, diffuus)", "Losse 5 mm-leds (19-10-2026, eerder stukjes strip): "
+             (leds(), "leds", "#fafafa", "17 leds (WS2812D-F5, diffuus)", "Losse 5 mm-leds: "
               "elk valt van binnen in het kokertje van zijn poortje, platte kant naar de volgende led. Pootjes afknippen en per "
               "led solderen (1 DOUT, 2 5V, 3 GND, 4 DIN); bij de boeg de pootjes langs de wand ombuigen. Ketting: voor "
               "stuurboord -> achter, spiegel rechts -> links, bakboord -> voor.", "koop"),
@@ -1782,7 +1781,7 @@ if __name__ == "__main__":
               "ligt verzonken. Zwart printen en op die hoogte wisselen naar helder PETG: één filamentwissel.", "print"),
              (poortjes(poortje_rand(False)), "poortjes", HELDER, "17 raampjes (helder PETG)", "Eén per led, rondboog (onder recht, boven "
               "rond), van buiten in het gat gedrukt (vier ribbeltjes klemmen). Flens van 2 met acht boutjes en een verdiept glaasje. "
-              "19-10-2026: de prop loopt door als kokertje (Ø 5,2, drie klemribbeltjes) waar de WS2812D van binnen in valt, past in het "
+              "De prop loopt door als kokertje (Ø 5,2, drie klemribbeltjes) waar de WS2812D van binnen in valt, past in het "
               "geprinte dek. Voorkant op het bed, 100% infill: dan strooit het licht mooi door het hele poortje.", "print")]
         otg, dbg = (Pos(DX, DY, KAJUIT_HOOG) * c for c in y_kabel())
         v += [(otg, "otg_kabel", "#ff6f00", "OTG-kabel (route, indicatief)", "Van de USB-C in de XIAO onder het knoppenblok "
@@ -1790,7 +1789,7 @@ if __name__ == "__main__":
               (dbg, "debug_kabel", "#7e57c2", "Debugkabel USB-A (indicatief)", "Splitst af bij de dubbele clip, gaat langs de "
                "achterwand naar een clip achter het scherm en blijft daar binnen liggen.", "koop")]
         for s_, naam, kleur, titel in binnenwerk():
-            v.append((s_, naam, kleur, titel, "Binnenwerk uit het motorkastje.", "binnenwerk"))
+            v.append((s_, naam, kleur, titel, "Binnenwerk.", "binnenwerk"))
         uit = exporteer(v, sys.argv[1], titel="Fluisterboot – bootkastje",
                         sub="Romp met de controller, dek met de ledbumper, kajuit met scherm en knoppen. Dek schuift naar "
                             "voren, kajuit naar achter. Past op een Bambu P1S.")

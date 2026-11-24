@@ -1,7 +1,8 @@
 # AGENTS.md — werkafspraken voor AI-agents (en mensen)
 
-Dit project combineert firmware (Rust, ESP32-S3), geprinte mechaniek (build123d) en een
-schema (EasyEDA Pro). Lees dit voordat je iets verandert. Een map kan een eigen `AGENTS.md`
+Dit project combineert firmware (Rust, ESP32-S3) en geprinte mechaniek (build123d). De
+elektronica zit op een zelf gesoldeerde gaatjesprint met draadjes; de bedrading staat in de
+README (§1, §7, §8). Lees dit voordat je iets verandert. Een map kan een eigen `AGENTS.md`
 hebben met specifieke maten en valkuilen; die gaat voor dit bestand.
 
 ## Kaart
@@ -11,9 +12,9 @@ hebben met specifieke maten en valkuilen; die gaat voor dit bestand.
 | `firmware/` | Rust-firmware (ESP-IDF) + host-tests | `firmware/src/main.rs` (overzicht in de moduledoc) |
 | `mechaniek/stuurkop/` | klem om de motor, servo, rondsel, tandwiel | `stuur_slinger.py`, `README.md`, `AGENTS.md` |
 | `mechaniek/bootkastje/` | behuizing als bootje, met ledbumper | `boot.py`, `README.md` |
-| `hardware/` | schema draagprint (EasyEDA Pro) + scripts | `README.md` §9 in de hoofdmap |
-| `docs/` | handleiding, instellingen, API-spec, modellen | `HANDLEIDING.md`, `INSTELLINGEN.md`, `api/openapi.yaml`, `MODELLEN.md` |
-| `gereedschap/` | servotester (ESP8266), 3D-viewer-export | |
+| `docs/` | handleiding, instellingen, API-spec, Bluetooth-protocol, modellen | `HANDLEIDING.md`, `INSTELLINGEN.md`, `api/openapi.yaml`, `api/BLE.md`, `MODELLEN.md` |
+| `tools/` | `ble_ota.py`: firmware via Bluetooth vanaf de pc | |
+| `gereedschap/` | 3D-viewer-export | |
 
 ## Taal en stijl
 
@@ -36,8 +37,8 @@ cd mechaniek/stuurkop && ../../py stuur_slinger.py              # print/*.stl + 
 cd mechaniek/stuurkop && ../../py stuur_slinger.py --controle   # botsingstest, ~10 min
 cd mechaniek/bootkastje && ../../py boot.py                     # print/*.stl, *.3mf, step/
 
-# documentatiesite
-python3 docs/maak_site.py /tmp/site
+# site voor gh-pages: docs, API, bedienpagina, 3D-viewers, printbestanden, code-docs, firmware
+docs/maak_pages.sh /tmp/site                     # --zonder-firmware slaat de ESP-build over
 ```
 
 ## Firmware
@@ -53,11 +54,24 @@ python3 docs/maak_site.py /tmp/site
 - **Instellingen:** een nieuw veld krijgt een standaardwaarde (`#[serde(default)]`), grenzen in
   `controleer()`, een test, en komt in `docs/INSTELLINGEN.md`, `docs/api/openapi.yaml` en de
   webpagina (`src/web/index.html`). Een oude opslag moet blijven laden.
-- **API:** een route erbij of anders → `docs/api/openapi.yaml` bijwerken.
+- **API:** alle routes staan in `api.rs` en gelden voor HTTP én Bluetooth. Een route erbij of
+  anders → `docs/api/openapi.yaml` bijwerken.
+- **Bluetooth** (`ble.rs`, `ble_kader.rs`, `ble_ota.rs`): elk kenmerk eist een gekoppelde,
+  versleutelde verbinding; koppelen alleen in de koppelmodus (knop 3 3 s) met de pincode op het
+  scherm. Verbinding weg tijdens het sturen = STOP. Verander je het protocol (UUID's, stukken,
+  OTA), werk dan `docs/api/BLE.md`, `src/web/index.html` (`bleTransport`) en `tools/ble_ota.py` mee bij.
+- **RAM:** met WiFi, USB-host en NimBLE blijft er ~60 KB intern RAM over. Taak-stacks blijven
+  intern (in PSRAM crashen ze bij het schrijven naar flash); houd `SPIRAM_MALLOC_ALWAYSINTERNAL`
+  op 4096 (`sdkconfig.ble`). Kijk na een wijziging naar `ram` in de Bluetooth-status.
 - **Knoppen, leds, scherm:** gedrag ook in `docs/HANDLEIDING.md` en `src/web/handleiding.html`.
 - **Pinnen en kanalen** staan op één plek (`src/kanalen.rs`, `src/main.rs`) en in de README.
 - **Ledvolgorde** in `src/leds.rs` hoort bij `led_plekken()` in `mechaniek/bootkastje/boot.py`.
-- Geheimen (WiFi, OTA-wachtwoord) staan alleen in `firmware/.env`; dat bestand komt nooit in git.
+- **Geheimen** (WiFi, AP- en API-wachtwoord) staan alleen in de NVS van de ESP, nooit in de
+  firmware of in git: `flstrboot.bin` is openbaar. Fabrieksinstellingen laten ze staan
+  (`Instellingen::fabriek`). `firmware/.env` (niet in git) heeft alleen het wachtwoord voor `--ota`.
+- **Een nieuwe firmware** keurt zichzelf pas goed na 30 s met netwerk en Bluetooth; na 3 starts
+  zonder dat gaat hij terug naar het vorige slot (`net::proef_rollback`). USB is in de boot niet
+  bereikbaar: een firmware die WiFi én Bluetooth kapotmaakt, krijg je alleen zo terug.
 
 ## Mechaniek (build123d)
 
@@ -83,7 +97,9 @@ python3 docs/maak_site.py /tmp/site
 - **Nieuw onderdeel in de viewer:** kleur, titel, uitleg en groep in de viewer-export, en in de
   sets van `viewer.html`.
 - **Koopdelen:** vereenvoudigde modellen in `mechaniek/bootkastje/onderdelen.py`, STEP's in
-  `koopdelen/`. Originele STEP's van derden horen in `referentie/` (staat in `.gitignore`).
+  `koopdelen/`. Originele STEP's van derden horen in `referentie/` (staat in `.gitignore`): de
+  licentie staat verspreiden niet altijd toe. Waar ze vandaan komen staat in
+  `mechaniek/bootkastje/README.md`.
 
 ## Werkwijze
 
@@ -92,3 +108,5 @@ python3 docs/maak_site.py /tmp/site
 2. Kleine stappen; draai de snelle tests na elke stap.
 3. Commit per afgeronde stap, met de reden en de maat in de boodschap. Alleen je eigen bestanden.
 4. Docs bijwerken in dezelfde commit als de code (zie de lijstjes hierboven).
+5. Docs beschrijven hoe het **nu** is. Wat vroeger anders was hoort in de commitgeschiedenis,
+   niet in README of handleiding; alleen een keuze met een reden (met datum) mag in commentaar.

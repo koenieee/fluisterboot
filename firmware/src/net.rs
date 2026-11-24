@@ -444,7 +444,7 @@ fn server(g: Gedeeld) -> Result<EspHttpServer<'static>> {
     Ok(server)
 }
 
-/// Meetversie (fase 0): vrij intern RAM na een stap bij het opstarten, in `/api/log`
+/// Meetversie: vrij intern RAM na een stap bij het opstarten, in `/api/log`
 pub fn ram_stap(naam: &str) {
     let (vrij, min) = ram_intern();
     log::info!("RAM {naam}: {} KB vrij, laagste {} KB", vrij / 1024, min / 1024);
@@ -455,7 +455,7 @@ pub const RAM_GRENS: usize = 20 * 1024;
 /// Ooit onder [`RAM_GRENS`] sinds het opstarten (leds oranje, `/api/status`)
 pub static RAM_KRAP: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// Meetversie (fase 0): logt elk nieuw laagste punt van het interne RAM (stappen van 1 KB),
+/// Meetversie: logt elk nieuw laagste punt van het interne RAM (stappen van 1 KB),
 /// met de tijd in ms. Zo zie je naast de andere logregels wat het minimum veroorzaakt.
 pub fn ram_bewaker() {
     let gestart = std::thread::Builder::new().stack_size(3 * 1024).spawn(|| {
@@ -479,7 +479,7 @@ pub fn ram_bewaker() {
     }
 }
 
-/// (vrij, laagste ooit) intern RAM in bytes; PSRAM telt niet mee (BLE-proef, fase 0)
+/// (vrij, laagste ooit) intern RAM in bytes; PSRAM telt niet mee
 pub fn ram_intern() -> (usize, usize) {
     use esp_idf_svc::sys::{heap_caps_get_free_size, heap_caps_get_minimum_free_size, MALLOC_CAP_INTERNAL};
     unsafe { (heap_caps_get_free_size(MALLOC_CAP_INTERNAL), heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL)) }

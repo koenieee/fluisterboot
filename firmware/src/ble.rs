@@ -1,4 +1,4 @@
-//! Bluetooth (fase 2–3 uit docs/PLAN-BLUETOOTH.md), standaard in `./build.sh` (zonder: `--geen-ble`).
+//! Bluetooth (docs/BLUETOOTH.md), standaard in `./build.sh` (zonder: `--geen-ble`).
 //!
 //! Eén GATT-dienst; elk kenmerk eist een versleutelde, geauthenticeerde verbinding:
 //!

@@ -4,7 +4,8 @@ Besturing voor een elektrische buitenboordmotor (trollingmotor) met een USB-game
 telefoon. Een **Seeed XIAO ESP32-S3 Plus** op een **XIAO ePaper Display Board EE04** stuurt via
 een **PCA9685** het gas (potmeter-emulatie naar de motorcontroller), een richtingsrelais en een
 servo die met tandwielen de kop van de motor draait. Erbij: een e-paperscherm, een ledbumper
-met 17 leds, accu- en stroommeting, een webpagina met API en OTA-updates.
+met 17 leds, accu- en stroommeting, een webpagina met API, bediening via Bluetooth en
+firmware-updates via WiFi of Bluetooth.
 
 Dit is een momentopname van een hobbyproject; documentatie en code zijn in het Nederlands.
 STEP's van derden (GrabCAD, fabrikanten) staan niet in deze repo.
@@ -18,19 +19,23 @@ mechaniek/           3D-modellen in build123d (Python), zie docs/MODELLEN.md
   stuurkop/          klem om de motor, servo, rondsel en tandwiel
   bootkastje/        behuizing in de vorm van een bootje, met ledbumper
   requirements.txt   vaste versies; ./py draait alles met uv
-hardware/            schema van de draagprint (EasyEDA Pro) en scripts
 docs/
   HANDLEIDING.md     varen, knoppen, scherm, leds, WiFi, webpagina, problemen
   INSTELLINGEN.md    alle instellingen en hoe ze samenwerken
   MODELLEN.md        alle 3D-modellen: printdelen, koopdelen, STEP's, montage
   BESTELLIJST.md     koopdelen
-  api/openapi.yaml   API-spec (OpenAPI 3.1); maak_site.py maakt er een website van
-gereedschap/         servotester (ESP8266), 3D-viewer-export
+  api/openapi.yaml   API-spec (OpenAPI 3.1)
+  maak_pages.sh      bouwt de site (gh-pages): alle docs, API, bedienpagina, 3D-viewers, code-docs, firmware
+  api/BLE.md         het Bluetooth-protocol, voor een app
+  BLUETOOTH.md       ontwerp van Bluetooth, wachtwoorden in de NVS en OTA via Bluetooth
+tools/ble_ota.py     firmware via Bluetooth vanaf de pc
+gereedschap/         3D-viewer-export
 AGENTS.md            werkafspraken voor AI-agents (en mensen)
 ```
 
-**Status (23-11-2026):** firmware, scherm, WiFi, webpagina, API, OTA, leds en metingen werken.
-Op de werkbank getest met relais, gas en servo (B53DHS). De draagprint is nog een gaatjesprint.
+**Status (24-11-2026):** firmware, scherm, WiFi, Bluetooth, webpagina, API, OTA (WiFi en
+Bluetooth), leds en metingen werken; relais, gas en servo (B53DHS) zitten in de boot. De
+elektronica zit op een zelf gesoldeerde gaatjesprint met draadjes; er is geen printplaat.
 
 ---
 
@@ -62,27 +67,25 @@ Uit het schema van het EE04 (blad 5; [wiki](https://wiki.seeedstudio.com/epaper_
 J4 is een niet-bestukte footprint van 2 × 2,54 mm; soldeer er een pin-header in. GPIO41/42 zijn
 geen strapping-pinnen en hun JTAG-functie staat standaard uit.
 
-SDA en SCL zitten op de gaatjesprint andersom ten opzichte van het EasyEDA-schema (dat heeft 41 =
-SCL); de firmware volgt de gaatjesprint (`firmware/src/main.rs`).
-
-### ESP naar draagprint: 4 draden
+### ESP naar de gaatjesprint en de leds: 5 draden
 
 | EE04 | Signaal | Naar |
 |---|---|---|
-| GPIO41 / 42 | `SDA_3V3` / `SCL_3V3` | level shifter (LV) → PCA9685 en ADS1115 aan de 5V-kant |
+| GPIO41 | `SDA_3V3` | level shifter (LV) → PCA9685 en ADS1115 aan de 5V-kant |
+| GPIO42 | `SCL_3V3` | idem |
+| GPIO8 (XIAO pin 10) | leddata | rechtstreeks naar DIN van led 0, niet via de level shifter (§7) |
 | 3V3 | `+3V3` | referentie LV-kant van de level shifter |
 | GND | `GND` | gemeenschappelijke massa |
 
-**Geen 5V van de ESP naar de draagprint.** De 5V op het EE04 is de VBUS van de USB-C. De
-draagprint krijgt een eigen 5V (XL4015, logica); alleen GND wordt gedeeld.
+**Geen 5V van de ESP naar de gaatjesprint.** De 5V op het EE04 is de VBUS van de USB-C. De
+gaatjesprint krijgt een eigen 5V (XL4015, logica); alleen GND wordt gedeeld.
 
 ### PCA9685-kanalen
 
 | Kanaal | Signaal |
 |---|---|
 | 11 | `SERVO` → roerservo (puls, 50 Hz) |
-| 12 | `SPEED_PWM` → RC-filter → potmeter-emulatie van de motorcontroller (J9) |
-| 13 | `VENTILATOR` → gate van een logic-level N-MOSFET (staat altijd hoog) |
+| 12 | `SPEED_PWM` → RC-filter → potmeteringang van de motorcontroller |
 | 14 | `RELAY_PWM` → relaismodule (actief-laag) |
 
 Op de gaatjesprint zit de PCA ondersteboven (groene klem omlaag): pin *n*, geteld vanaf 0 aan de
@@ -101,17 +104,12 @@ firmware draait (een fractie van een seconde; het gas staat dan op 0).
 ## 2. PWM, gasfilter en I²C
 
 **De PCA9685 heeft één frequentie voor alle 16 kanalen**, en die staat voor de servo op 50 Hz.
-Het gas wordt met een RC-filter een gelijkspanning:
+Het gas wordt met een RC-filter van **2k2 / 100 µF** een gelijkspanning: τ 0,22 s, rimpel
+~0,14 V, het gas reageert in ~0,5 s. (10k / 100 µF geeft minder rimpel maar reageert pas na 2–3 s.)
 
-| Filter | τ | Rimpel | Gas reageert |
-|---|---|---|---|
-| 10k / 1 µF (oud, voor 1,5 kHz) | 10 ms | ~1,6 V ✗ | — |
-| 10k / 100 µF | 1 s | ~0,03 V | traag, 2–3 s |
-| **2k2 / 100 µF** (voorkeur) | 0,22 s | ~0,14 V | vlot, ~0,5 s |
-
-**I²C:** op J4 zit 300 pF naar GND (C64/C65, rest van een NFC-filter). Met alleen de 10k van de
-level shifter wordt de stijgtijd ~3 µs; zet daarom **2k2 naar 3V3 op SDA_3V3 en SCL_3V3**
-(~0,5 µs). De bus draait op 50 kHz voor extra marge.
+**I²C:** op J4 zit 300 pF naar GND (C64/C65 op het EE04, rest van een NFC-filter). Daarom zit er
+**2k2 naar 3V3 op SDA_3V3 en SCL_3V3** (stijgtijd ~0,5 µs; met alleen de 10k van de level shifter
+~3 µs). De bus draait op 50 kHz voor extra marge.
 
 ---
 
@@ -175,6 +173,11 @@ firmware/src/
   ads1115.rs      driver ADC (spanning, stroom, temperatuur)
   metingen.rs     omrekenen, laadtoestand en vaartijd
   meetlog.rs      10× per s meetwaarden (10 min) voor /api/meetlog
+  api.rs          alle API-routes, zonder transport: dezelfde voor HTTP en Bluetooth
+  ble.rs          Bluetooth: GATT-dienst, koppelen met pincode, OTA (feature ble)
+  ble_kader.rs    Bluetooth-berichten in stukken, besturen, bevestigen van geavanceerde instellingen
+  ble_ota.rs      firmware via Bluetooth: vensters, gaten, sha256
+  stack.rs        stackgebruik per taak, voor /api/status
   logboek.rs      laatste 150 logregels voor /api/log
   lusduur.rs      duur van de besturingslus per deel, voor /api/status
   leds.rs         ledbumper (WS2812, RMT)
@@ -195,16 +198,18 @@ Geen lokale Xtensa-toolchain nodig: `build.sh` bouwt in de container
 
 ```bash
 cd firmware
-cp .env.example .env          # WiFi en OTA-wachtwoord invullen
+cp .env.example .env          # alleen voor --ota: API-wachtwoord en adres van de boot
 ./build.sh                    # bouwen + via USB flashen + monitor
 ./build.sh --ota              # bouwen + via WiFi naar $FLSTR_HOST
 ./build.sh --ble-ota          # bouwen + via Bluetooth (pc eerst gekoppeld, zie tools/ble_ota.py)
-./build.sh --geen-ble         # zonder Bluetooth (standaard staat BLE aan, sinds 24-11-2026)
+./build.sh --geen-ble         # zonder Bluetooth (standaard staat Bluetooth aan)
 ./build.sh --test             # unit tests op de pc
 ./build.sh --help             # alle vlaggen
 ```
 
-De eerste keer moet via USB; daarna staan WiFi en OTA erop. Alle vlaggen en `.env`-variabelen:
+De eerste keer moet via USB. WiFi-netwerk en wachtwoorden staan niet in de firmware maar in de
+NVS van de ESP: koppel daarna via Bluetooth (knop 3 3 s, pincode op het scherm) en vul ze in op
+de bedienpagina. Zo bevat `flstrboot.bin` geen geheimen. Alle vlaggen en `.env`-variabelen:
 [`docs/INSTELLINGEN.md`](docs/INSTELLINGEN.md) §1.
 
 **Unit tests** staan in de modules zelf (`mod tests`) en draaien via `host-tests/`: gasstappen,
@@ -214,8 +219,10 @@ QR-code, leds, metingen en accu.
 ### Watchdog en OTA
 
 - De besturingslus hangt aan de task-watchdog: 2 s geen ronde = herstart, en `veilige_stand()`.
-- `partitions.csv`: twee app-slots van 4 MB (image ~1,3 MB). Rollback staat aan: een nieuwe image
-  keurt zichzelf pas goed als het netwerk geprobeerd is.
+- `partitions.csv`: twee app-slots van 4 MB (image ~1,8 MB). Een nieuwe image keurt zichzelf pas
+  goed na 30 s met netwerk en Bluetooth. Start hij 3 keer zonder dat te halen (crash, watchdog),
+  dan zet de firmware zelf het vorige slot terug (`net::proef_rollback`; de bootloader doet het
+  niet, want daar staat die van espflash op).
 
 ### Webpagina en API
 
@@ -223,7 +230,10 @@ QR-code, leds, metingen en accu.
   firmware uploaden. Op het eigen access point: `http://192.168.71.1/`.
 - `http://flstrboot.local/handleiding`: handleiding voor op het water (werkt zonder internet).
 - API: [`docs/api/openapi.yaml`](docs/api/openapi.yaml). Alles wat iets verandert vraagt de
-  header `X-Password`; `POST /api/stop` mag altijd.
+  header `X-Password` (`api_wachtwoord`); `POST /api/stop` mag altijd.
+- **Bluetooth:** dezelfde API via een eigen GATT-dienst; een gekoppelde telefoon hoeft geen
+  wachtwoord. De bedienpagina (`firmware/src/web/index.html`, via https van de site) kiest zelf:
+  op http `fetch`, op https Web Bluetooth. Protocol voor een eigen app: [`docs/api/BLE.md`](docs/api/BLE.md).
 
 ```bash
 curl http://flstrboot.local/api/status
@@ -240,11 +250,6 @@ Het roer wordt gedraaid door een **AGFRC B53DHS** (19 kg·cm bij 6 V, 25T-as) op
 de stuurkop (`mechaniek/stuurkop/`). Overbrenging tandwiel 30 : rondsel 26, dus ±75° roer = ±87° servo
 (`servo_uitslag_us` 960). De servo meldt zijn stand niet; de stand is wat hij gestuurd krijgt.
 
-Daarvoor zat er een TK-20MG op. Die liep bij snelle slagen (boven ~1500 µs/s) na enkele tientallen
-slagen vast en kwam pas terug als de voeding eraf ging. Op de servotester met dezelfde voeding
-deed de B53DHS minutenlang `z500` en sprongen zonder problemen: de oorzaak zat in de servo, niet
-in voeding, GND of PCA. De TK-20MG piepte ook bij vasthouden; vandaar `servo_rust_ms`.
-
 **Voeding: UBEC in het servohuis.** Een FEICHAO 8A UBEC (7–25,5 V in, 6 V uit) ligt plat onder de
 servo. Door de wartel gaat een kabel met 3 aders: accu-12 V (achter een zekering van 5 A), GND en
 het signaal van PCA-kanaal 11. De GND van de servo is via de UBEC-min en de accu-min ook de GND
@@ -252,9 +257,6 @@ van de PCA.
 
 **Snelheid.** `servo_slag_ms` staat op 2000 ms per hele slag. De B53DHS kan sneller (op de tester
 0,5 s per halve slag zonder problemen): verlaag in stappen naar ~1000 met een duurtest op de boot.
-
-Een ESP8266-servotester staat in `gereedschap/servotester_esp8266/` (signaal D1/GPIO5, 115200 baud:
-`z500` zigzag, `s500` sprongen, `p1500` vaste puls, `l`/`h` grenzen).
 
 ---
 
@@ -304,41 +306,5 @@ Zonder ADS1115 start alles gewoon; hij wordt elke 5 s opnieuw gezocht.
 
 Laadtoestand en vaartijd: [`docs/INSTELLINGEN.md`](docs/INSTELLINGEN.md) §2.5.
 
-**Ventilator** 30×30×10 (5 V) onder het voordek, blaast door de hoorn naar buiten; staat altijd
-aan. Kanaal 13 staat hoog, zodat een low-side MOSFET (AO3400, AOD4184; geen IRF520) later zonder
-firmwarewijziging kan.
-
----
-
-## 9. Schema in EasyEDA Pro (`hardware/easyeda/`)
-
-`FluisterbootESP32.epro` is de draagprint met de ESP32-aansluiting in plaats van de Raspberry Pi
-(één schema, PCB "PRINTPLAAT"). De PCB is nog niet bijgewerkt vanuit het schema.
-
-| Ref | Wat |
-|---|---|
-| J2 | 1×5 header naar het EE04: `+5V`, `+3V3`, `GND`, `SCL_3V3`, `SDA_3V3` |
-| J1 | 1×3 header, relais: `RELAY_PWM`, `GND`, `+5V` |
-| U5 | level shifter: kanaal 3 SCL, kanaal 4 SDA |
-| P1 | PCA9685 |
-
-Opnieuw genereren uit een EasyEDA-export:
-
-```bash
-hardware/tools/epro_edit.py ~/Downloads/ProPrj_FluisterbootESP32V10.epro hardware/easyeda/FluisterbootESP32.epro
-```
-
----
-
-## 10. Open punten
-
-| # | Punt |
-|---|---|
-| 1 | Draagprint: schema bijwerken (servoheader in plaats van de AQMH-aansluiting J3, gasfilter 2k2/100 µF, 2k2-pull-ups), routeren |
-| 2 | `servo_slag_ms` in stappen naar ~1000 met een duurtest op de boot |
-| 3 | `servo_midden_us` afstellen op de boot |
-| 4 | Ah van de accu's van het etiket overnemen (`accus`) |
-| 5 | Relais trekt kort aan bij power-on (PCA-uitgangen laag na reset); oplossing vraagt een vrije GPIO voor OE |
-| 6 | Webpagina (wens 23-11-2026): ook gas per stap, Beheer (OTA) en het X-Password-veld onder Geavanceerd, of een aparte pagina "Geavanceerd" |
-| 7 | Toegang per instelling (wens 23-11-2026): eenvoudige dingen (dode zone, ledhelderheid, accu) zonder wachtwoord; WiFi, wachtwoorden, servo, OTA alleen met. Pas na de BLE-pincode op het e-paper (fase 3), zodat niemand zomaar kan verbinden |
-| 8 | Webserver-stack (10 KB): bij OTA 3,4 KB gebruikt; eerst `POST /api/instellingen` meten, dan naar ~6 KB |
+**Ventilator** 30×30×10 (5 V) onder het voordek, direct op de 5V-rail: draait altijd en blaast door
+de hoorn naar buiten.

@@ -135,7 +135,6 @@ components:
             - $ref: "#/components/schemas/AccuStand"
             - type: "null"
           description: null zonder metingen of zonder gekozen accu
-        ventilator: { type: boolean }
         lus:
           oneOf:
             - $ref: "#/components/schemas/LusStand"

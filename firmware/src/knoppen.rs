@@ -8,8 +8,9 @@
 //! | KEY1 | 3    | volgend profiel, opgeslagen| spiekbriefje op het scherm | |
 //! | KEY2 | 5    | STOP: gas meteen 0         | koppelmodus (Bluetooth) | herstarten |
 //!
-//! KEY0 en KEY1 samen 5 s vasthouden: fabrieksinstellingen. Gas uit, opslag
-//! gewist, en zodra beide knoppen los zijn een herstart (met KEY0 nog ingedrukt
+//! KEY0 en KEY1 samen 5 s vasthouden: fabrieksinstellingen. Gas uit, alles terug naar
+//! de standaard behalve thuisnetwerk en wachtwoorden (`Instellingen::fabriek`), en
+//! zodra beide knoppen los zijn een herstart (met KEY0 nog ingedrukt
 //! zou hij in de flashmodus opstarten). De korte druk van die twee telt dan niet.
 //!
 //! Bij het opstarten gaat de ESP altijd eerst naar het thuisnetwerk; KEY0 lang zet
@@ -76,8 +77,9 @@ pub fn start(k: Knoppen, tx: Sender<Melding>, opslag: Opslag) -> Result<()> {
                 if fabriek {
                     log::warn!("KEY0 + KEY1: fabrieksinstellingen");
                     let _ = tx.send(Melding::Stop);
-                    if let Err(e) = instellingen::wissen(&opslag.nvs) {
-                        log::warn!("Wissen mislukt: {e:#}");
+                    let nieuw = opslag.inst.lock().unwrap_or_else(|e| e.into_inner()).fabriek();
+                    if let Err(e) = instellingen::opslaan(&opslag.nvs, &nieuw) {
+                        log::warn!("Fabrieksinstellingen opslaan mislukt: {e:#}");
                     }
                     while key0.is_low() || key1.is_low() {
                         std::thread::sleep(PERIODE);

@@ -1,6 +1,6 @@
 # Bootkastje: de behuizing van de Fluisterboot
 
-Het besturingskastje in de vorm van een bootje (sinds 13-10-2026). Romp met de motorcontroller en
+Het besturingskastje in de vorm van een bootje. Romp met de motorcontroller en
 de stekkers in de spiegel; dek met gaatjesprint, relais, XL4015 en een bumper met 17 leds;
 kajuit met het e-paper, de knoppen en de dongleschacht; een hoorn als luchtuitlaat. Het dek schuift
 naar voren van de romp af, de kajuit naar achter van het dek. Past op een Bambu Lab P1S.
@@ -40,7 +40,6 @@ omheen te ontwerpen. Elk model staat met de onderkant van zijn eigen print op z 
 
 | bestand | wat | oorsprong |
 |---|---|---|
-| `carrier.step` | gaatjesprint/draagprint V9, 113,41 × 55,12 × 3,2, met headers | linksonder |
 | `pca9685.step` | Adafruit 815, 62,23 × 25,4 | linksonder, servoheaders langs y = 0 |
 | `levelshifter_4ch.step` | 13,2 × 15,75, BSS138 | midden |
 | `relais_1ch.step` | relaismodule 50 × 26, JQC-3FF | linksonder |
@@ -50,7 +49,7 @@ omheen te ontwerpen. Elk model staat met de onderkant van zijn eigen print op z 
 | `epaper_2in66.step` | Waveshare 2,66": glas, zichtbaar vlak en flex | midden van het glas |
 
 **Gemeten:** PCA9685 en XIAO uit de STEP's van de fabrikant; EE04 uit de KiCad-print van Seeed;
-motorcontroller met de schuifmaat (13-10-2026); de draagprint uit EasyEDA. **Geschat (MEET DIT):**
+motorcontroller met de schuifmaat (13-10-2026). **Geschat (MEET DIT):**
 relaismodule, de hoogte van de onderdelen op het EE04, de flexbreedte van het e-paper.
 
 `referentie/` staat niet in git. Wie het model wil draaien met de gedetailleerde EE04 legt daar:

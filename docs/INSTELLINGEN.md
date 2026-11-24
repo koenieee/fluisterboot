@@ -228,7 +228,7 @@ Switch-pad) telt niet mee; de eerste 200 ms na verbinden worden genegeerd.
 | knop 1 | QR-scherm aan/uit (na 2 min vanzelf weg) | eigen access point aan (tot herstart) + QR om te verbinden |
 | knop 2 | volgend profiel | spiekbriefje op het scherm, met QR naar `/handleiding` |
 | knop 3 | STOP: gas meteen 0 | Bluetooth-koppelmodus (60 s); 10 s: herstarten |
-| knop 1 + knop 2, 5 s | **fabrieksinstellingen**: opslag gewist, herstart na loslaten met de waarden van het bouwen | |
+| knop 1 + knop 2, 5 s | **fabrieksinstellingen**: alles terug naar de standaard behalve `wifi_ssid`, `wifi_wachtwoord`, `ap_wachtwoord` en `api_wachtwoord`; herstart na loslaten | |
 | knop 1 bij het opstarten | flashmodus: USB-C blijft serieel, geen USB-host | |
 
 **QR-code op het scherm** (zonder controller, met netwerk): op het eigen access point zonder
@@ -258,11 +258,10 @@ Deze staan in de code; aanpassen vraagt opnieuw bouwen.
 | Wat | Waarde | Waar |
 |---|---|---|
 | PCA9685-frequentie | 50 Hz (servo) | `firmware/src/kanalen.rs` |
-| PCA-kanalen | 11 servo, 12 gas, 13 ventilator, 14 relais | `firmware/src/kanalen.rs` |
+| PCA-kanalen | 11 servo, 12 gas, 14 relais | `firmware/src/kanalen.rs` |
 | I²C | 50 kHz, GPIO41 = SDA, GPIO42 = SCL | `firmware/src/main.rs` |
 | Besturingslus / watchdog | 20 ms / 2 s | `firmware/src/besturing.rs` |
 | WiFi-deadman | 1 s | `firmware/src/besturing.rs` |
 | Accu tonen | 8 s | `firmware/src/besturing.rs` |
-| Ventilator | altijd aan | `firmware/src/besturing.rs` |
 | Hostnaam / AP-naam / AP-adres | `flstrboot.local` / `Fluisterboot` / 192.168.71.1 | `firmware/src/net.rs` |
 | Logboek / meetlog | 150 regels / 10 min × 10 per s | `firmware/src/logboek.rs`, `src/meetlog.rs` |

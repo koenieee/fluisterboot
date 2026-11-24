@@ -75,8 +75,8 @@ UITLEG = {
              "in het servohuis: korte, dikke draden naar de servo, de 12 V komt door de wartel. Servokabel "
              "inkorten en solderen of met een korte stekker verbinden (22-11-2026).", "koop"),
     "servo": ("Servo B53DHS", "Koopdeel, AGFRC B53DHS (19 kg·cm bij 6 V, titanium tandwielen, alu huis, alleen "
-              "spatdicht; sinds 22-11-2026, de TK-20MG liep vast bij snelle slagen). Hangt aan de flens in het "
-              "servohuis; 0,3 lager dan de TK-20MG omdat hij boven de flens 0,3 hoger is (de pakking vangt het op). "
+              "spatdicht). Hangt aan de flens in het servohuis, 0,3 lager dan het deksel bedoelt omdat hij "
+              "boven de flens 0,3 hoger is (de pakking vangt het op). "
               "Maten uit de maattekening; kabeltule MEET DIT.", "koop"),
     "servoschijf": ("Servoschijf 25T (metaal)", "Koopdeel, TinyTronics: flens Ø 20, 4x M3 op steek Ø 14. Vier zelftappers "
                     "Ø 1,9 van onderaf door de flens tappen zich in de meenemer (steken 9,6 uit); de middenschroef gaat er "

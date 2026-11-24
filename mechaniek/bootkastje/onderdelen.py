@@ -2,8 +2,8 @@
 
     ../../py onderdelen.py
 
-schrijft per onderdeel een STEP naast dit bestand
-(de carrier staat in de ONDERDELEN).
+schrijft per koopdeel een STEP naar koopdelen/. `carrier()` (de oude geprinte
+draagprint) hoort alleen bij het oude motorkastje; in de boot zit een gaatjesprint (kastje.py).
 
 Elk onderdeel heeft z=0 aan de onderkant van zijn eigen print en staat met
 de componenten naar +z. Maten komen uit de gedownloade STEP's in
@@ -367,7 +367,6 @@ ONDERDELEN = {
     "relais_1ch": relais,
     "xl4015": xl4015,
     "motorcontroller_60a": motorcontroller,
-    "carrier": carrier,
 }
 
 

@@ -1,4 +1,4 @@
-//! Firmware bijwerken via Bluetooth (fase 6 uit docs/PLAN-BLUETOOTH.md). Zonder ESP-IDF,
+//! Firmware bijwerken via Bluetooth (docs/BLUETOOTH.md). Zonder ESP-IDF,
 //! zodat het in de host-tests draait; het schrijven naar flash zit in `ble.rs`.
 //!
 //! Verloop, beschreven in `docs/api/BLE.md`:

@@ -52,7 +52,7 @@ pub struct Instellingen {
     pub servo_slag_ms: u32,
     /// Zo lang doet de servo over optrekken van stil tot de snelheid van
     /// `servo_slag_ms`, en net zo lang over afremmen (ook bij omkeren);
-    /// 0 = meteen volle snelheid (07-11-2026: TK-20MG liep vast bij harde omkeringen)
+    /// 0 = meteen volle snelheid
     pub servo_optrek_ms: u32,
     /// Zo lang de roerstand niet verandert, dan gaat de puls uit (servo slap,
     /// geen pieptoon); 0 = altijd vasthouden
@@ -197,7 +197,7 @@ impl Default for Instellingen {
             servo_omkeren: false,
             servo_slag_ms: 2000, // B53DHS: in stappen naar ~1000 met een duurtest (22-11-2026)
             servo_optrek_ms: 500,
-            servo_rust_ms: 0, // B53DHS piept niet bij vasthouden (22-11-2026); TK-20MG had 2000 nodig
+            servo_rust_ms: 0, // de B53DHS piept niet bij vasthouden (22-11-2026)
             led_helderheid: 30,
             led_omkeren: false,
             // MEET DIT: Ah van het etiket; op de webpagina aan te passen
@@ -273,6 +273,19 @@ impl Instellingen {
         self.profielen.iter().find(|p| p.naam == self.profiel).unwrap_or(&self.profielen[0])
     }
 
+    /// Fabrieksinstellingen: alles terug naar de standaard, behalve het thuisnetwerk en de
+    /// wachtwoorden (keuze gebruiker 24-11-2026: die staan alleen in de NVS; zonder kan de
+    /// boot niet meer op WiFi en is er geen hotspot)
+    pub fn fabriek(&self) -> Self {
+        Self {
+            wifi_ssid: self.wifi_ssid.clone(),
+            wifi_wachtwoord: self.wifi_wachtwoord.clone(),
+            ap_wachtwoord: self.ap_wachtwoord.clone(),
+            api_wachtwoord: self.api_wachtwoord.clone(),
+            ..Default::default()
+        }
+    }
+
     /// `api_wachtwoord` niet leeg én (wifi_ssid niet leeg óf ap_wachtwoord ≥ 8 tekens)
     pub fn geheimen_compleet(&self) -> bool {
         !self.api_wachtwoord.is_empty()
@@ -340,18 +353,29 @@ pub fn opslaan(nvs: &EspDefaultNvsPartition, inst: &Instellingen) -> Result<()> 
     Ok(())
 }
 
-/// Fabrieksinstellingen: de opslag weg, na een herstart gelden de waarden van het bouwen
-#[cfg(target_os = "espidf")]
-pub fn wissen(nvs: &EspDefaultNvsPartition) -> Result<()> {
-    let opslag = EspNvs::new(nvs.clone(), NAMESPACE, true)?;
-    opslag.remove(SLEUTEL)?;
-    Ok(())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn fabriek_houdt_netwerk_en_wachtwoorden() {
+        let mut oud = Instellingen::default();
+        oud.wifi_ssid = "thuis".into();
+        oud.wifi_wachtwoord = "w1".into();
+        oud.ap_wachtwoord = "hotspot123".into();
+        oud.api_wachtwoord = "api".into();
+        oud.led_helderheid = 7;
+        oud.servo_midden_us = 1400;
+        let f = oud.fabriek();
+        assert_eq!(
+            (f.wifi_ssid.as_str(), f.wifi_wachtwoord.as_str(), f.ap_wachtwoord.as_str(), f.api_wachtwoord.as_str()),
+            ("thuis", "w1", "hotspot123", "api")
+        );
+        let standaard = Instellingen::default();
+        assert_eq!((f.led_helderheid, f.servo_midden_us), (standaard.led_helderheid, standaard.servo_midden_us));
+        assert_eq!(f.profielen, standaard.profielen);
+    }
 
     #[test]
     fn standaard_is_geldig() {

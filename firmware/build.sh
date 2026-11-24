@@ -80,7 +80,7 @@ in_container() {
   local extra=()
   [ -n "$PORT" ] && extra=(--device="$PORT:$PORT")
   $CONTAINER run --rm --user root --privileged "${extra[@]}" \
-    -e FIRMWARE_VERSION -e FLSTR_WIFI_SSID -e FLSTR_WIFI_PASSWORD -e FLSTR_OTA_PASSWORD -e FLSTR_AP_PASSWORD -e ESP_IDF_SDKCONFIG_DEFAULTS \
+    -e FIRMWARE_VERSION -e ESP_IDF_SDKCONFIG_DEFAULTS \
     -v "$(pwd):/project$VOL_OPT" -w /project "$IMAGE" \
     bash -c "set -e
       export RUSTUP_HOME=/home/esp/.rustup CARGO_HOME=/home/esp/.cargo RUSTUP_TOOLCHAIN=esp
@@ -109,7 +109,7 @@ case $MODE in
     echo "⚡ Flashen via $PORT"
     # espflash staat op de host; dat voorkomt device-doorgifte naar de container
     # Eigen bootloader van ESP-IDF meegeven: die van espflash zelf kent geen rollback
-    # (24-11-2026: rollback-proef bleef hangen in de proefversie, zie docs/PLAN-BLUETOOTH.md fase 6)
+    # (de bootloader van espflash kent geen rollback; zie docs/BLUETOOTH.md)
     espflash flash --port "$PORT" --bootloader "$TARGET/xtensa-esp32s3-espidf/release/bootloader.bin" \
       --partition-table partitions.csv --monitor "$ELF"
     ;;

@@ -1,7 +1,7 @@
 # Handleiding Fluisterboot
 
 Hoe je met de Fluisterboot vaart: aanzetten, de controller, de knoppen op het kastje, het
-scherm, de leds, WiFi en de webpagina, en wat te doen als iets niet werkt.
+scherm, de leds, WiFi, Bluetooth en de webpagina, en wat te doen als iets niet werkt.
 
 De details van elke instelling staan in de [handleiding instellingen](INSTELLINGEN.md); de API in
 de [API-spec](api/openapi.yaml). Op de boot zelf staat een korte versie op
@@ -86,7 +86,7 @@ toont CONTROLLER WEG / GAS UIT. Het roer blijft staan waar het stond.
 
 | Combinatie | Wat |
 |---|---|
-| **knop 1 + knop 2** samen 5 s | **fabrieksinstellingen**: gas uit, alle instellingen en profielen gewist. Na het loslaten herstart de boot met de WiFi-gegevens van het bouwen |
+| **knop 1 + knop 2** samen 5 s | **fabrieksinstellingen**: gas uit, alle instellingen en profielen terug naar de standaard. Thuisnetwerk en wachtwoorden blijven staan. Na het loslaten herstart de boot |
 | **knop 1** vasthouden bij het aanzetten | flashmodus: de USB-C blijft een seriële poort voor de pc. De controller werkt dan niet |
 | **RST** | herstart |
 | **BOOT** (op de XIAO zelf) vasthouden + **RST** | noodflashmodus, als de firmware helemaal niet meer reageert; kastje open |
@@ -169,6 +169,27 @@ Laat je het wachtwoordveld leeg, dan blijft het oude staan.
 **Tip:** de dongle van de controller zendt ook op 2,4 GHz. Haperende WiFi of een mislukte update?
 Houd de dongle uit de buurt van de antenne.
 
+### Bluetooth
+
+Zonder WiFi kan de telefoon ook via Bluetooth bij de boot. Dat gaat met de bedienpagina
+(`bedien.html` op de site van het project, via https) in **Chrome, Edge of Samsung Internet** op
+Android. Firefox en Brave kennen geen Web Bluetooth. Je kunt de pagina op het beginscherm zetten;
+hij werkt dan ook zonder internet.
+
+**De eerste keer koppelen:**
+1. Houd **knop 3 3 s** vast. De koppelmodus staat 60 s aan en het scherm toont een pincode van
+   6 cijfers.
+2. Druk op de pagina op **Verbinden** en kies *Fluisterboot*.
+3. Tik de pincode in als de telefoon erom vraagt.
+
+Daarna verbindt de pagina zelf, ook na verbreken of een firmware-update. Zonder koppelmodus kan
+geen nieuwe telefoon koppelen. Er is één verbinding tegelijk.
+
+Via Bluetooth werkt alles van de webpagina (§8), zonder wachtwoord: wie gekoppeld is, heeft de
+pincode op het scherm gezien. Bij de geavanceerde instellingen (WiFi, wachtwoorden, servo) vraagt
+de pagina eerst of je het zeker weet. Valt de verbinding weg terwijl de telefoon stuurt, dan gaat
+het gas meteen naar 0.
+
 ---
 
 ## 8. De webpagina
@@ -184,9 +205,9 @@ Open `http://flstrboot.local/` (thuis) of `http://192.168.71.1/` (hotspot).
 | **Logboek** | de laatste meldingen van de firmware |
 | **Beheer** | wachtwoord, firmware bijwerken, herstarten |
 
-**Wachtwoord.** Alles wat iets verandert vraagt het wachtwoord dat bij het bouwen is gezet
-(`FLSTR_OTA_PASSWORD`). Vul het één keer in onder *Beheer*; de browser onthoudt het. STOP werkt
-altijd, ook zonder wachtwoord.
+**Wachtwoord.** Via WiFi vraagt alles wat iets verandert het API-wachtwoord (`api_wachtwoord`
+onder *Instellingen*; het staat alleen in de boot). Vul het één keer in onder *Beheer*; de browser
+onthoudt het. STOP werkt altijd, ook zonder wachtwoord. Via Bluetooth is geen wachtwoord nodig.
 
 **Besturen met de telefoon** werkt alleen als er geen controller verbonden is: de controller gaat
 altijd voor. De pagina stuurt elke 0,3 s een commando. Valt de verbinding meer dan 1 s weg
@@ -249,13 +270,16 @@ Vraagt de meetprint (ADS1115 met spannings- en stroomsensor).
 | Roer staat scheef | druk − (roer midden). Blijft het scheef: `servo_midden_us` afstellen (INSTELLINGEN §2.3) |
 | Roer draait de verkeerde kant op | `servo_omkeren` op de webpagina, of *omkeren* in het profiel |
 | Relais klikt, motor hapert | Logboek op de webpagina: PCA-fouten wijzen op een storing op I²C (draadjes, voeding) |
-| Middelste spiegelled knippert rood | PCA9685 niet bereikbaar: verbinding van de draagprint controleren |
+| Middelste spiegelled knippert rood | PCA9685 niet bereikbaar: de I²C-draadjes en de 5 V op de gaatjesprint controleren |
 | Geen hotspot na knop 1 3 s | er is geen AP-wachtwoord van minstens 8 tekens ingesteld |
 | `flstrboot.local` werkt niet | gebruik het IP-adres rechtsonder op het scherm (sommige Android-telefoons kennen `.local` niet) |
 | Webpagina zegt "X-Password" | wachtwoord invullen onder *Beheer* |
 | Leds knipperen willekeurig | slechte verbinding in de ketting: `firmware/build.sh --ledtest` en kijk welke led als eerste verkeerd doet |
 | Alles hangt | knop 3 10 s, RESET, of de stroom eraf |
-| Instellingen helemaal verknoeid | knop 1 + knop 2 5 s: fabrieksinstellingen |
+| Instellingen helemaal verknoeid | knop 1 + knop 2 5 s: fabrieksinstellingen (WiFi en wachtwoorden blijven) |
+| Wachtwoord of WiFi kwijt | via Bluetooth koppelen (§7) en onder *Instellingen* opnieuw invullen |
+| Bluetooth: "Verbinden" vindt niets | Chrome, Edge of Samsung Internet gebruiken, Bluetooth en *Apparaten in de buurt* toestaan; is er al een andere telefoon verbonden? |
+| Bluetooth: koppelen lukt niet | eerst knop 3 3 s (koppelmodus, 60 s); de pincode staat dan op het scherm |
 
 ---
 
@@ -263,6 +287,9 @@ Vraagt de meetprint (ADS1115 met spannings- en stroomsensor).
 
 - **Via WiFi:** op de webpagina onder *Beheer* het bestand `flstrboot.bin` kiezen, of
   `firmware/build.sh --ota` op de pc. De leds lopen blauw vol, daarna groen en een herstart.
-- Start de nieuwe firmware niet goed op, dan valt de boot na een reset vanzelf terug op de vorige.
+- **Via Bluetooth:** op de bedienpagina onder *Beheer* een bestand kiezen of de nieuwste van de
+  site nemen (~1 min), of `firmware/build.sh --ble-ota` op de pc.
+- Een nieuwe firmware keurt zichzelf pas goed na 30 s met netwerk en Bluetooth. Lukt dat
+  3 starts achter elkaar niet, dan start de boot weer de vorige.
 - **Via USB** (de eerste keer, of als WiFi niet werkt): USB-C naar de pc, knop 1 vasthouden en
   RESET, dan `firmware/build.sh`. Bouwen en flashen: zie de README.

@@ -56,11 +56,11 @@ de delen genereert staat in `README.md`; de algemene afspraken in `../../AGENTS.
 - Gemeten maten gaan vóór de 3D-scan. De scan stond scheef en was 2 mm te groot; daarom is de
   ring van het zwarte stuk symmetrisch op `OVAAL` (40,2 × 50,2) en zit de vastzetschroef in het
   midden. Zet een datum bij een gemeten maat.
-- **Klem A en B zijn geprint (12-10-2026, TK-20MG-versie).** Pas de servo aan in het servohuis
+- **Klem A en B zijn geprint (12-10-2026).** Pas de servo aan in het servohuis
   (pakking, randje, wartelhoogte), niet in het deksel: `BOUTEN`, `FLENS_Z`, `SERVO_TOP` en
   `DEKSEL_Z` liggen vast in `tests/test_stuur_slinger.py`. `BAK_X` (en daarmee `BOUTEN`) hangt af
   van `KABEL` en de servomaten.
-- `DEKSEL_SERVO = "TK-20MG"`: deksel (`servodeksel_gaten`), `SERVO_TOP`, `FLENS_Z`, `DEKSEL_Z`,
+- `DEKSEL_SERVO = "TK-20MG"` (de servo waarvoor klem A geprint is; de B53DHS zit erin): deksel (`servodeksel_gaten`), `SERVO_TOP`, `FLENS_Z`, `DEKSEL_Z`,
   `BAK_X`/`BOUTEN` komen daaruit. De echte servo: `SERVO_BODEM`, `S_TOP`, `S_FLENS`. Gebruik voor
   de servo zelf `S_TOP`, niet `SERVO_TOP`.
 - B53DHS boven de flens 11,6 tegen 11,3 ruimte in het deksel: hij zakt 0,3 (pakking onder de

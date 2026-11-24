@@ -114,8 +114,6 @@ pub struct Status {
     pub metingen: Option<Metingen>,
     /// Laadtoestand en vaartijd; `None` zonder metingen of zonder gekozen accu
     pub accu: Option<AccuStand>,
-    /// Ventilator (kanaal 13) aan
-    pub ventilator: bool,
     /// Duur van een ronde van de besturingslus, per deel (src/lusduur.rs); elke 5 s nieuw
     pub lus: Option<LusStand>,
     /// Wat de QR-code op het scherm toont; bevat het AP-wachtwoord
@@ -144,7 +142,6 @@ impl Status {
             leren: false,
             metingen: None,
             accu: None,
-            ventilator: false,
             lus: None,
             koppeling: None,
         }
@@ -152,7 +149,7 @@ impl Status {
 }
 
 /// De besturingslus: elke 20 ms meldingen verwerken, de bron kiezen (controller, WiFi of geen),
-/// gas, relais, roer en ventilator naar de PCA9685 schrijven, één ADS1115-kanaal lezen en de
+/// gas, relais en roer naar de PCA9685 schrijven, één ADS1115-kanaal lezen en de
 /// status, het scherm en de leds bijwerken. Hangt aan de task-watchdog; keert alleen terug bij
 /// een fatale fout.
 pub fn besturen(
@@ -203,9 +200,6 @@ pub fn besturen(
     // Toetscombinatie: sinds wanneer de accu getoond wordt, en of hij vorige ronde ingedrukt was
     let mut accu_tonen: Option<Instant> = None;
     let mut accu_toets = false;
-    // Ventilator: altijd aan (25-10-2026); wat de PCA laatst kreeg (`None` = opnieuw schrijven)
-    let ventilator = true;
-    let mut ventilator_gezet: Option<bool> = None;
     let mut rij = Rij::default();
     let mut lusduur = Lusduur::new();
     loop {
@@ -245,7 +239,6 @@ pub fn besturen(
                         }
                     }
                     vorige = None;
-                    ventilator_gezet = None;
                 }
                 Melding::Kanaal { kanaal, duty } => {
                     log::info!("Test: kanaal {kanaal} (S{}) op {duty}", kanaal + 1);
@@ -321,7 +314,6 @@ pub fn besturen(
                 status.lock().unwrap().pca = true;
                 // Uitvoer opnieuw schrijven
                 vorige = None;
-                ventilator_gezet = None;
             }
         }
         if let Some(pca) = pca.as_mut().filter(|_| nu.duration_since(pca_gecontroleerd) >= PCA_CONTROLE) {
@@ -406,23 +398,6 @@ pub fn besturen(
         accu_toets = combi;
         accu_tonen = accu_tonen.filter(|t| nu.duration_since(*t) < ACCU_TONEN);
 
-        // Ventilator altijd aan (25-10-2026, gebruiker; eerst aan boven 45 °C en uit onder 40 °C, met de
-        // MCP9701). Na een PCA-herstel opnieuw schrijven.
-        if ventilator_gezet != Some(ventilator) {
-            if let Some(pca) = pca.as_mut() {
-                match pca.set_digitaal(kanalen::VENTILATOR, ventilator) {
-                    Ok(()) => {
-                        log::info!("Ventilator aan");
-                        ventilator_gezet = Some(ventilator);
-                    }
-                    Err(e) => {
-                        pca_fouten += 1;
-                        log::warn!("Ventilator: {e:#}");
-                    }
-                }
-            }
-        }
-
         let naam = match bron {
             Bron::Geen if leren.is_some() => Some("toewijzen"),
             Bron::Controller => controller,
@@ -470,7 +445,6 @@ pub fn besturen(
             st.pca_fouten = pca_fouten;
             st.metingen = gemeten_nu;
             st.accu = accu_nu;
-            st.ventilator = ventilator_gezet == Some(true);
             Stand {
                 gas: uit.gas,
                 richting: uit.richting,

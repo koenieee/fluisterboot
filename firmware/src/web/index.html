@@ -187,7 +187,7 @@ function melding(id, tekst, goed) {
 // ── Transport ──
 // Van de ESP zelf (http://flstrboot.local): fetch via WiFi, zoals altijd.
 // Op een https-pagina (de site, telefoon op 4G) mag de browser de ESP niet via http aanroepen
-// (mixed content): dan gaat alles via Web Bluetooth (firmware/src/ble.rs, docs/PLAN-BLUETOOTH.md).
+// (mixed content): dan gaat alles via Web Bluetooth (firmware/src/ble.rs, docs/BLUETOOTH.md).
 const BLE = window.isSecureContext;
 const DIENST = "1b50ca63-672c-40c2-a94c-0f46bcd15559";
 const KENMERK = {
@@ -864,7 +864,7 @@ async function bleFlash(data, naam) {
   }
 }
 
-// De site zet flstrboot.bin en manifest.json naast deze pagina (fase 7 in het plan)
+// De site zet flstrboot.bin en manifest.json naast deze pagina (docs/maak_pages.sh)
 if (BLE) fetch("manifest.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(m => {
   if (!m || !m.versie) return;
   $("site-update").hidden = false;
