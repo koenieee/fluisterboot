@@ -44,7 +44,7 @@ while [ $# -gt 0 ]; do
     --ledtest) LEDTEST=ledtest ;;
     --geen-ble) BLE="" ;;
     --rollback-proef) PROEF=rollback-proef ;;
-    --test) cd "$(dirname "$0")/host-tests" && exec cargo test ;;
+    --test) cd host-tests; exec cargo test ;;   # staat al in firmware/ (cd bovenaan)
     -h|--help) sed -n 2,19p "$0"; exit 0 ;;
     *) echo "Onbekende optie: $1"; exit 1 ;;
   esac
