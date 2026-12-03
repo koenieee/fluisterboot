@@ -5,10 +5,10 @@ modules: [README in de hoofdmap](../README.md) §1–§8; een overzicht van de t
 moduledoc van `src/main.rs`.
 
 ```bash
-cp .env.example .env        # WiFi en OTA-wachtwoord
+cp .env.example .env        # alleen voor --ota/--ble-ota: wachtwoord, adres, MAC
 ./build.sh                  # bouwen (container) + via USB flashen + monitor
 ./build.sh --ota            # via WiFi
-./build.sh --ble-ota        # via Bluetooth (standaard zit BLE erin; --geen-ble zonder)
+./build.sh --ble-ota MAC    # via Bluetooth (standaard zit BLE erin; --geen-ble zonder)
 ./build.sh --test           # host-tests op de pc
 ./build.sh --help           # alle vlaggen
 ```

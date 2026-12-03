@@ -132,6 +132,7 @@ helemaal (even knipperen) tegen inbranden.
 | **peilglas** vanaf de spiegel naar voren (8 s) | accu: hoe verder naar voren, hoe voller. Groen > 50 %, oranje 20–50 %, rood eronder; alleen de middelste rood = leeg |
 | **paars ademen** | toetsen toewijzen op de webpagina; de controller stuurt dan niet |
 | middelste led op de spiegel **knippert rood** | PCA9685 weg of net een I²C-fout (10 s) |
+| middelste led op de spiegel **knippert oranje** | het werkgeheugen (intern RAM) is onder 20 KB geweest; gaat weg na een herstart |
 | **3× rood** bij het opstarten | herstart na een crash, watchdog of spanningsdip |
 | **blauwe balk** loopt rond vol, dan **groen** | firmware-update bezig / klaar, herstart volgt |
 
@@ -289,7 +290,7 @@ Vraagt de meetprint (ADS1115 met spannings- en stroomsensor).
   `firmware/build.sh --ota` op de pc. De leds lopen blauw vol, daarna groen en een herstart.
 - **Via Bluetooth:** op de bedienpagina onder *Beheer* een bestand kiezen of de nieuwste van de
   site nemen (~1 min), of `firmware/build.sh --ble-ota` op de pc.
-- Een nieuwe firmware keurt zichzelf pas goed na 30 s met netwerk en Bluetooth. Lukt dat
+- Een nieuwe firmware keurt zichzelf pas goed als hij ~30 s draait met WiFi of Bluetooth. Lukt dat
   3 starts achter elkaar niet, dan start de boot weer de vorige.
 - **Via USB** (de eerste keer, of als WiFi niet werkt): USB-C naar de pc, knop 1 vasthouden en
   RESET, dan `firmware/build.sh`. Bouwen en flashen: zie de README.

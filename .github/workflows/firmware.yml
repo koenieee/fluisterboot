@@ -1,4 +1,4 @@
-# Firmware: testen op elke push, bouwen en een release maken bij een tag v*.
+# Firmware: testen op elke push; bij een tag v* bouwen, een release maken en de site naar gh-pages zetten.
 name: firmware
 
 on:
@@ -89,6 +89,6 @@ jobs:
           cd site
           git init -q -b gh-pages
           git add -A
-          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \
+          git -c user.name="github-actions" -c user.email="${GITHUB_ACTOR_ID}+${GITHUB_ACTOR}@users.noreply.github.com" \
             commit -qm "Site ${GITHUB_REF_NAME}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages

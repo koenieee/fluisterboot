@@ -85,6 +85,6 @@ RAM staat als `ram` in de Bluetooth-status.
   ~30 s draait met Bluetooth of WiFi aan (`main.rs`, `net::boot_goedkeuren`). Zonder Bluetooth
   én zonder WiFi herstart hij zonder goed te keuren. Een teller in het RTC-geheugen telt de
   starts zonder goedkeuring; bij de 3e zet de firmware zelf het vorige slot terug
-  (`net::proef_rollback`, ~1,5 min). De bootloader doet geen rollback: daar staat die van
-  espflash, en een bootloader gaat niet via OTA. Niet gedekt: een firmware die al crasht vóór
+  (`net::proef_rollback`, ~1,5 min). Dat doet de app, niet de bootloader:
+  op de boot staat de bootloader van espflash (zonder rollback; USB kan in de boot niet). `build.sh` geeft bij flashen via USB wel die van ESP-IDF mee, maar de rollback in de app werkt met beide; een bootloader gaat niet via OTA. Niet gedekt: een firmware die al crasht vóór
   `main`, en uitzetten tussen de starts (dan begint de teller opnieuw).

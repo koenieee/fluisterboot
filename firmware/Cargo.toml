@@ -16,7 +16,7 @@ usb-host = []
 zwartwit = []
 # Waveshares 2,66" zwart-witscherm (SSD1680, 152 × 296) met eigen LUT voor gedeeltelijk
 zw266 = ["zwartwit"]
-# Leds constant vol wit (testen van de bedrading), zie leds.rs
+# 10 s alle leds vol wit, dan een lopend lichtje (2 s per led): bedrading testen, zie leds.rs
 ledtest = []
 # Bluetooth (docs/BLUETOOTH.md): NimBLE naast WiFi en USB-host; standaard in build.sh
 ble = ["dep:esp32-nimble", "dep:sha2"]

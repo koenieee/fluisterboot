@@ -25,7 +25,7 @@ Draaien vanuit deze map (`../../py` haalt de vaste versies van build123d e.d. op
 | Printdelen | `../../py stuur_slinger.py` | `print/`, `step/` (~15 s) |
 | Met botsingstest | `../../py stuur_slinger.py --controle` | plus `step/stuur_slinger.step` en `print/controle.json` (~10 min) |
 | Met de kap | `FLSTR_KAP=1 ../../py stuur_slinger.py` | plus `kap.stl` |
-| Paspoef klem A/B | `../../py klem_proef.py` | `proef/proef_klem_a/b.stl` |
+| Paspoef klem A/B | `../../py klem_proef.py` | `proef/proef_klem_a.stl`, `proef/proef_klem_b.stl` |
 | 3D-viewer | `../../py viewer_export.py UITMAP` | `parts.json`, `geo.txt`, `viewer.html`; bekijken met `python3 -m http.server` |
 | Tests | `../../py -m pytest tests -q` | |
 

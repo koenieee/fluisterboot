@@ -1,4 +1,31 @@
-# Fluisterboot — ESP32-S3-firmware (Rust)
+# Fluisterboot
+
+Stuur je trollingmotor met een gamepad of je telefoon. Een ESP32-S3 (Rust) regelt gas, richting
+en een servo die met tandwielen de kop van de motor draait, in een geprint bootje met e-paper,
+knoppen en een ledbumper.
+
+Dit is een momentopname van een hobbyproject; documentatie en code zijn in het Nederlands.
+STEP's van derden (GrabCAD, fabrikanten) staan niet in deze repo.
+
+**Site: [koenieee.github.io/fluisterboot](https://koenieee.github.io/fluisterboot/)**: bedienen, handleiding en de 3D-modellen in de browser.
+
+| Ik wil… | Hier |
+|---|---|
+| varen en de knoppen leren | [Handleiding](docs/HANDLEIDING.md) |
+| de boot bedienen met de telefoon (Bluetooth) | [Bedienpagina](https://koenieee.github.io/fluisterboot/bedien.html) (Chrome, Edge, Samsung Internet) |
+| gas, roer, servo, WiFi of profielen instellen | [Instellingen](docs/INSTELLINGEN.md) |
+| de 3D-modellen bekijken of printen | [3D-viewers en printbestanden](https://koenieee.github.io/fluisterboot/3d.html), [uitleg per deel](docs/MODELLEN.md) |
+| de onderdelen kopen | [Bestellijst](docs/BESTELLIJST.md) |
+| de firmware bijwerken | [Nieuwste release](https://github.com/koenieee/fluisterboot/releases/latest), of via de bedienpagina ([handleiding §12](docs/HANDLEIDING.md#12-firmware-bijwerken)) |
+| de firmware zelf bouwen | [Firmware](firmware/README.md), kort: `firmware/build.sh --test` en `firmware/build.sh -b` |
+| een eigen app maken | [API (OpenAPI)](docs/api/openapi.yaml), [Bluetooth-protocol](docs/api/BLE.md) |
+| weten hoe het in elkaar zit | dit document hieronder: pinnen, bedrading, PWM, USB-host, servo, leds |
+
+Code: MIT. 3D-modellen: CC BY-SA 4.0 (zie [Licentie](#licentie)).
+
+---
+
+## Techniek
 
 Besturing voor een elektrische buitenboordmotor (trollingmotor) met een USB-gamepad of de
 telefoon. Een **Seeed XIAO ESP32-S3 Plus** op een **XIAO ePaper Display Board EE04** stuurt via
@@ -6,9 +33,6 @@ een **PCA9685** het gas (potmeter-emulatie naar de motorcontroller), een richtin
 servo die met tandwielen de kop van de motor draait. Erbij: een e-paperscherm, een ledbumper
 met 17 leds, accu- en stroommeting, een webpagina met API, bediening via Bluetooth en
 firmware-updates via WiFi of Bluetooth.
-
-Dit is een momentopname van een hobbyproject; documentatie en code zijn in het Nederlands.
-STEP's van derden (GrabCAD, fabrikanten) staan niet in deze repo.
 
 ```
 firmware/            Rust-firmware (ESP-IDF) voor de XIAO ESP32-S3, §5
@@ -201,7 +225,7 @@ cd firmware
 cp .env.example .env          # alleen voor --ota: API-wachtwoord en adres van de boot
 ./build.sh                    # bouwen + via USB flashen + monitor
 ./build.sh --ota              # bouwen + via WiFi naar $FLSTR_HOST
-./build.sh --ble-ota          # bouwen + via Bluetooth (pc eerst gekoppeld, zie tools/ble_ota.py)
+./build.sh --ble-ota MAC      # bouwen + via Bluetooth (pc eerst gekoppeld, zie tools/ble_ota.py)
 ./build.sh --geen-ble         # zonder Bluetooth (standaard staat Bluetooth aan)
 ./build.sh --test             # unit tests op de pc
 ./build.sh --help             # alle vlaggen
@@ -220,9 +244,8 @@ QR-code, leds, metingen en accu.
 
 - De besturingslus hangt aan de task-watchdog: 2 s geen ronde = herstart, en `veilige_stand()`.
 - `partitions.csv`: twee app-slots van 4 MB (image ~1,8 MB). Een nieuwe image keurt zichzelf pas
-  goed na 30 s met netwerk en Bluetooth. Start hij 3 keer zonder dat te halen (crash, watchdog),
-  dan zet de firmware zelf het vorige slot terug (`net::proef_rollback`; de bootloader doet het
-  niet, want daar staat die van espflash op).
+  goed als hij ~30 s draait met WiFi of Bluetooth. Start hij 3 keer zonder dat te halen (crash, watchdog),
+  dan zet de firmware zelf het vorige slot terug (`net::proef_rollback`). Want op de boot staat de bootloader van espflash (zonder rollback; USB kan in de boot niet). `build.sh` geeft bij flashen via USB wel die van ESP-IDF mee, maar de rollback in de app werkt met beide.
 
 ### Webpagina en API
 
@@ -314,4 +337,5 @@ Firmware, scripts en documentatie: [MIT](LICENSE). 3D-modellen en printbestanden
 in `mechaniek/`: [CC BY-SA 4.0](LICENSE-CAD.md).
 
 Kant-en-klare firmware staat bij de [releases](../../releases);
-een tag `v*` bouwt en publiceert hem via GitHub Actions (`.github/workflows/firmware.yml`).
+een tag `v*` bouwt en publiceert hem via GitHub Actions (`.github/workflows/firmware.yml`) en zet
+de site, met dezelfde `flstrboot.bin`, op gh-pages.

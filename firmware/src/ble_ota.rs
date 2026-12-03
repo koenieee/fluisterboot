@@ -13,7 +13,7 @@
 //!
 //! Na de herstart keurt de firmware zichzelf goed als hij ~30 s draait met BLE of WiFi aan
 //! (`ble::start_en_wacht`, `net::boot_goedkeuren`). Start hij 3 keer zonder goedkeuring,
-//! dan zet de app zelf het vorige slot terug (`net::proef_rollback`); de bootloader doet geen rollback.
+//! dan zet de app zelf het vorige slot terug (`net::proef_rollback`); de bootloader op de boot (espflash) doet geen rollback.
 
 use sha2::{Digest, Sha256};
 

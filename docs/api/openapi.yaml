@@ -516,7 +516,7 @@ paths:
         hoogstens 4 MB. Tijdens het uploaden staat de USB-poort uit en lopen de leds
         blauw vol. Daarna herstart. De nieuwe image keurt zichzelf goed als hij ~30 s draait
         met Bluetooth of WiFi aan. Start hij 3 keer zonder goedkeuring, dan zet de firmware
-        zelf de vorige terug (de bootloader doet geen rollback).
+        zelf de vorige terug (dat doet de app, niet de bootloader).
 
         `curl -H "X-Password: …" --data-binary @flstrboot.bin http://flstrboot.local/ota/upload`
       security: [{ wachtwoord: [] }]
@@ -526,7 +526,7 @@ paths:
           application/octet-stream:
             schema: { type: string, format: binary }
       responses:
-        "200": { description: "Geschreven, herstart volgt", content: { text/plain: { example: "OK: 1342 KB flashed, rebooting" } } }
+        "200": { description: "Geschreven, herstart volgt", content: { text/plain: { example: "OK: 1815 KB flashed, rebooting (httpd-stack krapst 6408 B vrij)" } } }
         "401": { description: "Wachtwoord fout", content: { text/plain: { example: "Wrong X-Password" } } }
         "409": { description: "Er loopt al een OTA (via WiFi of Bluetooth)", content: { text/plain: { example: "Er loopt al een OTA (Bluetooth?)" } } }
         "500": { description: "Mislukt (geen app-image, te groot, afgebroken)", content: { text/plain: {} } }

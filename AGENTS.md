@@ -38,7 +38,7 @@ cd mechaniek/stuurkop && ../../py stuur_slinger.py --controle   # botsingstest, 
 cd mechaniek/bootkastje && ../../py boot.py                     # print/*.stl, *.3mf, step/
 
 # site voor gh-pages: docs, API, bedienpagina, 3D-viewers, printbestanden, code-docs, firmware
-docs/maak_pages.sh /tmp/site                     # --zonder-firmware slaat de ESP-build over
+docs/maak_pages.sh /tmp/site                     # --zonder-firmware: geen ESP-build; --firmware PAD.bin: bestaande bin (CI doet dit bij een tag)
 ```
 
 ## Firmware
@@ -69,7 +69,7 @@ docs/maak_pages.sh /tmp/site                     # --zonder-firmware slaat de ES
 - **Geheimen** (WiFi, AP- en API-wachtwoord) staan alleen in de NVS van de ESP, nooit in de
   firmware of in git: `flstrboot.bin` is openbaar. Fabrieksinstellingen laten ze staan
   (`Instellingen::fabriek`). `firmware/.env` (niet in git) heeft alleen het wachtwoord voor `--ota`.
-- **Een nieuwe firmware** keurt zichzelf pas goed na 30 s met netwerk en Bluetooth; na 3 starts
+- **Een nieuwe firmware** keurt zichzelf pas goed als hij ~30 s draait met WiFi of Bluetooth; na 3 starts
   zonder dat gaat hij terug naar het vorige slot (`net::proef_rollback`). USB is in de boot niet
   bereikbaar: een firmware die WiFi én Bluetooth kapotmaakt, krijg je alleen zo terug.
 

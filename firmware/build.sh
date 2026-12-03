@@ -4,13 +4,14 @@
 #   ./build.sh                 bouwen en via USB flashen + monitor
 #   ./build.sh --build-only    alleen bouwen (ELF + .bin voor OTA)
 #   ./build.sh --ota [host]    bouwen en via WiFi uploaden
-#   ./build.sh --ble-ota       bouwen en via Bluetooth flashen (tools/ble_ota.py; pc eerst gekoppeld)
+#   ./build.sh --ble-ota [MAC] bouwen en via Bluetooth flashen (tools/ble_ota.py; pc eerst gekoppeld;
+#                              MAC of FLSTR_BLE_MAC in .env, zie bluetoothctl devices)
 #   ./build.sh --monitor       alleen seriële monitor
 #
 #   Standaard: USB-host aan, Waveshares 2,66" zwart-witscherm en Bluetooth
 #   (features usb-host zw266 ble; sdkconfig.ble erbij, eigen map target-ble/).
 #   ./build.sh --geen-ble      zonder Bluetooth (map target/)
-#   ./build.sh --rollback-proef  keurt zichzelf niet goed: test of de bootloader teruggaat
+#   ./build.sh --rollback-proef  keurt zichzelf niet goed: test of hij na 3 starts teruggaat
 #   ./build.sh --geen-usb-host USB-C blijft seriële poort
 #   ./build.sh --zwartwit      Seeeds 2,9" zwart-witscherm i.p.v. het 2,66" (feature zwartwit)
 #   ./build.sh --vierkleur     Seeeds vierkleurenscherm i.p.v. het 2,66" (geen schermfeature)
@@ -35,7 +36,7 @@ HOST="${FLSTR_HOST:-flstrboot.local}"
 while [ $# -gt 0 ]; do
   case $1 in
     -b|--build-only) MODE=build ;;
-    --ble-ota) MODE=ble-ota ;;
+    --ble-ota) MODE=ble-ota; if [ -n "$2" ] && [[ $2 != -* ]]; then FLSTR_BLE_MAC=$2; shift; fi ;;
     --ota) MODE=ota; if [ -n "$2" ] && [[ $2 != -* ]]; then HOST=$2; shift; fi ;;
     --monitor) MODE=monitor ;;
     --geen-usb-host) USB_HOST="" ;;
@@ -45,7 +46,7 @@ while [ $# -gt 0 ]; do
     --geen-ble) BLE="" ;;
     --rollback-proef) PROEF=rollback-proef ;;
     --test) cd host-tests; exec cargo test ;;   # staat al in firmware/ (cd bovenaan)
-    -h|--help) sed -n 2,19p "$0"; exit 0 ;;
+    -h|--help) sed -n 2,20p "$0"; exit 0 ;;
     *) echo "Onbekende optie: $1"; exit 1 ;;
   esac
   shift
@@ -57,6 +58,7 @@ if [ -n "$BLE" ]; then
   export ESP_IDF_SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.ble"
 fi
 [ "$MODE" = ble-ota ] && [ -z "$BLE" ] && { echo "❌ --ble-ota gaat niet met --geen-ble"; exit 1; }
+[ "$MODE" = ble-ota ] && [ -z "${FLSTR_BLE_MAC:-}" ] && { echo "❌ MAC-adres nodig: --ble-ota AA:BB:.. of FLSTR_BLE_MAC in .env (bluetoothctl devices)"; exit 1; }
 
 FEATURES="$(echo $USB_HOST $SCHERM $LEDTEST $BLE $PROEF)"
 ELF=$TARGET/xtensa-esp32s3-espidf/release/flstrboot
@@ -105,14 +107,14 @@ case $MODE in
     [ -z "$PORT" ] && { echo "❌ Geen seriële poort. Als de USB-host draait: KEY0 vasthouden bij opstarten, of BOOT + RESET"; exit 1; }
     echo "⚡ Flashen via $PORT"
     # espflash staat op de host; dat voorkomt device-doorgifte naar de container
-    # Eigen bootloader van ESP-IDF meegeven: die van espflash zelf kent geen rollback
-    # (de bootloader van espflash kent geen rollback; zie docs/BLUETOOTH.md)
+    # Bootloader van ESP-IDF meegeven (kent rollback); die van espflash zelf niet. De app doet de
+    # rollback ook zelf (net::proef_rollback), dus met beide bootloaders gaat het goed (docs/BLUETOOTH.md)
     espflash flash --port "$PORT" --bootloader "$TARGET/xtensa-esp32s3-espidf/release/bootloader.bin" \
       --partition-table partitions.csv --monitor "$ELF"
     ;;
   ble-ota)
     echo "🔵 OTA via Bluetooth"
-    uv run --with bleak ../tools/ble_ota.py "$BIN"
+    uv run --with bleak ../tools/ble_ota.py "$BIN" "$FLSTR_BLE_MAC"
     ;;
   ota)
     echo "📡 OTA naar http://$HOST/ota/upload"

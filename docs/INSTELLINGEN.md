@@ -21,6 +21,7 @@ In `firmware/`: kopieer `.env.example` naar `.env` en vul in:
 |---|---|---|
 | `FLSTR_OTA_PASSWORD` | alleen voor `./build.sh --ota` (header `X-Password`) | hetzelfde als `api_wachtwoord` op de boot; dat staat in de NVS en wijzig je via de webpagina. Niet ingebakken in de firmware |
 | `FLSTR_HOST` | adres voor `./build.sh --ota` | standaard `flstrboot.local` |
+| `FLSTR_BLE_MAC` | MAC-adres van de boot voor `./build.sh --ble-ota` | `bluetoothctl devices`; of als `--ble-ota AA:BB:…` meegeven |
 
 WiFi-naam en wachtwoorden staan alleen in de NVS van de ESP. Een update (OTA) laat ze staan.
 Wijzigen gaat via de webpagina of `POST /api/instellingen`, met het huidige `X-Password`.
@@ -30,9 +31,9 @@ Vlaggen van `build.sh`:
 | Vlag | Wat |
 |---|---|
 | *(geen)* | bouwen, via USB flashen en de seriële monitor openen |
-| `--build-only` | alleen bouwen: ELF + `.bin` voor OTA |
+| `--build-only`, `-b` | alleen bouwen: ELF + `.bin` voor OTA |
 | `--ota [host]` | bouwen en via WiFi uploaden |
-| `--ble-ota` | bouwen en via Bluetooth flashen (`tools/ble_ota.py`, pc eerst gekoppeld) |
+| `--ble-ota [MAC]` | bouwen en via Bluetooth flashen (`tools/ble_ota.py`, pc eerst gekoppeld; MAC of `FLSTR_BLE_MAC`) |
 | `--monitor` | alleen de seriële monitor |
 | `--test` | unit tests op de pc (`firmware/host-tests/`, geen container nodig) |
 | `--geen-usb-host` | USB-C blijft een seriële poort (geen controllers) |
@@ -40,6 +41,7 @@ Vlaggen van `build.sh`:
 | `--vierkleur` | Seeeds 2,9" vierkleurenscherm (JD79667, ~25 s per verversing) |
 | `--ledtest` | 10 s alle leds vol wit, dan een lopend lichtje (2 s per led) om de ketting te controleren |
 | `--geen-ble` | zonder Bluetooth (bouwt in `target/` in plaats van `target-ble/`) |
+| `--help`, `-h` | alle vlaggen |
 | `--rollback-proef` | firmware die zichzelf nooit goedkeurt: test of de app na 3 starts teruggaat naar de vorige |
 
 ---
@@ -249,6 +251,7 @@ verbonden telefoon de WiFi-gegevens (scannen = verbinden); anders een link naar
 | peilglas vanaf de spiegel (8 s): groen > 50 %, oranje 20–50 %, rood | accu (toets `accu`) |
 | paars ademen | toetsen toewijzen |
 | middelste spiegelled knippert rood | PCA9685 weg of net een I²C-fout |
+| middelste spiegelled knippert oranje | intern RAM is onder 20 KB geweest (tot een herstart) |
 | 3× rood bij het opstarten | herstart na een crash, watchdog of spanningsdip |
 | blauwe balk loopt vol, dan groen | OTA bezig / klaar |
 
