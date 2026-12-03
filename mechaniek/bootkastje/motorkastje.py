@@ -1,14 +1,14 @@
-"""Motorkastje: drie verdiepingen die op elkaar schuiven, hengsel bovenop.
+"""Bouwstenen voor boot.py, als een kastje in drie verdiepingen die op elkaar schuiven.
 
     ../../py motorkastje.py   # controleert alleen de bouwstenen
 
-schrijft onder, midden, deksel, hengsel, schachtkap, slede, knopje en schuifje
-(STEP + STL) en motorkastje_samenstelling.step. Het kastje ligt los in de boot.
+boot.py gebruikt hieruit de zwaluwstaarten, het klikslot, de dongleschacht met de slede,
+de stekkeropeningen en het deksel (de kajuit); de printbestanden maakt boot.py.
 
 Coordinaten: x en y zijn die van kastje.py; z = 0 is de onderkant.
 - 1 onder: dichte bak met de controller op paaltjes, links twee XT60s en een LD16 (alle
   kabels), ventilatie hoog met schuine lamellen (geen afdakjes), rubber voetjes;
-- 2 midden: de bak uit kastje.py (carrier, relais, twee XL4015) met een dikke vloer;
+- 2 midden: de bak uit kastje.py (gaatjesprint, relais, twee XL4015) met een dikke vloer;
 - 3 deksel: het deksel uit kastje.py (e-paper, EE04, knoppen) met de dongleschacht;
 - de verdiepingen schuiven naar rechts van elkaar af: zwaluwstaarten langs de lange
   wanden, de groef is rechts dicht (aanslag bij het inschuiven van rechts naar links);

@@ -1,6 +1,5 @@
-//! Acceptatietest taak 4b: geheimen uit de build (geschreven door Claude, 23-11-2026).
-//! Blijft staan als regressietest (taak 4b is af).
-//! Spec: `taken/TAAK-4b-geheimen-uit-de-build.md`.
+//! Tests dat er geen geheimen in de build zitten: WiFi-naam en wachtwoorden staan alleen in de
+//! NVS, de standaardinstellingen zijn leeg en de fabrieksinstellingen houden ze.
 use crate::instellingen::Instellingen;
 use serde_json::json;
 
@@ -16,7 +15,7 @@ fn eigen() -> Instellingen {
 
 #[test]
 fn default_heeft_geen_geheimen() {
-    // ook als FLSTR_* bij het bouwen in de omgeving staan: die komen niet meer in de code
+    // ook als FLSTR_* bij het bouwen in de omgeving staan: die komen niet in de code
     let d = Instellingen::default();
     assert_eq!(d.wifi_ssid, "");
     assert_eq!(d.wifi_wachtwoord, "");

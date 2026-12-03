@@ -81,7 +81,7 @@ const STAART: u32 = 9;
 pub const REGENBOOG_MS: u32 = 2000;
 const RONDJE_MS: u32 = 1000;
 /// Zo lang mag de controller weg zijn zonder komeet en zonder nieuwe regenboog. De 8BitDo-ontvanger
-/// meldt zich eerst als Switch-pad en ~3 s later opnieuw als X-input (17-10-2026).
+/// meldt zich eerst als Switch-pad en ~3 s later opnieuw als X-input.
 pub const HAPERING_MS: u32 = 5000;
 
 /// Verbinden en weggaan zoals de leds het tonen: een korte onderbreking telt niet.
@@ -311,10 +311,10 @@ mod strip {
     /// Start de strip-thread. Stuur een `Toestand` als er iets verandert.
     pub fn start(pin: Gpio8<'static>) -> Result<Sender<Toestand>> {
         // 10 MHz: 1 tick = 0,1 µs. WS2812B: 0 = 0,3 hoog + 0,9 laag, 1 = 0,9 + 0,3
-        // 17-10-2026: al het RMT-geheugen (4 x 48 bits) voor dit kanaal. Met 48 vulde een interrupt de 408 bits
-        // per beeld in 8 keer bij; kwam die te laat (USB-host, WiFi), dan hield de lijn > 50 µs laag, de leds
-        // sloten het beeld halverwege af en de rest van de bytes kwam bij de eerste leds: random blinkjes.
-        // DMA zou het hele beeld in één keer klaarzetten, maar dan vond de USB-host geen interrupt meer
+        // Al het RMT-geheugen (4 x 48 bits) voor dit kanaal. Met 48 vult een interrupt de 408 bits
+        // per beeld in 8 keer bij; komt die te laat (USB-host, WiFi), dan houdt de lijn > 50 µs laag, de leds
+        // sluiten het beeld halverwege af en de rest van de bytes komt bij de eerste leds: random blinkjes.
+        // DMA zou het hele beeld in één keer klaarzetten, maar dan vindt de USB-host geen interrupt
         // (ESP_ERR_NOT_FOUND).
         let mut kanaal = TxChannelDriver::new(
             pin,

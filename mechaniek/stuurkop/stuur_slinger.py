@@ -1,4 +1,4 @@
-"""Stuurkop van de Fluisterboot: een servo (AGFRC B53DHS, sinds 22-11-2026) draait via een
+"""Stuurkop van de Fluisterboot: een servo (AGFRC B53DHS) draait via een
 rondsel (26) en een tandwiel (30) de as van een trollingmotor (RTR-Tech BF33, model in
 fluistermotor.py). Alles om de as en om de koker is in twee helften gedeeld die je er omheen zet
 en met bouten aan elkaar zet: over de as schuiven kan niet (kop en motor zitten ervoor).
@@ -19,21 +19,20 @@ Printdelen (print/ en step/, al in printligging):
 - tandwiel_a/b: 30 tanden (Ø 64, past binnen de bak bij kantelen), gedeeld door twee tandholtes. Twee M6-bouten dwars
   door de naaf trekken de helften om de as; tussen de helften blijft 1 mm
   spleet, zodat ze klemmen (de bore heeft 0,4 mm speling). Boven de naaf een
-  kraag van 12 mm met de oude sterschroef (M6) radiaal erdoor (helft b, -y, recht
+  kraag van 12 mm met de sterschroef van de originele hoogteklem (M6) radiaal erdoor (helft b, -y, recht
   tegenover het rondsel). De moer zit in een sleuf aan de binnenkant, vlak
   bij de as (van boven in te schuiven): aandraaien trekt de moer tegen 7 mm
   kraagwand in plaats van hem eruit te trekken. Hoogte
   verstellen: bouten 1-2 slagen los en de knop los, schuiven, eerst de knop
   vast en dan de bouten. Het tandwiel rust op de glijheuvel en draagt zo de
-  as, zoals het sterknopblok nu. Bovenop de kraag een pijl op de naad,
+  as. Bovenop de kraag een pijl op de naad,
   naar de helmstokkant: elke helft de helft ervan. Met de motor recht wijst
   hij naar het merkteken op de klem (van boven te zien);
-- glijheuvel onder het tandwiel (04-10-2026, in plaats van een
-  rollenlager of losse ring): bovenop klem A en B elk een halve ring
+- glijheuvel onder het tandwiel (geen rollenlager of losse ring): bovenop klem A en B elk een halve ring
   (halve maan) met afgeronde randen, uit één stuk met de klem; naar de
   naad loopt hij geleidelijk af tot de klem, het hoogste punt ligt midden
   op elke helft. Het tandwiel
-  glijdt erover met wat vet, zoals vroeger op het sterknopblok;
+  glijdt erover met wat vet;
 - klem_a/b: ovale klem om het zwarte stuk, zie klem_helften() voor hoe hij
   vastzit (M5-bouten, de bestaande vastzetschroef door een lip, parkers).
   Binnenin 1,5 mm fietsbinnenband. Merkteken (V-groef) op de kop van de
@@ -187,7 +186,7 @@ NAAF = (WIEL[1], WIEL[1] + 18)
 KRAAG = (NAAF[1], NAAF[1] + 12)       # hoogteklem: kraag op de naaf met de sterknop erdoor
 SPEL = 0.4                            # speling van de bore om de as
 KNOP_Z = (KRAAG[0] + KRAAG[1]) / 2    # hoogte van de sterknop-as
-# de sterschroef van de oude hoogteklem wordt hergebruikt: draad Ø 5,8 (M6),
+# de sterschroef van de originele hoogteklem: draad Ø 5,8 (M6),
 # 20 lang onder de knop, moer 9,8 sleutelmaat (gemeten 02-10-2026)
 KNOP_DRAAD, KNOP_LENGTE = 5.8, 20.0
 KNOP_GAT = 3.15                       # radiaal schroefgat Ø 6,3
@@ -214,7 +213,7 @@ SERVOS = {
     "TK-20MG": dict(huis=(40.0, 20.5, 35.8), as_=10.0, flens=(54.0, 2.5, 25.5),
                     oren_gat=(48.0, 10.0, 2.15), naaf=(7.0, 2.0), spie=(2.95, 6.5),
                     kabel=(7.0, 2.0, 7.3, 10.8)),
-    # AGFRC B53DHS (sinds 22-11-2026; de TK-20MG latchte bij snelle slagen): 19 kg·cm bij 6 V,
+    # AGFRC B53DHS (de servo die erin zit): 19 kg·cm bij 6 V,
     # titanium tandwielen, alu huis, alleen spatdicht, 180 graden over 500-2500 µs. Maten uit de
     # maattekening (scan 22-11-2026): huis 40 x 20 x 42,3, oren 54 lang, onderkant flens 30,7 boven
     # de onderkant, flens 2,5, gaten Ø 4,5 op 48 x 10, as 10,2 van de kopse kant (9,8 uit het midden).
@@ -226,9 +225,9 @@ SERVOS = {
                    oren_gat=(48.0, 10.0, 2.25), naaf=(5.8, 1.3), spie=(2.96, 5.4),
                    kabel=(6.0, 5.5, 1.8, 0.0)),
 }
-# klem A met het servodeksel is geprint voor de TK-20MG (12-10-2026): deksel, boutgaten en de
-# buitenmaat van de bak komen altijd uit die maten; alleen de servo zelf en de binnenkant van de bak
-# volgen SERVO_TYPE (FLSTR_SERVO=TK-20MG geeft de oude servo, naar print_tk20mg/)
+# klem A past op het deksel van de TK-20MG; de B53DHS zit erin. Deksel, boutgaten en de
+# buitenmaat van de bak komen altijd uit de TK-20MG-maten; alleen de servo zelf en de binnenkant van de bak
+# volgen SERVO_TYPE (FLSTR_SERVO=TK-20MG geeft de variant met de TK-20MG, naar print_tk20mg/)
 DEKSEL_SERVO = "TK-20MG"
 STANDAARD_SERVO = "B53DHS"
 SERVO_TYPE = os.environ.get("FLSTR_SERVO", STANDAARD_SERVO)
@@ -267,8 +266,8 @@ FLENS = _s["flens"]                   # lengte over de oren, dikte, hoogte van d
 OREN_GAT = _s["oren_gat"]             # gatafstand langs, dwars, Ø/2 (voor de meegeleverde schroefjes)
 SERVO_NAAF = _s["naaf"]               # ronde verhoging om de as: straal, hoogte
 SPIE = _s["spie"]                     # 25T Futaba-as: straal, hoogte boven het huis
-# zesarmig armpje (Futaba-maat, uit de doos; sinds 03-11-2026 vervangen door de servoschijf, maar
-# ARM_NAAF/ARM_DIK bepalen nog SERVO_TOP en de hoogte van het geprinte deksel): MEET DIT
+# zesarmig armpje (Futaba-maat, uit de doos; niet gebruikt, de servoschijf zit erop, maar
+# ARM_NAAF/ARM_DIK bepalen SERVO_TOP en de hoogte van het geprinte deksel): MEET DIT
 ARM_R, ARM_B, ARM_DIK = 19.0, (6.5, 4.5), 2.2          # tot de punt, breedte voet/punt, dikte
 ARM_NAAF = (5.75, 4.3, 2.0)           # naaf: straal, onder de armen, boven de armen
 ARM_GATEN = (7.4, 10.4, 13.4)          # gaatjes per arm: buitenste gemeten 04-10-2026, de andere twee MEET DIT
@@ -358,7 +357,7 @@ UBEC_LAAG = UBEC[2] + UBEC_KABEL
 UBEC_Y = UBEC[1] / 2 + 0.5            # halve breedte van de UBEC-laag (wand blijft 2,5)
 BAK_Z = (SERVO_BODEM - 0.5 - UBEC_LAAG - 4, FLENS_Z[0] - PAKKING)                        # bodem 4 dik
 # de bak is dieper dan met de TK-20MG: de moeren van de M3x40 zitten in een zeskant koker van onderaf,
-# op dezelfde hoogte als in het oude huis (moer bovenaan de koker), zodat de M3x40 blijven passen
+# op dezelfde hoogte als in het huis voor de TK-20MG (moer bovenaan de koker), zodat de M3x40 passen
 DEKSEL_Z = (FLENS_Z[0], SERVO_TOP + 3.5)
 MOER_TOP = D_BODEM - 2.0              # bovenkant moerkoker: zoals in het huis voor de TK-20MG (bodem D_BODEM - 5, kamer 3 hoog)
 BOUTEN = [(x, y) for x in (BAK_X[0] + 4.25, BAK_X[1] - 4.25) for y in (-10.0, 10.0)]
@@ -481,7 +480,7 @@ def boogtekst(woord: str, r: float, hoek: float, kant: int, grootte: float):
 
 
 def sterknop() -> Part:
-    """Oude sterschroef (M6, 20 lang) door de kraag van helft b, aangedraaid:
+    """Sterschroef van de originele hoogteklem (M6, 20 lang) door de kraag van helft b, aangedraaid:
     de punt tegen de as, de knop staat dan 6 mm van de kraag af."""
     y_knop = fm.AS_D / 2 + KNOP_LENGTE
     schacht = Pos(0, -(fm.AS_D / 2 + y_knop) / 2, KNOP_Z) * langs_y(Cylinder(KNOP_DRAAD / 2, KNOP_LENGTE))

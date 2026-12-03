@@ -34,7 +34,7 @@ de delen genereert staat in `README.md`; de algemene afspraken in `../../AGENTS.
   doen, zoals onderaan `stuur_slinger.py`.
 - Kantelen (0–55°) raakt vooral de wang van de klembeugel; die maat is gemeten (17 mm onder
   klem A, `WANG_BOVEN` in `fluistermotor.py`).
-- Bekende melding (22-11-2026): **klem_a × servoschijf 5 mm³** in alle standen. Dat zijn de koppen
+- Bekende melding: **klem_a × servoschijf 5 mm³** in alle standen. Dat zijn de koppen
   van de vier zelftappers onder de schijfflens die 0,3 mm in het deksel steken. In het echt draait
   de schijf vrij, dus `SCHIJF_Z` of de kophoogte `STIFT[3]` is ~0,3 mis geschat. Oplossen door te
   meten (onderkant schijfflens boven het deksel), niet door het deksel te wijzigen.
@@ -56,7 +56,7 @@ de delen genereert staat in `README.md`; de algemene afspraken in `../../AGENTS.
 - Gemeten maten gaan vóór de 3D-scan. De scan stond scheef en was 2 mm te groot; daarom is de
   ring van het zwarte stuk symmetrisch op `OVAAL` (40,2 × 50,2) en zit de vastzetschroef in het
   midden. Zet een datum bij een gemeten maat.
-- **Klem A en B zijn geprint (12-10-2026).** Pas de servo aan in het servohuis
+- **Klem A en B zijn geprint.** Pas de servo aan in het servohuis
   (pakking, randje, wartelhoogte), niet in het deksel: `BOUTEN`, `FLENS_Z`, `SERVO_TOP` en
   `DEKSEL_Z` liggen vast in `tests/test_stuur_slinger.py`. `BAK_X` (en daarmee `BOUTEN`) hangt af
   van `KABEL` en de servomaten.
@@ -65,7 +65,7 @@ de delen genereert staat in `README.md`; de algemene afspraken in `../../AGENTS.
   de servo zelf `S_TOP`, niet `SERVO_TOP`.
 - B53DHS boven de flens 11,6 tegen 11,3 ruimte in het deksel: hij zakt 0,3 (pakking onder de
   flens). `test_servo_past_in_het_geprinte_deksel` bewaakt dat de spline binnen 0,5 mm blijft.
-- UBEC (FEICHAO 8A, gemeten 22-11-2026): 66 × 22 × 12 met de pinheaders; ingekort tot 55 lang,
+- UBEC (FEICHAO 8A, gemeten): 66 × 22 × 12 met de pinheaders; ingekort tot 55 lang,
   plat onder de servo in een laag van 17 mm. Moeren M3 bovenin een koker (`MOER_TOP`, test
   `test_m3x40_past_nog`). Alternatief (niet gekozen): UBEC rechtop aan de kabelkant, of buiten het
   servohuis met 6 V door de wartel.
@@ -74,11 +74,11 @@ de delen genereert staat in `README.md`; de algemene afspraken in `../../AGENTS.
 
 ## Gekozen oplossingen en hun alternatief
 
-- **Rondsel vastzetten (22-10-2026):** rondselknop (sterknop om een eigen M6-bout, moer ingesloten
+- **Rondsel vastzetten:** rondselknop (sterknop om een eigen M6-bout, moer ingesloten
   in het pennetje met een printpauze na de laag op 13,0 mm). Parkeren: rondsel omgekeerd erop.
   Uitwijkroutes: RVS-veerstekker of kogelborgpen Ø 5 dwars door het pennetje. Geen geprinte veer
-  voor iets wat vaak los moet (de oude dwarspen met klikje brak af).
-- **Servoschijf (03-11-2026):** metalen schijf 25T, vier zelftappers Ø 1,9 van onderaf door de
+  voor iets wat vaak los moet: een geprint klikje breekt af.
+- **Servoschijf:** metalen schijf 25T, vier zelftappers Ø 1,9 van onderaf door de
   flens in voorboorgaten Ø 1,6 in de meenemer; het gatenpatroon 15° naast een hoek van het zeskant
   (`SCHIJF_HOEK`). Afgevallen: M3x6 bolkop (kop raakte de naaf), bouten van bovenaf (vallen in het
   zeskant), M3x8 (liep het pennetje in). Rondsel, tandwiel, klem A/B en servohuis blijven zoals

@@ -1,6 +1,6 @@
 # Bestellijst en koopdelen
 
-Stand 24-11-2026. [x] = binnen of in gebruik, [ ] = nog nodig.
+[x] = binnen of in gebruik, [ ] = nog nodig.
 
 ## Elektronica
 

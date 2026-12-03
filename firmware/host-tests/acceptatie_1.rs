@@ -1,6 +1,5 @@
-//! Acceptatietest fase 1: `api.rs`, de API zonder HTTP (geschreven door Claude, 23-11-2026).
-//! Blijft staan als regressietest (fase 1 is af).
-//! Spec: `taken/TAAK-1-api-zonder-http.md`.
+//! Tests voor `api.rs`, de API zonder HTTP: routes, wachtwoord, opdrachten aan de besturingslus
+//! en dat de instellingen-lock vrij is tijdens een opdracht.
 use std::cell::RefCell;
 use std::sync::{Arc, Mutex};
 
@@ -209,7 +208,7 @@ fn onbekend_pad_of_methode_404() {
 
 #[test]
 fn toegang_los_te_gebruiken() {
-    // voor fase 2 (BLE) en de OTA-handler, die zelf geen verwerk() gebruiken
+    // voor BLE en de OTA-handler, die zelf geen verwerk() gebruiken
     let i = Instellingen { api_wachtwoord: "geheim".into(), ..Default::default() };
     assert!(crate::api::toegang(&["geheim"], &i));
     assert!(!crate::api::toegang(&[], &i));

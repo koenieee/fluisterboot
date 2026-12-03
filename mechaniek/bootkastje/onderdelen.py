@@ -2,13 +2,13 @@
 
     ../../py onderdelen.py
 
-schrijft per koopdeel een STEP naar koopdelen/. `carrier()` (de oude geprinte
-draagprint) hoort alleen bij het oude motorkastje; in de boot zit een gaatjesprint (kastje.py).
+schrijft per koopdeel een STEP naar koopdelen/. De modules zitten op een zelf
+gesoldeerde gaatjesprint (kastje.py).
 
 Elk onderdeel heeft z=0 aan de onderkant van zijn eigen print en staat met
 de componenten naar +z. Maten komen uit de gedownloade STEP's in
-referentie/, uit de KiCad-print van de EE04, uit de footprints van V9 of
-uit datasheets; wat geschat is staat in README.md.
+referentie/, uit de KiCad-print van de EE04 (Seeed) of uit datasheets; wat
+geschat is staat in README.md.
 """
 from functools import lru_cache
 from pathlib import Path
@@ -18,8 +18,6 @@ from build123d import (Axis, Box, Color, Compound, Cone, Cylinder, Part, Pos, Ro
 
 HIER = Path(__file__).parent
 
-STAPEL = 2.5     # plastic van een pinheader: ruimte tussen carrier en module
-CARRIER_T = 3.2  # geprinte carrier (pcb_forge STACKED, 2x 1.6)
 PITCH = 2.54
 
 
@@ -333,30 +331,6 @@ def motorcontroller() -> Part:
     for s in motorcontroller_stukken().values():
         p += s
     return benoem(p, "Motorcontroller 60A", "green")
-
-
-# --- Carrier (V9) ----------------------------------------------------------
-# Posities uit de KiCad-import van de EasyEDA-print: X = x - 93.467, Y = 132.047 - y.
-CAR_L, CAR_B = 113.41, 55.12
-PCA_POS = (36.05, 24.13)       # linksonder van de PCA-print
-LS_POS = (19.81, 40.64)        # midden U5
-
-
-def carrier() -> Part:
-    """Draagprint V9 met headers, C1 en R1, en de headers waar de modules op staan."""
-    t = CARRIER_T
-    p = blok(0, 0, 0, CAR_L, CAR_B, t)
-    p += header(5, 3.93, 38.36, t, Axis.Y)             # J2 naar de EE04
-    p += header(3, 108.20, 15.12, t, Axis.X)           # J1 relais
-    p += header(3, 26.16, 12.58, t, Axis.X)            # J9
-    p += blok(29.37, 17.30, t, 33.87, 19.80, t + 5)    # C1
-    p += Pos(20.19, 18.55, t + 1.2) * Rot(0, 90, 0) * Cylinder(1.25, 6.3)  # R1
-    # headers waar de modules op staan, plastic tussen carrier en module
-    for x in (1.92, 60.34):                            # zijheaders van de PCA
-        p += header(6, PCA_POS[0] + x, PCA_POS[1] + 12.83, t, Axis.Y, boven=0, onder=0)
-    for dx in (-5.08, 5.08):
-        p += header(6, LS_POS[0] + dx, LS_POS[1], t, Axis.Y, boven=0, onder=0)
-    return benoem(p, "Carrier V9", "darkgreen")
 
 
 ONDERDELEN = {

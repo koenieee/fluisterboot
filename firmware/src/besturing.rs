@@ -319,7 +319,7 @@ pub fn besturen(
         if let Some(pca) = pca.as_mut().filter(|_| nu.duration_since(pca_gecontroleerd) >= PCA_CONTROLE) {
             pca_gecontroleerd = nu;
             // Eén keer opnieuw lezen: een storing op de bus (relais, motor die aanloopt) gaf
-            // verminkte bits terwijl de chip gewoon goed stond (29-10-2026)
+            // verminkte bits terwijl de chip gewoon goed stond
             if let Err(e) = pca.controleer().or_else(|_| pca.controleer()) {
                 pca_fouten += 1;
                 log::warn!("PCA-controle: {e:#}");

@@ -263,7 +263,7 @@ async function apiBle(pad, body) {
   if (pad === "/api/besturen") return bleBesturen(body.stap, body.roer);
   const a = await bleVerzoek(body === undefined ? "GET" : "POST", pad, body, pad.startsWith("/ota/") ? 60000 : 10000);
   // Geavanceerde instelling via Bluetooth: eerst 409 met een waarschuwing, opslaan pas na
-  // bevestigen (ble_kader::controleer_geavanceerd, keuze 24-11-2026)
+  // bevestigen (ble_kader::controleer_geavanceerd)
   if (a.code === 409 && a.json && a.json.waarschuwing && body && !body.bevestigd) {
     const tekst = a.json.waarschuwing.replace(/ Stuur opnieuw.*$/, "");
     if (!confirm("Let op: " + tekst + "\n\nVelden: " + (a.json.velden || []).join(", ") + "\n\nToch opslaan?"))

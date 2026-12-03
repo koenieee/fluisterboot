@@ -24,7 +24,7 @@ UITLEG = {
     "schroef": ("Schroef", "2 bladen, Ø 240.", "motor"),
     "kop": ("Kop", "Nog de Minn Kota-vorm.", "motor"),
     "helmstok": ("Helmstok", "", "motor"),
-    "sterknop": ("Sterknop", "Hergebruikt: de oude sterschroef (M6, 20 lang), met een M6-moer in de kraag van tandwiel B. Klemt de as op hoogte; "
+    "sterknop": ("Sterknop", "De sterschroef van de originele hoogteklem (M6, 20 lang), met een M6-moer in de kraag van tandwiel B. Klemt de as op hoogte; "
                  "vervangt de originele hoogteklem.", "koop"),
     "klembeugel": ("Klembeugel", "Origineel, vast op de spiegel. Nagebouwd naar de foto's, maten geschat.", "motor"),
     "zwenkbus": ("Zwart kantelstuk", "Origineel. Ring en obstakel volgen de omtrek uit de 3D-scan (geschaald op de as). Met "
@@ -66,10 +66,10 @@ UITLEG = {
                   "in de bodem). Pakking van binnenband over de rand, rubber ring om de as bovenop de servo, "
                   "kabelwartel M12 aan de kabelkant: zo waterdicht te maken. Servo met 2 schroeven door de oren "
                   "aan de overkant; aan de kabelkant een ruime gleuf (14 breed) zodat de kabeltule er recht "
-                  "uit kan (03-11-2026). Sinds 22-11-2026 voor de B53DHS (22 mm dieper, de buitenkant en de "
+                  "uit kan. Voor de B53DHS (22 mm dieper dan voor de TK-20MG; de buitenkant en de "
                   "boutgaten gelijk aan het geprinte deksel), met onderin een laag van 17 mm voor de UBEC (12 dik + 5 "
-                  "kabelruimte). Moeren van de M3x40 bovenin een zeskant koker van onderaf (zelfde hoogte als eerst). Door de "
-                  "wartel komt nu een kabel met 3 aders: 12 V, GND en het signaal.", "print"),
+                  "kabelruimte). Moeren van de M3x40 bovenin een zeskant koker van onderaf. Door de "
+                  "wartel komt een kabel met 3 aders: 12 V, GND en het signaal.", "print"),
     "ubec": ("UBEC 6 V", "Koopdeel, FEICHAO 8A UBEC (7-25,5 V in, 6 V uit; gemeten 66 x 22 x 12 met de pinheaders, "
              "ingekort tot 55 lang). Ligt plat onder de servo, 5 mm kabelruimte erboven "
              "in het servohuis: korte, dikke draden naar de servo, de 12 V komt door de wartel. Servokabel "

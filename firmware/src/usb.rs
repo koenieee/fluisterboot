@@ -102,7 +102,7 @@ fn host(tx: Sender<Melding>) -> Result<()> {
 
     std::thread::Builder::new()
         .name("hid".into())
-        .stack_size(5 * 1024) // gemeten 23-11-2026 (stackmeting, alles aangesloten): 3,0 KB met 8BitDo en Switch-pad; was 8 KB
+        .stack_size(5 * 1024) // stackmeting met alles aangesloten: 3,0 KB gebruikt met 8BitDo en Switch-pad
         .spawn(move || {
             let _stack = crate::stack::meld("hid");
             if let Err(e) = hid(tx) {

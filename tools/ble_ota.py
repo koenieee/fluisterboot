@@ -8,9 +8,10 @@ Proeven (moeten allebei met een fout eindigen, de boot draait gewoon door):
     ... ble_ota.py <bin> --test-sha     meldt een verkeerde sha256: de ESP weigert na het laatste byte
     ... ble_ota.py <bin> --test-kapot   één byte omgedraaid, sha van het kapotte bestand: de sha klopt,
                                         esp_ota_set_boot_partition keurt het image af
-Gemeten 24-11-2026: 1,8 MB in 35–64 s (eerst 147 s, zonder vooruitsturen). De boot neemt één verbinding: telefoon eerst los.
+Snelheid: 1,8 MB in 35–64 s. De boot neemt één verbinding: telefoon eerst los.
 """
 import asyncio, json, sys, hashlib, struct, time
+STUK=180  # stuk op `verzoek`, vlag meegeteld (ble_kader::STUK)
 from bleak import BleakClient
 ANT="9a60ff5b-030a-4471-87e9-37afddc7d93d"; VZ="9a60ff5c-030a-4471-87e9-37afddc7d93d"; OTA="9a60ff5e-030a-4471-87e9-37afddc7d93d"
 MAC=next((a for a in sys.argv[2:] if a.count(":")==5), None) or sys.exit("geef het MAC-adres van de boot mee (bluetoothctl devices)")
@@ -40,13 +41,14 @@ async def main():
             ev.set()
         await c.start_notify(ANT, cb); await c.start_notify(OTA, ocb)
         raw=json.dumps({"m":"POST","p":"/ota/begin","b":{"grootte":len(data),"sha256":sha}}).encode()
+        # Eén stuk: vlag + bericht moet binnen STUK bytes passen
+        if 1+len(raw)>STUK: sys.exit(f"/ota/begin-bericht te lang: {1+len(raw)} > {STUK} bytes")
         await c.write_gatt_char(VZ, bytes([1])+raw, response=True)
         # Het antwoord komt na het wissen van flash: enkele seconden
         a=json.loads(await asyncio.wait_for(q.get(),60)); print("begin", a)
         if a["code"]!=200: return
         stuk=a["json"]["stuk"]; venster=a["json"]["venster"]
-        # Oudere firmware kent "onderweg" niet: dan na elk venster wachten
-        vooruit=venster*a["json"].get("onderweg",1)*stuk
+        vooruit=venster*a["json"]["onderweg"]*stuk
         print("stuk", stuk, "vooruit", vooruit, "B")
         t0=time.time(); stil=0; laatst=0; o=0; gaten=0
         while not st["klaar"] and not st["fout"]:

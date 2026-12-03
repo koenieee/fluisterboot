@@ -1,9 +1,8 @@
-//! De hoofdrij van de besturing per ronde leeghalen (07-11-2026). Een USB-controller stuurt
-//! bij elke stickbeweging een report (vaak 125–250 per seconde); de besturingslus pakte er één
-//! per ronde en deed daarna een hele ronde I²C. Kostte een ronde meer dan de tijd tussen twee
-//! reports, dan groeide de rij en liepen roer en leds na het sturen nog seconden door (op
-//! I²C 10 kHz erg merkbaar). Nu: alles wat klaarstaat in één ronde, opeenvolgende
-//! controller-invoer met dezelfde knoppen samengevoegd tot de laatste.
+//! De hoofdrij van de besturing per ronde leeghalen. Een USB-controller stuurt bij elke
+//! stickbeweging een report (vaak 125–250 per seconde). Pakt de besturingslus er één per ronde
+//! en kost een ronde I²C meer dan de tijd tussen twee reports, dan groeit de rij en lopen roer
+//! en leds na het sturen nog seconden door. Daarom: alles wat klaarstaat in één ronde,
+//! opeenvolgende controller-invoer met dezelfde knoppen samengevoegd tot de laatste.
 //!
 //! Een knopwissel (indrukken of loslaten) gaat nooit verloren: per ronde hooguit één wissel;
 //! de invoer erna blijft liggen voor de volgende ronde. Zo ziet de bediening een korte druk

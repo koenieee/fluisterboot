@@ -1,8 +1,8 @@
 //! Hoe lang een ronde van de besturingslus duurt, per deel, voor `GET /api/status`.
 //!
-//! Aanleiding (15-11-2026): met `servo_optrek_ms` 500 haalde de servo via
-//! `/api/besturen` maar ~20 % van zijn uitslag. Het optrekken in `roer.rs` rekent
-//! per ronde met hooguit 0,1 s; bij rondes van 0,2 s of langer kruipt hij. De lus
+//! Waarom: het optrekken in `roer.rs` rekent per ronde met hooguit 0,1 s; bij rondes
+//! van 0,2 s of langer kruipt de servo (met `servo_optrek_ms` 500 haalt hij dan maar
+//! ~20 % van zijn uitslag). De lus
 //! hoort elke 20 ms te lopen; hiermee zie je hoe lang hij echt duurt en welk deel
 //! de tijd kost.
 //!

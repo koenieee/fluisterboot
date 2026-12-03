@@ -79,8 +79,8 @@ fn main() -> anyhow::Result<()> {
     let key0 = PinDriver::input(p.pins.gpio2, Pull::Floating)?;
     let flashmodus = key0.is_low();
 
-    // I²C op J4: GPIO41 (RX1) = SDA, GPIO42 (TX1) = SCL. 17-10-2026 omgedraaid: op de gaatjesprint
-    // zitten SDA en SCL andersom gesoldeerd (was 42 = SDA, 41 = SCL; PCA niet bereikbaar).
+    // I²C op J4: GPIO41 (RX1) = SDA, GPIO42 (TX1) = SCL, zoals op de gaatjesprint gesoldeerd
+    // (andersom is de PCA niet bereikbaar).
     // 50 kHz vanwege C64/C65 (300 pF) op J4, zie README.
     let i2c = I2cDriver::new(
         p.i2c0,
@@ -150,7 +150,7 @@ fn main() -> anyhow::Result<()> {
         inst: inst_gedeeld.clone(),
         nvs: gedeeld.nvs.clone(),
     };
-    // gemeten 23-11-2026 (stackmeting, alles aangesloten): net 3,7 KB gebruikt; was 10 KB
+    // stackmeting met alles aangesloten: 3,7 KB gebruikt
     std::thread::Builder::new().stack_size(6 * 1024).spawn(move || {
             let _stack = crate::stack::meld("net");
         let net = net::start(modem, gedeeld).unwrap_or_else(|e| {
@@ -161,7 +161,6 @@ fn main() -> anyhow::Result<()> {
         // BLE: pas goedkeuren na 30 s BLE, zodat een crash terugrolt naar de vorige firmware
         // Eén van de twee is genoeg om goed te keuren: besturen en OTA gaan ook via BLE.
         // Geen van beide: niet goedkeuren, herstarten = terug naar de vorige firmware.
-        // (tot 24-11-2026 rolde de proefversie ook terug als alleen WiFi ontbrak)
         #[cfg(feature = "ble")]
         if !ble::start_en_wacht(ble_deps) && net.is_none() {
             log::warn!("Geen Bluetooth en geen netwerk: herstart naar de vorige firmware");

@@ -32,12 +32,15 @@ Vlaggen van `build.sh`:
 | *(geen)* | bouwen, via USB flashen en de seriële monitor openen |
 | `--build-only` | alleen bouwen: ELF + `.bin` voor OTA |
 | `--ota [host]` | bouwen en via WiFi uploaden |
+| `--ble-ota` | bouwen en via Bluetooth flashen (`tools/ble_ota.py`, pc eerst gekoppeld) |
 | `--monitor` | alleen de seriële monitor |
 | `--test` | unit tests op de pc (`firmware/host-tests/`, geen container nodig) |
 | `--geen-usb-host` | USB-C blijft een seriële poort (geen controllers) |
 | `--zwartwit` | Seeeds 2,9" zwart-witscherm (SSD1680) in plaats van het standaard Waveshare 2,66" |
 | `--vierkleur` | Seeeds 2,9" vierkleurenscherm (JD79667, ~25 s per verversing) |
 | `--ledtest` | 10 s alle leds vol wit, dan een lopend lichtje (2 s per led) om de ketting te controleren |
+| `--geen-ble` | zonder Bluetooth (bouwt in `target/` in plaats van `target-ble/`) |
+| `--rollback-proef` | firmware die zichzelf nooit goedkeurt: test of de app na 3 starts teruggaat naar de vorige |
 
 ---
 

@@ -2,15 +2,16 @@
 
 Het besturingskastje in de vorm van een bootje. Romp met de motorcontroller en
 de stekkers in de spiegel; dek met gaatjesprint, relais, XL4015 en een bumper met 17 leds;
-kajuit met het e-paper, de knoppen en de dongleschacht; een hoorn als luchtuitlaat. Het dek schuift
+kajuit met het e-paper, de knoppen en de dongleschacht; een hoorn als luchtuitlaat met daaronder een
+ventilator (30 × 30 × 10, 5 V) die vast is aangesloten en altijd draait. Het dek schuift
 naar voren van de romp af, de kajuit naar achter van het dek. Past op een Bambu Lab P1S.
 Overzicht van alle modellen: [`docs/MODELLEN.md`](../../docs/MODELLEN.md).
 
 | Map / bestand | Wat |
 |---|---|
 | `boot.py` | het model: printdelen, proefplakken, 3MF-projecten, viewer-export, botsingstest |
-| `motorkastje.py` | bouwstenen: zwaluwstaart, klikslot, dongleschacht met slede, stekkeropeningen |
-| `kastje.py` | binnenwerk-indeling (gaatjesprint, relais, XL4015's) en het kajuitdeksel (EE04, e-paper, knoppen, klemraam) |
+| `motorkastje.py` | bouwstenen voor `boot.py`: zwaluwstaart, klikslot, dongleschacht met slede, stekkeropeningen |
+| `kastje.py` | bouwstenen voor `boot.py`: binnenwerk-indeling (gaatjesprint, relais, XL4015's) en het kajuitdeksel (EE04, e-paper, knoppen, klemraam) |
 | `onderdelen.py` | vereenvoudigde modellen van de koopdelen, met hun maten |
 | `ledketting.py` | knipmaten van de draadjes tussen de leds |
 | `print/` | STL's en 3MF's in printligging; `print/teksten/` de opschriften |
@@ -49,7 +50,7 @@ omheen te ontwerpen. Elk model staat met de onderkant van zijn eigen print op z 
 | `epaper_2in66.step` | Waveshare 2,66": glas, zichtbaar vlak en flex | midden van het glas |
 
 **Gemeten:** PCA9685 en XIAO uit de STEP's van de fabrikant; EE04 uit de KiCad-print van Seeed;
-motorcontroller met de schuifmaat (13-10-2026). **Geschat (MEET DIT):**
+motorcontroller met de schuifmaat. **Geschat (MEET DIT):**
 relaismodule, de hoogte van de onderdelen op het EE04, de flexbreedte van het e-paper.
 
 `referentie/` staat niet in git. Wie het model wil draaien met de gedetailleerde EE04 legt daar:
@@ -105,9 +106,3 @@ De 8BitDo-ontvanger zit in een slede in de dongleschacht, in de USB-A-bus van ee
 met een haakse USB-C-stekker in de XIAO. In host-modus geeft de XIAO geen 5 V op VBUS: sluit de 5V
 van de logica-XL4015 (via een schottkydiode) aan op VBUS, bv. met een Y-OTG-kabel met
 voedingsingang.
-
-## Geschiedenis
-
-Het oude losse kastje (met AQMH en buck) en het vierkante motorkastje in drie verdiepingen staan in
-de git-geschiedenis (vóór 23-11-2026). `motorkastje.py` en `kastje.py` leveren alleen nog
-bouwstenen aan het bootje.

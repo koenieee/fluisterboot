@@ -88,7 +88,7 @@ pub struct Uitvoer {
 
 impl Uitvoer {
     /// Gas als PCA-duty, 0–4095. In u32 gerekend: `gas as u16 * 4095` liep boven 16 % over
-    /// (17-10-2026: 60 % gas gaf 12 %, 0,6 V i.p.v. 3 V op het filter).
+    /// (60 % gas werd dan 12 %, 0,6 V i.p.v. 3 V op het filter).
     pub fn gas_duty(&self) -> u16 {
         (self.gas.min(100) as u32 * 4095 / 100) as u16
     }

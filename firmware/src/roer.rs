@@ -1,5 +1,5 @@
-//! Waar moet het roer staan? Een servo (B53DHS, 180° over 500-2500 µs; eerder de
-//! TK-20MG en SG-5010) op het rondsel van de stuurkop zet het roer zelf op de stand die hij
+//! Waar moet het roer staan? Een servo (B53DHS, 180° over 500-2500 µs) op het
+//! rondsel van de stuurkop zet het roer zelf op de stand die hij
 //! krijgt; hier wordt alleen die stand bepaald. Stand −1 is helemaal links, 1
 //! helemaal rechts; de pulsbreedte daarbij staat in de [`Instellingen`].
 //!
@@ -18,8 +18,8 @@
 //! De uitgang naar de servo volgt de stand hooguit met de hele slag per
 //! [`Instellingen::servo_slag_ms`], ook bij terugveer, WiFi en centreren. Met
 //! [`Instellingen::servo_optrek_ms`] trekt hij daarbij geleidelijk op en remt hij
-//! op tijd af, ook bij omkeren (07-11-2026: de TK-20MG liep vast bij harde
-//! omkeringen met een vaste snelheid: slag 1500 ms hing na ~12 slagen). Na het
+//! op tijd af, ook bij omkeren: harde omkeringen met een vaste snelheid kunnen een
+//! servo laten vastlopen. Na het
 //! opstarten (en als iemand hem slap met de hand verdraait) weet niemand waar
 //! de servo staat: de eerste puls blijft een sprong.
 //!
@@ -267,7 +267,7 @@ mod tests {
 
     #[test]
     fn optrekken_en_afremmen() {
-        // 07-11-2026: de TK-20MG liep vast bij harde omkeringen
+        // harde omkeringen met vaste snelheid kunnen een servo laten vastlopen
         let (slag, optrek) = (Duration::from_millis(1000), Duration::from_millis(500));
         let mut r = Roer::new();
         let mut t = Instant::now();

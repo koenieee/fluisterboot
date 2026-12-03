@@ -195,9 +195,9 @@ impl Default for Instellingen {
             // ~11 µs per graad bij een gangbare analoge servo; afstellen op de boot
             servo_uitslag_us: 960,
             servo_omkeren: false,
-            servo_slag_ms: 2000, // B53DHS: in stappen naar ~1000 met een duurtest (22-11-2026)
+            servo_slag_ms: 2000, // B53DHS: in stappen naar ~1000 met een duurtest
             servo_optrek_ms: 500,
-            servo_rust_ms: 0, // de B53DHS piept niet bij vasthouden (22-11-2026)
+            servo_rust_ms: 0, // de B53DHS piept niet bij vasthouden
             led_helderheid: 30,
             led_omkeren: false,
             // MEET DIT: Ah van het etiket; op de webpagina aan te passen
@@ -274,8 +274,8 @@ impl Instellingen {
     }
 
     /// Fabrieksinstellingen: alles terug naar de standaard, behalve het thuisnetwerk en de
-    /// wachtwoorden (keuze gebruiker 24-11-2026: die staan alleen in de NVS; zonder kan de
-    /// boot niet meer op WiFi en is er geen hotspot)
+    /// wachtwoorden (keuze gebruiker: die staan alleen in de NVS; zonder kan de
+    /// boot niet op WiFi en is er geen hotspot)
     pub fn fabriek(&self) -> Self {
         Self {
             wifi_ssid: self.wifi_ssid.clone(),
@@ -443,7 +443,7 @@ mod tests {
 
     #[test]
     fn standaard_uitslag_is_75_graden_roer() {
-        // 180° servo over 2000 µs, tandwiel 30 : rondsel 26; afgesproken 12-10-2026
+        // 180° servo over 2000 µs, tandwiel 30 : rondsel 26 (afgesproken met de gebruiker)
         let inst = Instellingen::default();
         let roer = inst.servo_uitslag_us as f32 * 180.0 / 2000.0 * 26.0 / 30.0;
         assert!((roer - 75.0).abs() < 0.5, "roer ±{roer}°");

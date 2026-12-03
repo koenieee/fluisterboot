@@ -1,4 +1,4 @@
-# Bluetooth-build (standaard in ./build.sh sinds 24-11-2026), bovenop sdkconfig.defaults
+# Bluetooth-build (standaard in ./build.sh), bovenop sdkconfig.defaults
 CONFIG_BT_ENABLED=y
 CONFIG_BT_BLE_ENABLED=y
 CONFIG_BT_BLUEDROID_ENABLED=n
@@ -7,17 +7,15 @@ CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1
 # Koppelingen (bonds) bewaren in de NVS, anders na elke herstart opnieuw koppelen
 CONFIG_BT_NIMBLE_NVS_PERSIST=y
 CONFIG_BT_NIMBLE_HOST_TASK_STACK_SIZE=7000
-# NimBLE-host in PSRAM: spaart intern RAM (eerste uitwijkroute uit het plan, meteen aan)
+# NimBLE-host in PSRAM: spaart intern RAM
 CONFIG_BT_NIMBLE_MEM_ALLOC_MODE_EXTERNAL=y
 
-# Lessen uit esp32-hp-magic-caster-wand-local (WiFi/lwIP naar PSRAM, 6 RX-buffers, AMPDU uit,
-# alleen peripheral) zijn op 23-11-2026 geprobeerd en weer weggehaald: laagste intern RAM bleef
-# 35 KB, en een OTA vanaf die versie liep vast op de task-watchdog (reden 6). Met de regels
-# hierboven werkte OTA wel.
+# WiFi/lwIP blijven bewust in intern RAM, met de standaard RX-buffers en AMPDU aan: met die
+# delen in PSRAM won het intern RAM niets en liep een OTA vast op de task-watchdog.
 
-# Meetversie 23-11-2026: dips tot 13 KB intern kwamen van tijdelijke buffers in HTTP-handlers
-# (JSON voor /api/log en /api/status, < 16 KB dus intern). Vanaf 4 KB naar PSRAM; stacks blijven intern.
+# Tijdelijke buffers in HTTP-handlers (JSON voor /api/log en /api/status) drukten het intern RAM
+# tot 13 KB. Blokken vanaf 4 KB gaan daarom naar PSRAM; stacks blijven intern.
 CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=4096
 
-# Stackmeting 23-11-2026: besturingslus gebruikt 6,2 KB (alles aangesloten); was 16000
+# Besturingslus gebruikt gemeten 6,2 KB (alles aangesloten); 10 KB laat ruim marge
 CONFIG_ESP_MAIN_TASK_STACK_SIZE=10240

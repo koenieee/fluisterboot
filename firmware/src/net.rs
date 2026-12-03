@@ -545,7 +545,7 @@ const PROEF_MAX: u32 = 3;
 
 /// Rollback door de app zelf, als eerste in `main`.
 ///
-/// De bootloader op de boot is die van espflash, zonder rollback (gezien 24-11-2026), en
+/// De bootloader op de boot is die van espflash, zonder rollback, en
 /// hij is niet via OTA te vervangen zonder risico (stroom weg = alleen nog USB, en USB
 /// kan niet). Hij leest wel otadata, dus: is deze firmware na `PROEF_MAX` starts nog niet
 /// goedgekeurd, dan zet hij zelf het andere slot (de vorige firmware) als opstartslot.

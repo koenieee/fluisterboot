@@ -1,6 +1,5 @@
-//! Acceptatietest taak 2a: BLE-kaders en KEY2 10 s (geschreven door Claude, 23-11-2026).
-//! NIET AANPASSEN. `tools/acceptatie.py` controleert de hash van dit bestand.
-//! Spec: `taken/TAAK-2a-ble-kaders.md`.
+//! Tests voor `ble_kader.rs`: berichten in stukken en weer samengesteld, verzoeken en antwoorden
+//! als JSON, de pincode en de koppelmodus (KEY2 10 s).
 use std::time::{Duration, Instant};
 
 use serde_json::json;

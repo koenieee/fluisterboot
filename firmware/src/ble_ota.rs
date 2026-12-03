@@ -3,7 +3,7 @@
 //!
 //! Verloop, beschreven in `docs/api/BLE.md`:
 //! 1. verzoek `POST /ota/begin` met `{"grootte": n, "sha256": "<64 hex>"}`; antwoord
-//!    `{"ok": true, "stuk": <databytes per pakket>, "venster": VENSTER}`;
+//!    `{"ok": true, "stuk": <databytes per pakket>, "venster": VENSTER, "onderweg": ONDERWEG}`;
 //! 2. pakketten op kenmerk `ota` (write zonder antwoord): `[offset u32 LE][data]`;
 //! 3. na elke `VENSTER` pakketten een notify op `ota`: `{"ontvangen": n}`. De zender houdt
 //!    hoogstens `ONDERWEG` vensters onderweg (voorbij `n`) en wacht pas daarna. Bij een gat
@@ -11,15 +11,16 @@
 //!    zender opnieuw vanaf `n`. Zonder melding binnen 3 s ook opnieuw vanaf de laatste `n`;
 //! 4. na het laatste byte: sha256 klopt → `{"klaar": true}` en herstart; anders `{"fout": "…"}`.
 //!
-//! Na de herstart keurt de firmware zichzelf pas goed na 30 s BLE + netwerk
-//! (`ble::start_en_wacht`); crasht hij eerder, dan zet de bootloader de vorige terug.
+//! Na de herstart keurt de firmware zichzelf goed als hij ~30 s draait met BLE of WiFi aan
+//! (`ble::start_en_wacht`, `net::boot_goedkeuren`). Start hij 3 keer zonder goedkeuring,
+//! dan zet de app zelf het vorige slot terug (`net::proef_rollback`); de bootloader doet geen rollback.
 
 use sha2::{Digest, Sha256};
 
 /// Pakketten tussen twee bevestigingen
 pub const VENSTER: u32 = 16;
-/// Zoveel vensters mag de zender vooruit sturen (24-11-2026: 1 venster gaf 12 KB/s,
-/// de zender stond dan het grootste deel van de tijd te wachten op de melding)
+/// Zoveel vensters mag de zender vooruit sturen. Met 1 venster staat de zender het grootste
+/// deel van de tijd te wachten op de melding (~12 KB/s)
 pub const ONDERWEG: u32 = 2;
 /// Eén app-slot uit partitions.csv (= `net::MAX_IMAGE_SIZE`)
 pub const MAX_GROOTTE: u32 = 0x40_0000;

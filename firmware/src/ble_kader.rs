@@ -140,8 +140,7 @@ pub fn besturen_uit(b: &[u8]) -> Result<(i8, f32), String> {
 
 /// De velden onder "Geavanceerd" op de webpagina (`<details id="geavanceerd">` in
 /// `web/index.html`; houd beide gelijk). Via Bluetooth alleen met `"bevestigd": true`
-/// (keuze gebruiker 24-11-2026: gekoppeld mag instellingen wijzigen, maar bij deze
-/// velden eerst een waarschuwing).
+/// (gekoppeld mag instellingen wijzigen, maar bij deze velden eerst een waarschuwing).
 pub const GEAVANCEERD: [&str; 13] = [
     "wifi_ssid",
     "wifi_wachtwoord",

@@ -14,7 +14,7 @@ const MODE1_AI: u8 = 0x20;
 const MODE2_OUTDRV: u8 = 0x04;
 
 /// Zo lang wacht één I²C-overdracht hooguit. Met `BLOCK` bleef de besturingslus hangen toen de
-/// PCA en de ADS niet antwoordden (28-10-2026): elke ronde > 2 s, de watchdog herstartte de ESP
+/// PCA en de ADS niet antwoordden: elke ronde > 2 s, de watchdog herstartte de ESP
 /// elke ~10 s en de controller kon niet verbinden. Ook gebruikt door `ads1115`.
 pub const I2C_WACHT_MS: u64 = 50;
 
@@ -49,8 +49,8 @@ impl<'d> Pca9685<'d> {
 
     fn init(&mut self) -> Result<()> {
         // Prescale mag alleen in slaap geschreven worden. In slaap staan alle uitgangen uit (het
-        // relais valt af): staat de prescale nog goed, dan niet slapen (29-10-2026, het relais
-        // klikte bij elke I²C-storing)
+        // relais valt af): staat de prescale nog goed, dan niet slapen (anders klikt het relais
+        // bij elke I²C-storing)
         let mut prescale = [0];
         if self.read(PRE_SCALE, &mut prescale).is_err() || prescale[0] != self.prescale {
             self.write(&[MODE1, MODE1_SLEEP])?;

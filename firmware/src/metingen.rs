@@ -2,7 +2,7 @@
 //! (README §8). Hier alleen het rekenwerk, zonder ESP-IDF: de driver staat in `ads1115.rs`.
 //!
 //! Kanalen (enkelzijdig, tegen GND; de ADS1115 krijgt 5 V, bereik ±6,144 V):
-//! (zoals aangesloten, 25-10-2026; eerst A0 accu, A1 stroom, A2 temperatuur, A3 schakeluitgang)
+//! (zoals aangesloten)
 //! - A0 MCP9701: 400 mV bij 0 °C, 19,5 mV/°C
 //! - A1 WCS1800, schakeluitgang (DOUT): laag als de stroom boven de grens van het potmetertje komt
 //! - A2 WCS1800-stroomsensor, analoge uitgang (AOUT): 2,5 V bij 0 A, 60 mV/A, achteruit eronder
@@ -20,8 +20,8 @@ pub const ACCU: usize = 3;
 /// ±6,144 V over 16 bits
 pub const VOLT_PER_TEL: f32 = 6.144 / 32768.0;
 /// Spanningssensor: 30k boven, 7k5 onder
-/// 25-10-2026 geijkt met de multimeter: 13,5 V op de klemmen gaf 2,73 V op S (de ADS las 2,724 V), dus 13,5 / 2,73.
-/// Eerst 4,89 uit het schermpje van de voeding, en dat zat ernaast.
+/// Geijkt met de multimeter: 13,5 V op de klemmen gaf 2,73 V op S (de ADS las 2,724 V), dus 13,5 / 2,73.
+/// Het schermpje van de voeding is daarvoor niet nauwkeurig genoeg.
 pub const ACCU_DELER: f32 = 4.945;
 /// WCS1800 (IR65), 60 mV/A; nulpunt is VCC/2 en wordt bijgesteld als het gas uit staat
 pub const STROOM_V_PER_A: f32 = 0.060;
@@ -32,8 +32,8 @@ pub const MCP9701_NUL_V: f32 = 0.400;
 pub const MCP9701_V_PER_C: f32 = 0.0195;
 /// Schakeluitgang laag = overstroom
 pub const OVERSTROOM_V: f32 = 1.0;
-/// 25-10-2026 uit (gebruiker): de melding deed niets behalve tonen en het potmetertje stond niet ingesteld. A1 wordt
-/// dan niet gelezen en `overstroom` blijft false; DOUT mag aan A1 blijven of los. Terug: true en het potmetertje
+/// Uit (keuze gebruiker): de melding deed niets behalve tonen en het potmetertje is niet ingesteld. A1 wordt
+/// dan niet gelezen en `overstroom` blijft false; DOUT mag aan A1 blijven of los. Aanzetten: true en het potmetertje
 /// instellen (nulpunt + grens × 60 mV op de referentiepin van de LM393).
 pub const OVERSTROOM_AAN: bool = false;
 
@@ -255,9 +255,9 @@ impl Accu {
 }
 
 /// Voor het scherm: afronden op `stap`, maar de getoonde waarde houden zolang de ruwe
-/// waarde minder dan anderhalve stap ervan af ligt (één stap was te krap voor ±7 min ruis). Zonder die marge wisselde de vaartijd in rust
+/// waarde minder dan anderhalve stap ervan af ligt (één stap is te krap voor ±7 min ruis). Zonder die marge wisselt de vaartijd in rust
 /// elke seconde tussen 1660 en 1670 min (de laadtoestand wordt dan steeds opnieuw uit de
-/// ruisende spanning gehaald) en ververste het e-paper elke seconde (24-11-2026).
+/// ruisende spanning gehaald) en ververst het e-paper elke seconde.
 pub fn met_marge(ruw: f32, getoond: Option<f32>, stap: f32) -> f32 {
     match getoond {
         Some(g) if (ruw - g).abs() < 1.5 * stap => g,

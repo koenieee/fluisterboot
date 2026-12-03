@@ -89,7 +89,7 @@ fn doorgeven(omg: &dyn Omgeving, o: Opdracht) -> Antwoord {
 /// Het eigenlijke werk: route matchen, wachtwoord controleren, opdracht doorgeven.
 ///
 /// De instellingen-lock zit **nooit** vast tijdens `omg.opdracht()`: die stuurt naar de
-/// besturingslus, en die leest dezelfde instellingen (les uit taak 4a).
+/// besturingslus, en die leest dezelfde instellingen (anders een deadlock).
 pub fn verwerk(v: &Verzoek, inst: &Mutex<Instellingen>, omg: &dyn Omgeving) -> Antwoord {
     let lock = || inst.lock().unwrap_or_else(|e| e.into_inner());
     let open = || toegang(v.wachtwoorden, &lock());

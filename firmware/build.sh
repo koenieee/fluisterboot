@@ -7,8 +7,8 @@
 #   ./build.sh --ble-ota       bouwen en via Bluetooth flashen (tools/ble_ota.py; pc eerst gekoppeld)
 #   ./build.sh --monitor       alleen seriële monitor
 #
-#   Standaard (17-10-2026): USB-host aan en Waveshares 2,66" zwart-witscherm (features usb-host zw266).
-#   Standaard (24-11-2026): Bluetooth aan (feature ble + sdkconfig.ble, eigen map target-ble/).
+#   Standaard: USB-host aan, Waveshares 2,66" zwart-witscherm en Bluetooth
+#   (features usb-host zw266 ble; sdkconfig.ble erbij, eigen map target-ble/).
 #   ./build.sh --geen-ble      zonder Bluetooth (map target/)
 #   ./build.sh --rollback-proef  keurt zichzelf niet goed: test of de bootloader teruggaat
 #   ./build.sh --geen-usb-host USB-C blijft seriële poort
@@ -38,17 +38,14 @@ while [ $# -gt 0 ]; do
     --ble-ota) MODE=ble-ota ;;
     --ota) MODE=ota; if [ -n "$2" ] && [[ $2 != -* ]]; then HOST=$2; shift; fi ;;
     --monitor) MODE=monitor ;;
-    --usb-host) USB_HOST=usb-host ;;      # standaard, blijft werken
     --geen-usb-host) USB_HOST="" ;;
-    --zw266) SCHERM=zw266 ;;              # standaard, blijft werken
     --zwartwit) SCHERM=zwartwit ;;
     --vierkleur) SCHERM="" ;;
     --ledtest) LEDTEST=ledtest ;;
-    --ble) BLE=ble ;;                     # standaard, blijft werken
     --geen-ble) BLE="" ;;
     --rollback-proef) PROEF=rollback-proef ;;
     --test) cd "$(dirname "$0")/host-tests" && exec cargo test ;;
-    -h|--help) sed -n 2,20p "$0"; exit 0 ;;
+    -h|--help) sed -n 2,19p "$0"; exit 0 ;;
     *) echo "Onbekende optie: $1"; exit 1 ;;
   esac
   shift

@@ -60,8 +60,8 @@ const PLEKKEN: usize = (ble_ota::ONDERWEG * ble_ota::VENSTER) as usize + 4;
 const PLEK: usize = 514;
 
 /// Eén blok voor alle OTA-pakketten. Groter dan 4 KB, dus in PSRAM
-/// (`SPIRAM_MALLOC_ALWAYSINTERNAL` = 4096): 36 losse Vec's van 0,5 KB stonden in het interne
-/// RAM en gaven bij 48 plekken een dip tot 24 KB (24-11-2026).
+/// (`SPIRAM_MALLOC_ALWAYSINTERNAL` = 4096). Losse Vec's van 0,5 KB komen in het interne
+/// RAM terecht en drukken dat tijdens een OTA tot ~24 KB.
 static POOL: LazyLock<Mutex<Vec<u8>>> = LazyLock::new(|| Mutex::new(vec![0; PLEKKEN * PLEK]));
 
 /// Wat `ble` van de rest nodig heeft
@@ -116,14 +116,14 @@ fn vertrouwd(conn: u16) -> bool {
 }
 
 /// Zet BLE aan en wacht 30 s voordat hij terugkeert. Roep dit aan vóór `net::boot_goedkeuren()`:
-/// crasht de boot in die tijd (te weinig RAM, WiFi/BLE botsen), dan zet de bootloader bij de
-/// herstart vanzelf de vorige firmware terug. Zonder USB, want daar kom je slecht bij.
+/// crasht de boot in die tijd (te weinig RAM, WiFi/BLE botsen), dan telt die start als niet
+/// goedgekeurd en zet `net::proef_rollback` na 3 zulke starts de vorige firmware terug.
+/// Zonder USB, want daar kom je slecht bij.
 /// `true` als BLE adverteert en 30 s zonder crash draaide.
 pub fn start_en_wacht(deps: Deps) -> bool {
     let (klaar_tx, klaar_rx) = mpsc::channel();
-    // gemeten 23-11-2026 (ble-proef): 5 KB was genoeg voor alleen status; api::verwerk
-    // met instellingen-JSON zit ongeveer op de httpd-stack (3,3 KB gebruikt), dus 7 KB.
-    // gemeten 24-11-2026 tijdens OTA via BLE: 6 KB gebruikt (3,1 KB vrij van 9), dus 8 KB
+    // Tijdens OTA via BLE gebruikt deze thread ~6 KB stack (api::verwerk met
+    // instellingen-JSON ~3,3 KB): 8 KB laat marge.
     let gestart = std::thread::Builder::new().name("ble".into()).stack_size(8 * 1024).spawn(move || {
         let _stack = crate::stack::meld("ble");
         if let Err(e) = draai(deps, klaar_tx) {
@@ -342,7 +342,7 @@ fn snelle_verbinding(conn: u16) {
 /// Schrijft het image rechtstreeks in het volgende app-slot. Niet via `esp_ota_begin`: die
 /// wist ofwel alles in één keer (met maar 1 tick vrij per 20 ms: de besturingslus kreeg 2 s
 /// geen beurt, task-watchdog, reden 6), ofwel per sector midden in de stroom (interrupt-
-/// watchdog, reden 5, met twee vensters onderweg; beide 24-11-2026). Hier: zelf wissen per
+/// watchdog, reden 5, met twee vensters onderweg). Daarom zelf wissen per
 /// 64 KB met 20 ms rust ertussen. `esp_ota_set_boot_partition` controleert het image.
 struct Flash {
     slot: *const esp_idf_svc::sys::esp_partition_t,
@@ -409,7 +409,7 @@ fn ota_opruimen(reden: &str) {
     OTA_BEZIG.store(false, Ordering::SeqCst);
 }
 
-/// `POST /ota/begin`: `Ok(antwoord)` met `stuk` en `venster`
+/// `POST /ota/begin`: `Ok(antwoord)` met `stuk`, `venster` en `onderweg`, pas na het wissen
 fn ota_begin(body: &[u8], conn: u16, deps: &Deps) -> Result<(Ota, api::Antwoord), api::Antwoord> {
     let fout = |code: u16, t: String| api::Antwoord { code, json: json!({"fout": t}) };
     let b: ble_ota::Begin = serde_json::from_slice(body).map_err(|e| fout(400, e.to_string()))?;

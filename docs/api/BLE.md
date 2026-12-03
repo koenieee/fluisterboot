@@ -20,6 +20,7 @@ Wijzig je iets aan het protocol, werk dan dit bestand en beide clients bij.
   Buiten de koppelmodus lukt koppelen niet. Just Works wordt verbroken en vergeten.
 - Gekoppeld = ingelogd: `X-Password` is niet nodig.
 - Vraag een MTU van minstens 185 aan. Een stuk is hoogstens 180 bytes, plus 3 bytes ATT.
+  De ESP biedt 517 aan; een grotere MTU maakt alleen OTA sneller (zie onder).
 
 ## Kenmerken
 
@@ -33,7 +34,8 @@ Alle UUID's: `9a60ff5X-030a-4471-87e9-37afddc7d93d`, met X:
 | `d` | `besturen` | write zonder antwoord | 2 bytes, zie onder |
 | `e` | `ota` | write zonder antwoord + notify | firmware bijwerken, zie onder |
 
-Zet eerst notify aan op `status`, `antwoord` en `ota`, en stuur dan pas verzoeken.
+Zet notify aan op `antwoord` (en op `ota` voor firmware bijwerken) voordat je verzoeken stuurt.
+Notify op `status` is alleen nodig als de app de status wil volgen.
 
 ## Stukken (`verzoek`, `antwoord`, `status`)
 
@@ -42,6 +44,16 @@ stuk, `0` = er komt meer. Een leeg bericht is `[1]`. Een heel bericht is hoogste
 Een fout (onbekende vlag, te lang) gooit weg wat de ESP al had.
 
 Er staat geen id in een verzoek: stuur het volgende verzoek pas na het antwoord op het vorige.
+
+Een onbekend pad geeft **404**. Een opdracht die niet doorkomt geeft **500**. Beide met
+`{"fout": "..."}` in `json`.
+
+## Meetlog
+
+`GET /api/meetlog` geeft via BLE in `json` de CSV als tekst, met hoogstens 200 regels per
+antwoord (`MEETLOG_MAX` in `api.rs`; met `?max=` kies je een ander aantal). Het zijn de
+oudste regels vanaf `na`. Haal de rest op met `?na=<laatste nr + 1>`, tot er alleen de kop
+terugkomt.
 
 ## Status
 
@@ -65,16 +77,28 @@ gebruiker bevestigen en stuur hetzelfde opnieuw met `"bevestigd": true` erbij.
 
 ## Firmware bijwerken
 
-1. `verzoek` `POST /ota/begin` met `{"grootte": n, "sha256": "<64 hex>"}`. Het antwoord is
-   `{"ok": true, "stuk": <databytes per pakket>, "venster": 16}`.
+1. `verzoek` `POST /ota/begin` met `{"grootte": n, "sha256": "<64 hex>"}`. De ESP wist eerst
+   het flashslot; het antwoord komt dus pas na enkele seconden (wacht tot 60 s). Het antwoord is
+   `{"ok": true, "stuk": <databytes per pakket>, "venster": 16, "onderweg": 2}`.
+   - `stuk` = MTU − 7 (3 bytes ATT, 4 bytes offset), minstens 16. Een pakket is hoogstens
+     514 bytes (MTU 517 − 3); een groter pakket gooit de ESP weg.
+   - **400**: kapotte body, `grootte` 0 of groter dan een slot (4 MB), sha256 geen 64 hextekens.
+   - **409** `er loopt al een OTA`: via BLE of via WiFi (`/ota/upload`).
+   - **500**: de lopende firmware is nog niet goedgekeurd (de eerste ~30 s na een start), of
+     wissen mislukt.
 2. Pakketten op `ota`: `[offset u32 LE][data]`, met hoogstens `stuk` databytes per pakket.
-3. Na elke 16 pakketten een notify op `ota`: `{"ontvangen": n}`. Stuur hoogstens 2 vensters
-   vooruit (voorbij `n`).
+   Pakketten zonder lopende OTA negeert de ESP.
+3. Na elke `venster` pakketten een notify op `ota`: `{"ontvangen": n}`. Stuur hoogstens
+   `onderweg` vensters vooruit (voorbij `n`), dus `venster × onderweg × stuk` bytes.
    - Komt `{"ontvangen": n, "gat": true}`, stuur dan opnieuw vanaf `n`.
    - Komt er 3 s geen melding, stuur dan opnieuw vanaf de laatste `n`.
-4. Na het laatste byte komt `{"klaar": true}` en herstart de ESP. Bij een fout komt `{"fout": "..."}`.
-   Na 15 s zonder data breekt de ESP af.
-5. Na de herstart moet de app opnieuw verbinden. De nieuwe firmware keurt zichzelf pas goed na
-   30 s met BLE en netwerk erbij. Gaat dat 3 starts mis, dan komt de vorige firmware terug.
+4. Na het laatste byte controleert de ESP de sha256 en het image. Klopt alles, dan komt
+   `{"klaar": true}` en herstart de ESP na 2 s. Bij een fout komt `{"fout": "..."}` en draait de
+   boot door. Na 15 s zonder data breekt de ESP zonder melding af.
+5. Afbreken: `verzoek` `POST /ota/afbreken`. Antwoord altijd `{"ok": true}`; een lopende OTA
+   stopt en de USB-host gaat weer aan.
+6. Na de herstart moet de app opnieuw verbinden. De nieuwe firmware keurt zichzelf goed als hij
+   ~30 s draait met Bluetooth of WiFi aan. Start hij 3 keer zonder goedkeuring (crash, of geen
+   Bluetooth en geen WiFi), dan zet de firmware zelf de vorige terug (`net::proef_rollback`).
 
 Het bestand is `flstrboot.bin`. Op de site staan sha256 en versie in `manifest.json`.

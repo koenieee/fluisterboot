@@ -9,9 +9,9 @@ info:
     `http://192.168.71.1/` op het eigen access point **Fluisterboot**.
 
     **Wachtwoord.** Alles wat iets verandert vraagt de header `X-Password` met het
-    OTA-wachtwoord van het bouwen (`FLSTR_OTA_PASSWORD` in `firmware/.env`). De oude header
-    `X-OTA-Password` werkt ook. Is er bij het bouwen geen wachtwoord gezet, dan
-    staat alles open; `GET /api/status` meldt dat in `wachtwoord_nodig`.
+    API-wachtwoord (`api_wachtwoord`, staat in de NVS van de ESP, in te stellen via
+    `POST /api/instellingen`). De header `X-OTA-Password` werkt ook. Is `api_wachtwoord` leeg,
+    dan staat alles open; `GET /api/status` meldt dat in `wachtwoord_nodig`.
     `POST /api/stop` vraagt nooit een wachtwoord: stoppen mag altijd.
 
     **Wie bestuurt.** Een aangesloten USB-controller gaat altijd voor. Zonder
@@ -20,7 +20,8 @@ info:
     blijft staan waar het stond.
 
     **Fouten** komen terug als JSON `{"fout": "..."}` met status 400 (ongeldige
-    invoer) of 401 (wachtwoord). Een JSON-body mag hoogstens 4096 bytes zijn.
+    invoer), 401 (wachtwoord), 404 (onbekend pad, via BLE; via HTTP antwoordt de server zelf)
+    of 500 (opdracht of opslaan mislukt). Een JSON-body mag hoogstens 4096 bytes zijn.
 
     **Bluetooth (BLE).** Dezelfde API, met dezelfde paden en antwoorden, gaat ook via BLE
     (`firmware/src/ble.rs`, dienst `1b50ca63-672c-40c2-a94c-0f46bcd15559`). Een verzoek is JSON
@@ -30,7 +31,8 @@ info:
     e-paper, KEY2 3 s) geldt als ingelogd; `X-Password` is daar niet nodig. Extra via BLE:
     `besturen` (2 bytes: stap, roer in %, zonder antwoord) en `status` (compact, 2× per seconde).
     Alleen via HTTP: de pagina's `/` en `/handleiding`.
-    Het transport (UUID's, koppelen, OTA) voor een app: `docs/api/BLE.md`.
+    Het transport (UUID's, koppelen, OTA) voor een app: `docs/api/BLE.md`. Daar staan ook de
+    routes die alleen via BLE bestaan: `POST /ota/begin` en `POST /ota/afbreken`.
 
     Bron: `firmware/src/api.rs` (de routes, voor beide), `firmware/src/net.rs` (HTTP). Uitleg van alle instellingen: `docs/INSTELLINGEN.md`.
 servers:
@@ -53,7 +55,7 @@ components:
       type: apiKey
       in: header
       name: X-Password
-      description: Het OTA-wachtwoord van het bouwen (`FLSTR_OTA_PASSWORD`). Leeg bij het bouwen = geen controle.
+      description: Het API-wachtwoord (`api_wachtwoord` in de NVS). Leeg = geen controle.
 
   responses:
     Ok:
@@ -71,6 +73,11 @@ components:
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Fout" }
+    Mislukt:
+      description: De opdracht kwam niet bij de besturing aan, of opslaan in de NVS mislukte
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Fout" }
 
   parameters:
     Na:
@@ -79,6 +86,15 @@ components:
       required: false
       description: Alleen regels met een nummer vanaf `na`. Gebruik `volgende` uit het vorige antwoord om bij te blijven.
       schema: { type: integer, minimum: 0, default: 0 }
+    Max:
+      name: max
+      in: query
+      required: false
+      description: |
+        Hoogstens zoveel regels. `/api/log`: de nieuwste `max` regels vanaf `na` (`volgende`
+        blijft gelijk). `/api/meetlog`: de oudste `max` regels vanaf `na`; zonder `max` via HTTP
+        alles, via BLE 200 (`MEETLOG_MAX`). Verder met `na` = laatste nr + 1.
+      schema: { type: integer, minimum: 0 }
 
   schemas:
     Ok:
@@ -339,6 +355,7 @@ paths:
         "200": { $ref: "#/components/responses/Ok" }
         "400": { $ref: "#/components/responses/Ongeldig" }
         "401": { $ref: "#/components/responses/GeenToegang" }
+        "500": { $ref: "#/components/responses/Mislukt" }
 
   /api/stop:
     post:
@@ -347,6 +364,7 @@ paths:
       description: Gas meteen 0. Stopt ook het besturen via WiFi en zet testkanalen (`/api/kanaal`) uit. Zonder wachtwoord.
       responses:
         "200": { $ref: "#/components/responses/Ok" }
+        "500": { $ref: "#/components/responses/Mislukt" }
 
   /api/centreren:
     post:
@@ -357,6 +375,7 @@ paths:
       responses:
         "200": { $ref: "#/components/responses/Ok" }
         "401": { $ref: "#/components/responses/GeenToegang" }
+        "500": { $ref: "#/components/responses/Mislukt" }
 
   /api/kanaal:
     post:
@@ -379,6 +398,7 @@ paths:
         "200": { $ref: "#/components/responses/Ok" }
         "400": { $ref: "#/components/responses/Ongeldig" }
         "401": { $ref: "#/components/responses/GeenToegang" }
+        "500": { $ref: "#/components/responses/Mislukt" }
 
   /api/instellingen:
     get:
@@ -420,6 +440,8 @@ paths:
                   herstart_nodig: { type: boolean, description: "WiFi- of AP-gegevens veranderd: geldt pas na een herstart" }
         "400": { $ref: "#/components/responses/Ongeldig" }
         "401": { $ref: "#/components/responses/GeenToegang" }
+        "409": { description: "Alleen via BLE: geavanceerd veld zonder `\"bevestigd\": true`; er is niets opgeslagen (`docs/api/BLE.md`)" }
+        "500": { $ref: "#/components/responses/Mislukt" }
 
   /api/leren:
     post:
@@ -430,6 +452,7 @@ paths:
       responses:
         "200": { $ref: "#/components/responses/Ok" }
         "401": { $ref: "#/components/responses/GeenToegang" }
+        "500": { $ref: "#/components/responses/Mislukt" }
 
   /api/log:
     get:
@@ -482,6 +505,7 @@ paths:
       responses:
         "200": { $ref: "#/components/responses/Ok" }
         "401": { $ref: "#/components/responses/GeenToegang" }
+        "500": { $ref: "#/components/responses/Mislukt" }
 
   /ota/upload:
     post:
@@ -490,8 +514,9 @@ paths:
       description: |
         Body is de app-image (`.bin` uit `firmware/build.sh --build-only`, niet de ELF),
         hoogstens 4 MB. Tijdens het uploaden staat de USB-poort uit en lopen de leds
-        blauw vol. Daarna herstart; de nieuwe image keurt zichzelf goed zodra het
-        netwerk geprobeerd is, anders valt de bootloader terug op de vorige.
+        blauw vol. Daarna herstart. De nieuwe image keurt zichzelf goed als hij ~30 s draait
+        met Bluetooth of WiFi aan. Start hij 3 keer zonder goedkeuring, dan zet de firmware
+        zelf de vorige terug (de bootloader doet geen rollback).
 
         `curl -H "X-Password: …" --data-binary @flstrboot.bin http://flstrboot.local/ota/upload`
       security: [{ wachtwoord: [] }]
@@ -503,4 +528,5 @@ paths:
       responses:
         "200": { description: "Geschreven, herstart volgt", content: { text/plain: { example: "OK: 1342 KB flashed, rebooting" } } }
         "401": { description: "Wachtwoord fout", content: { text/plain: { example: "Wrong X-Password" } } }
+        "409": { description: "Er loopt al een OTA (via WiFi of Bluetooth)", content: { text/plain: { example: "Er loopt al een OTA (Bluetooth?)" } } }
         "500": { description: "Mislukt (geen app-image, te groot, afgebroken)", content: { text/plain: {} } }

@@ -677,7 +677,7 @@ MODULES = {
     "spanningssensor": ((-2.0, -39.0), (27.0, 14.0, 10.0)),
 }
 ADS = ((65.5, -39.25), (28.0, 17.5, 8.0))   # MEET DIT: 28 x 17.5
-# ventilator (20-10-2026): 5 V borstelloos 30 x 30 x 10, recht onder de luchthoorn tegen het plafond van het voordek
+# ventilator: 5 V borstelloos 30 x 30 x 10, vast aangesloten (draait altijd), recht onder de luchthoorn tegen het plafond van het voordek
 # (op VENT_NOK hoge nokjes), blaast omhoog de hoorn in: lucht door de sleuven van de romp (lucht()) erin, door de open
 # vloer, onder de ventilator door (VENT_ONDER vrij) en de hoorn uit. Vast met vier schroefjes 3 x 16 (zoals de print) door
 # de hoekgaten van onder in de nokjes; eerst de hoorn vastschroeven, de ventilator zit voor zijn schroeven.
@@ -1352,7 +1352,7 @@ def binnenwerk() -> list:
     for sx in (-1, 1):
         for sy in (-1, 1):
             v -= Pos(sx * gat / 2, sy * gat / 2, 0) * Cylinder(1.6, 3 * h)
-    uit.append((Pos(vx, vy, vent_z()) * v, "bw_ventilator", "#263238", "Ventilator 30 x 30 x 10 (5 V)"))
+    uit.append((Pos(vx, vy, vent_z()) * v, "bw_ventilator", "#263238", "Ventilator 30 x 30 x 10 (5 V, draait altijd)"))
     (x0, y0), (l_, bb, h) = STROOMSENSOR
     ss = blok(0, 0, 0, l_, bb, 1.6) + (blok(6, 3, 1.6, 25, 17, h) - Pos(15.5, 10, 0) * blok(-5, -1.5, 0, 5, 1.5, 30))
     uit.append((Pos(x0, y0, BODEM + 1.0) * ss, "bw_stroomsensor", "#37474f", "Stroomsensor 35 A (WCS1800)"))
@@ -1769,7 +1769,7 @@ if __name__ == "__main__":
               "De ontvanger klikt er van boven in (2 klikhaakjes), 4 ribbels klemmen hem, en de lipjes vooraan trekken hem mee uit de bus. "
               "Printen met de buitenkant (kraag, steel en greep in één vlak) op het bed: bijna geen support.", "print"),
              (delen["hoorn"], "hoorn", WIT, "Luchthoorn (greep)", "Midden op het voordek: "
-              "de ventilator blaast de warme lucht uit de romp door de hoorn naar buiten; bovenin twee monden naar de zijkanten, "
+              "de ventilator eronder (vast op 5 V, draait altijd) blaast de warme lucht uit de romp door de hoorn naar buiten; bovenin twee monden naar de zijkanten, "
               "met onderin elke mond een drempel tegen spatwater. Hals Ø 24 om vast te pakken; de uitgeschoven slede gaat onder de bochten door. Rechtop printen in één stuk, tree support (boot_hoorn.3mf): 4,3 g, één takje door de hals. "
               "Vast met 3 x M3 van onder het dek in inserts (Ø 4,2).", "print"),
              (leds(), "leds", "#fafafa", "17 leds (WS2812D-F5, diffuus)", "Losse 5 mm-leds: "

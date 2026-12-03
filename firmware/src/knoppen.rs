@@ -63,7 +63,7 @@ pub fn start(k: Knoppen, tx: Sender<Melding>, opslag: Opslag) -> Result<()> {
     let key0 = k.key0;
     std::thread::Builder::new()
         .name("knoppen".into())
-        .stack_size(5 * 1024) // gemeten 23-11-2026 (stackmeting, alles aangesloten): 1,8 KB; was 6 KB
+        .stack_size(5 * 1024) // stackmeting met alles aangesloten: 1,8 KB gebruikt
         .spawn(move || {
             let _stack = crate::stack::meld("knoppen");
             let mut knoppen = [Knop::default(), Knop::default(), Knop::default()];

@@ -1,14 +1,13 @@
-"""Bovenste verdieping van het motorkastje: carrier, relais, EE04 en e-paper.
+"""Bouwsteen voor boot.py: binnenwerk (gaatjesprint, relais, XL4015's) en kajuitdeksel (EE04, e-paper).
 
     ../../py kastje.py
 
-controleert alleen op botsingen; de printbestanden maakt motorkastje.py.
+controleert alleen op botsingen; de printbestanden maakt boot.py.
 
-Opbouw, coordinaten = die van de carrier (onderdelen.py), z=0 = binnenkant bodem:
-- bak: carrier op pootjes, relais en twee XL4015-omvormers (servo, logica) op
-  paaltjes. De AQMH is vervangen door de servo; de servokabel gaat via de
-  tussenvloer naar de motorwartel. In motorkastje.py wordt de bodem van deze
-  bak de tussenvloer;
+Opbouw, z=0 = binnenkant bodem:
+- bak: gaatjesprint, relais en twee XL4015-omvormers (servo, logica) op
+  klikpaaltjes. De servokabel gaat via de tussenvloer naar de motorwartel.
+  In motorkastje.py wordt de bodem van deze bak de tussenvloer;
 - deksel: EE04 hangt er met de componenten naar boven in klemmen onder, het
   scherm ligt rechts ernaast in een kamer achter het venster. De flex loopt
   zonder knik naar J2. Links van de EE04 is ruimte voor een USB-C-stekker; de
@@ -36,10 +35,7 @@ X0, X1_MC = -13.0, 142.0                     # binnenmaat: voetafdruk van de mot
 X1 = X1_MC + 12.0                            # 13-10-2026: kajuit 12 langer naar voren (USB-kabel en scherm verder van de EE04)
 Y0, Y1 = -44.0, 58.0
 
-# carrier en relais
-POOT = 3.0                                  # carrier ligt hierop
-Z_MODULE = POOT + o.CARRIER_T + o.STAPEL    # onderkant PCA en level shifter
-# gaatjesprint (zelf gesoldeerd, 13-10-2026) i.p.v. de geprinte carrier: 70.3 x 50.1, met onderdelen 20 hoog,
+# gaatjesprint (zelf gesoldeerd, klikt op paaltjes): 70.3 x 50.1, met onderdelen 20 hoog,
 # vier hoekgaten 0.8 uit de rand (gemeten 13-10-2026), Ø 2.2 volgens de STEP van het bord (Universal_board_50x70mm,
 # 50 x 70, gaten 2.0 uit de rand: hart op hart 46 x 66), dus hart op 0.8 + 1.1 = 1.9. Eén onderdeel steekt
 # 18.2 uit, aan de relaiskant of aan de achterkant (nog niet bekend): aan beide kanten blijft PERF_VRIJ vrij.
@@ -450,9 +446,8 @@ def botsingen(c: Compound):
 
 
 if __name__ == "__main__":
-    # Dit is nu een bouwsteen van motorkastje.py (verdieping 2 en het deksel). De losse
-    # bestanden van het oude kastje staan in de git-geschiedenis (vóór 23-11-2026).
+    # bouwsteen van motorkastje.py en boot.py; hier alleen de botsingscontrole
     c = samenstelling()
     for b in botsingen(c):
         print("botsing", *b)
-    print("gebruik motorkastje.py om de printbestanden te maken")
+    print("gebruik boot.py om de printbestanden te maken")

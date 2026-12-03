@@ -1,4 +1,4 @@
-//! Wat er aan welk PCA9685-kanaal hangt. Kanaal 0–15 = footprint-pads S1–S16.
+//! Wat er aan welk PCA9685-kanaal hangt (kanaal 0–15).
 
 use anyhow::Result;
 
@@ -9,7 +9,7 @@ pub const PCA_ADRES: u8 = 0x40;
 /// het gas loopt ook op 50 Hz: het RC-filter moet dan 2k2 / 100 µF zijn (README §2).
 pub const PCA_FREQ_HZ: u32 = 50;
 
-// 17-10-2026: aangesloten op de gaatjesprint. De PCA zit ondersteboven (groene klem omlaag), dus de
+// Op de gaatjesprint zit de PCA ondersteboven (groene klem omlaag), dus de
 // opgegeven pinnen 1/3/4 (geteld vanaf 0) zijn gespiegeld: kanaal = 15 - pin.
 /// Kanaal 12 (pin 3) — gas via RC-filter naar de potmeter-ingang van de regelaar
 pub const SPEED_PWM: u8 = 12;

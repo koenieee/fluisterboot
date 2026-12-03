@@ -33,7 +33,7 @@ gereedschap/         3D-viewer-export
 AGENTS.md            werkafspraken voor AI-agents (en mensen)
 ```
 
-**Status (24-11-2026):** firmware, scherm, WiFi, Bluetooth, webpagina, API, OTA (WiFi en
+**Status:** firmware, scherm, WiFi, Bluetooth, webpagina, API, OTA (WiFi en
 Bluetooth), leds en metingen werken; relais, gas en servo (B53DHS) zitten in de boot. De
 elektronica zit op een zelf gesoldeerde gaatjesprint met draadjes; er is geen printplaat.
 
@@ -86,12 +86,12 @@ gaatjesprint krijgt een eigen 5V (XL4015, logica); alleen GND wordt gedeeld.
 |---|---|
 | 11 | `SERVO` → roerservo (puls, 50 Hz) |
 | 12 | `SPEED_PWM` → RC-filter → potmeteringang van de motorcontroller |
-| 14 | `RELAY_PWM` → relaismodule (actief-laag) |
+| 14 | `RELAIS` → relaismodule (actief-laag) |
 
 Op de gaatjesprint zit de PCA ondersteboven (groene klem omlaag): pin *n*, geteld vanaf 0 aan de
 kant waar je kijkt, is kanaal 15 − *n*. Kanalen veranderen is één regel in `firmware/src/kanalen.rs`.
 
-**Relais → motorcontroller** (vervangt de wipschakelaar I-0-II, kabel zwart/rood/geel): **geel
+**Relais → motorcontroller** (op de aansluiting voor de richtingsschakelaar, kabel zwart/rood/geel): **geel
 op COM**, **rood op NC** (vooruit), **zwart op NO** (achteruit). Zonder voeding of na een storing
 staat de controller dus op vooruit. Stoppen gaat met gas 0; de firmware wisselt de richting alleen
 bij gas 0, met `relais_pauze_ms` ervoor en erna.
@@ -255,8 +255,7 @@ servo. Door de wartel gaat een kabel met 3 aders: accu-12 V (achter een zekering
 het signaal van PCA-kanaal 11. De GND van de servo is via de UBEC-min en de accu-min ook de GND
 van de PCA.
 
-**Snelheid.** `servo_slag_ms` staat op 2000 ms per hele slag. De B53DHS kan sneller (op de tester
-0,5 s per halve slag zonder problemen): verlaag in stappen naar ~1000 met een duurtest op de boot.
+**Snelheid.** `servo_slag_ms` staat op 2000 ms per hele slag. De B53DHS kan sneller: verlaag in stappen naar ~1000 met een duurtest op de boot.
 
 ---
 
@@ -306,5 +305,13 @@ Zonder ADS1115 start alles gewoon; hij wordt elke 5 s opnieuw gezocht.
 
 Laadtoestand en vaartijd: [`docs/INSTELLINGEN.md`](docs/INSTELLINGEN.md) §2.5.
 
-**Ventilator** 30×30×10 (5 V) onder het voordek, direct op de 5V-rail: draait altijd en blaast door
-de hoorn naar buiten.
+**Ventilator** 30×30×10 (5 V) onder het voordek, direct op de 5V-rail: draait altijd zodra er
+spanning is en blaast door de hoorn naar buiten. De firmware stuurt hem niet.
+
+## Licentie
+
+Firmware, scripts en documentatie: [MIT](LICENSE). 3D-modellen en printbestanden
+in `mechaniek/`: [CC BY-SA 4.0](LICENSE-CAD.md).
+
+Kant-en-klare firmware staat bij de [releases](../../releases);
+een tag `v*` bouwt en publiceert hem via GitHub Actions (`.github/workflows/firmware.yml`).

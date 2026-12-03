@@ -1,7 +1,7 @@
-//! Stackmeting (BLE-proef, 23-11-2026): per taak hoeveel stack er op zijn krapst nog vrij was.
+//! Stackmeting: per taak hoeveel stack er op zijn krapst nog vrij was.
 //! Eigen threads melden zich met [`meld`] aan het begin; taken van ESP-IDF zelf worden op naam
-//! opgezocht. In `/api/status` als `stacks: { naam: vrij_min_bytes }`. Daarna kunnen de
-//! `stack_size`'s omlaag met ~30 % marge (te klein = stack overflow = crash).
+//! opgezocht. In `/api/status` als `stacks: { naam: vrij_min_bytes }`. Daarmee stem je de
+//! `stack_size`'s af, met ~30 % marge (te klein = stack overflow = crash).
 use std::sync::Mutex;
 
 use esp_idf_svc::sys::{uxTaskGetStackHighWaterMark, xTaskGetCurrentTaskHandle, xTaskGetHandle, TaskHandle_t};

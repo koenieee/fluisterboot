@@ -18,7 +18,7 @@ zwartwit = []
 zw266 = ["zwartwit"]
 # Leds constant vol wit (testen van de bedrading), zie leds.rs
 ledtest = []
-# Bluetooth (docs/PLAN-BLUETOOTH.md): NimBLE naast WiFi en USB-host; standaard in build.sh sinds 24-11-2026
+# Bluetooth (docs/BLUETOOTH.md): NimBLE naast WiFi en USB-host; standaard in build.sh
 ble = ["dep:esp32-nimble", "dep:sha2"]
 # Proef rollback: keurt zichzelf nooit goed en herstart na 10 s; de bootloader hoort terug te gaan
 rollback-proef = []

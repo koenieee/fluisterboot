@@ -1,0 +1,66 @@
+# Firmware: testen op elke push, bouwen en een release maken bij een tag v*.
+name: firmware
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # nodig om een release te maken
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: firmware/host-tests
+      - name: Unit tests op de pc
+        run: firmware/build.sh --test
+
+  firmware:
+    needs: host-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # git describe heeft de tags nodig
+      - name: Ruimte maken voor de container
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - uses: actions/cache@v4
+        with:
+          path: |
+            firmware/target-ble
+            firmware/.embuild
+          key: esp-${{ hashFiles('firmware/Cargo.lock', 'firmware/sdkconfig.*', 'firmware/rust-toolchain.toml') }}
+          restore-keys: esp-
+      - name: Bouwen in de espressif/idf-rust-container
+        run: firmware/build.sh --build-only
+      - name: Bestanden voor de release
+        run: |
+          R=firmware/target-ble/xtensa-esp32s3-espidf/release
+          mkdir uit
+          cp $R/flstrboot.bin uit/flstrboot.bin
+          cp $R/flstrboot uit/flstrboot.elf
+          cp $R/bootloader.bin uit/bootloader.bin
+          cp firmware/partitions.csv uit/partitions.csv
+          (cd uit && sha256sum * > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flstrboot-${{ github.sha }}
+          path: uit/
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: uit/*
+          body: |
+            Firmware voor de Fluisterboot (XIAO ESP32-S3 Plus, Bluetooth, USB-host, 2,66"-scherm).
+
+            - `flstrboot.bin`: voor OTA via de webpagina, `build.sh --ota` of `tools/ble_ota.py`.
+            - Eerste keer via USB: `espflash flash --bootloader bootloader.bin --partition-table partitions.csv flstrboot.elf`.
+            - `SHA256SUMS`: controlesommen.

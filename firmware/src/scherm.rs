@@ -100,7 +100,7 @@ pub fn start(p: Pinnen) -> Result<Sender<Stand>> {
     let (tx, rx) = channel();
     std::thread::Builder::new()
         .name("scherm".into())
-        .stack_size(8 * 1024) // gemeten 23-11-2026 (stackmeting, alles aangesloten): 2,9 KB gebruikt; was 16 KB
+        .stack_size(8 * 1024) // stackmeting met alles aangesloten: 2,9 KB gebruikt
         .spawn(move || {
             let _stack = crate::stack::meld("scherm");
             let _pwr_en = pwr_en;
