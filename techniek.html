@@ -1,0 +1,535 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#034638">
+<link rel="icon" href="icoon.svg"><title>Fluisterboot — techniek</title><style>:root{--groen:#034638;--groen2:#0b6b55;--geel:#FCE300;--teal:#77EDD7;--oranje:#FF671F;
+--tekst:#1c2522;--zacht:#f2f6f4;--rand:#dbe3df;--kaart:#fff;--bg:#f7faf8;--schaduw:0 1px 2px #0001,0 4px 14px #03463814}
+@media (prefers-color-scheme:dark){:root{--tekst:#e4ebe7;--zacht:#1a2420;--rand:#2c3a35;--kaart:#151e1b;--bg:#0e1412;--schaduw:0 1px 2px #0006}
+ a{color:var(--teal)} .kaart b,.tegels a b{color:var(--teal)!important}}
+*{box-sizing:border-box}
+body{font:16px/1.6 "Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;margin:0;background:var(--bg);color:var(--tekst)}
+main{max-width:900px;margin:0 auto;padding:8px 18px 70px}
+a{color:var(--groen2)}
+.top{position:sticky;top:0;z-index:5;display:flex;gap:2px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none;
+ font-size:14.5px;padding:8px 14px;background:var(--groen);color:#fff;box-shadow:0 2px 10px #0003}
+.top::-webkit-scrollbar{display:none}
+.top .logo{display:flex;align-items:center;gap:8px;margin-right:12px;font-weight:700;color:#fff;text-decoration:none;padding:2px}
+.top .logo svg{width:26px;height:26px}
+.top a{color:#e8f3ef;text-decoration:none;padding:5px 11px;border-radius:16px} .top a:hover{background:#ffffff1f}
+.top a.act{background:var(--geel);color:var(--groen);font-weight:650}
+h1{font-size:1.9em;line-height:1.2;letter-spacing:-.01em} h2{margin-top:2.2em;padding-bottom:6px;border-bottom:3px solid var(--geel)}
+h3{margin-top:1.6em} h2,h3{scroll-margin-top:60px}
+.wrap{overflow-x:auto} table{border-collapse:collapse;margin:12px 0;font-size:14.5px;background:var(--kaart)}
+th,td{border:1px solid var(--rand);padding:7px 10px;vertical-align:top;text-align:left} th{background:var(--zacht)} td{min-width:4.5em}
+code{background:var(--zacht);padding:1px 5px;border-radius:5px;font-size:.9em;overflow-wrap:anywhere}
+pre{background:var(--zacht);padding:12px;overflow-x:auto;border-radius:8px;line-height:1.3} pre code{background:none;padding:0}
+hr{border:0;border-top:1px solid var(--rand);margin:30px 0}
+.tegels{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:18px 0}
+.tegels a,.kaart{display:block;padding:14px 16px;border:1px solid var(--rand);border-radius:14px;text-decoration:none;color:inherit;
+ background:var(--kaart);box-shadow:var(--schaduw);transition:transform .12s,box-shadow .12s}
+.tegels a:hover{transform:translateY(-2px);box-shadow:0 6px 20px #03463826}
+.tegels a b,.kaart b{display:block;color:var(--groen);font-size:1.05em;margin-bottom:2px}
+.tegels.klein{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))} .tegels.klein a{font-size:14px;padding:11px 13px}
+/* voorpagina */
+.held{background:radial-gradient(circle at 85% 20%,#0b6b55 0,transparent 55%),linear-gradient(160deg,#034638,#022a22);color:#fff;
+ padding:46px 20px 70px;position:relative;overflow:hidden}
+.held .in{max-width:900px;margin:0 auto;position:relative}
+.held h1{font-size:clamp(2em,6vw,3.1em);margin:0 0 10px} .held p{font-size:1.12em;max-width:620px;color:#d6ebe4;margin:0 0 22px}
+.held .golf{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:46px}
+.chip{display:inline-block;font-size:13px;background:#ffffff1c;border:1px solid #ffffff33;padding:3px 11px;border-radius:20px;margin-bottom:14px}
+.knoppen{display:flex;gap:10px;flex-wrap:wrap}
+.knop{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:30px;font-weight:650;text-decoration:none;
+ background:#ffffff14;color:#fff;border:1.5px solid #ffffff55}
+.knop:hover{background:#ffffff26} .knop.hoofd{background:var(--geel);color:var(--groen);border-color:var(--geel)}
+.stappen{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0}
+.stappen .kaart{position:relative;padding-left:56px}
+.stappen .kaart:before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:50%;
+ background:var(--geel);color:var(--groen);font-weight:800;display:grid;place-items:center}
+.kaart p{margin:4px 0 0;font-size:14.5px} .kaart a.meer{font-size:14px;font-weight:600}
+.viewer{border:1px solid var(--rand);border-radius:16px;overflow:hidden;background:var(--kaart);box-shadow:var(--schaduw)}
+.viewer .tabs{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--rand);flex-wrap:wrap;align-items:center}
+.viewer .tabs button{font:inherit;font-size:14px;border:1px solid var(--rand);background:var(--zacht);color:inherit;padding:6px 14px;border-radius:18px;cursor:pointer}
+.viewer .tabs button.act{background:var(--groen);color:#fff;border-color:var(--groen)}
+.viewer .tabs a{margin-left:auto;font-size:14px}
+.viewer .vak{height:min(70vh,520px);display:grid;place-items:center;background:linear-gradient(160deg,var(--zacht),var(--kaart))}
+.viewer iframe{width:100%;height:100%;border:0}
+.viewer .laad{font:inherit;font-weight:650;padding:12px 22px;border-radius:30px;border:0;background:var(--groen);color:#fff;cursor:pointer}
+.knopjes td:first-child{white-space:nowrap;font-weight:650}
+footer{border-top:1px solid var(--rand);margin-top:50px;padding-top:16px;font-size:14px;color:#7a8a84}</style></head>
+<body><nav class="top"><a class="logo" href="index.html"><svg viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#FCE300"/><path d="M96 300h320l-48 84H144z" fill="#034638"/><path d="M248 120v164h-112z" fill="#034638"/><path d="M264 150v134h88z" fill="#0b6b55"/></svg>Fluisterboot</a><a href="bedien.html">Bedienen</a><a href="handleiding.html">Handleiding</a><a href="instellingen.html">Instellingen</a><a href="3d.html">3D en printen</a><a href="techniek.html" class=act>Techniek</a><a href="bluetooth.html">Bluetooth</a><a href="api.html">API</a><a href="code/index.html">Code</a></nav><main><h1>Fluisterboot</h1>
+<p>Stuur je trollingmotor met een gamepad of je telefoon. Een ESP32-S3 (Rust) regelt gas, richting
+en een servo die met tandwielen de kop van de motor draait, in een geprint bootje met e-paper,
+knoppen en een ledbumper.</p>
+<p>Dit is een momentopname van een hobbyproject; documentatie en code zijn in het Nederlands.
+STEP's van derden (GrabCAD, fabrikanten) staan niet in deze repo.</p>
+<p><strong>Site: <a href="https://koenieee.github.io/fluisterboot/">koenieee.github.io/fluisterboot</a></strong>: bedienen, handleiding en de 3D-modellen in de browser.</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Ik wil…</th>
+<th>Hier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>varen en de knoppen leren</td>
+<td><a href="handleiding.html">Handleiding</a></td>
+</tr>
+<tr>
+<td>de boot bedienen met de telefoon (Bluetooth)</td>
+<td><a href="https://koenieee.github.io/fluisterboot/bedien.html">Bedienpagina</a> (Chrome, Edge, Samsung Internet)</td>
+</tr>
+<tr>
+<td>gas, roer, servo, WiFi of profielen instellen</td>
+<td><a href="instellingen.html">Instellingen</a></td>
+</tr>
+<tr>
+<td>de 3D-modellen bekijken of printen</td>
+<td><a href="https://koenieee.github.io/fluisterboot/3d.html">3D-viewers en printbestanden</a>, <a href="modellen.html">uitleg per deel</a></td>
+</tr>
+<tr>
+<td>de onderdelen kopen</td>
+<td><a href="bestellijst.html">Bestellijst</a></td>
+</tr>
+<tr>
+<td>de firmware bijwerken</td>
+<td><a href="https://github.com/koenieee/fluisterboot/releases/latest">Nieuwste release</a>, of via de bedienpagina (<a href="handleiding.html#12-firmware-bijwerken">handleiding §12</a>)</td>
+</tr>
+<tr>
+<td>de firmware zelf bouwen</td>
+<td><a href="firmware.html">Firmware</a>, kort: <code>firmware/build.sh --test</code> en <code>firmware/build.sh -b</code></td>
+</tr>
+<tr>
+<td>een eigen app maken</td>
+<td><a href="api.html">API (OpenAPI)</a>, <a href="ble-protocol.html">Bluetooth-protocol</a></td>
+</tr>
+<tr>
+<td>weten hoe het in elkaar zit</td>
+<td>dit document hieronder: pinnen, bedrading, PWM, USB-host, servo, leds</td>
+</tr>
+</tbody>
+</table></div>
+<p>Code: MIT. 3D-modellen: CC BY-SA 4.0 (zie <a href="#licentie">Licentie</a>).</p>
+<hr />
+<h2 id="techniek">Techniek</h2>
+<p>Besturing voor een elektrische buitenboordmotor (trollingmotor) met een USB-gamepad of de
+telefoon. Een <strong>Seeed XIAO ESP32-S3 Plus</strong> op een <strong>XIAO ePaper Display Board EE04</strong> stuurt via
+een <strong>PCA9685</strong> het gas (potmeter-emulatie naar de motorcontroller), een richtingsrelais en een
+servo die met tandwielen de kop van de motor draait. Erbij: een e-paperscherm, een ledbumper
+met 17 leds, accu- en stroommeting, een webpagina met API, bediening via Bluetooth en
+firmware-updates via WiFi of Bluetooth.</p>
+<pre><code>firmware/            Rust-firmware (ESP-IDF) voor de XIAO ESP32-S3, §5
+  src/               de modules; src/web/ de webpagina en handleiding op de ESP
+  host-tests/        unit tests van dezelfde modules, op de pc
+  build.sh           bouwen, flashen, OTA, tests (in een container)
+mechaniek/           3D-modellen in build123d (Python), zie docs/MODELLEN.md
+  stuurkop/          klem om de motor, servo, rondsel en tandwiel
+  bootkastje/        behuizing in de vorm van een bootje, met ledbumper
+  requirements.txt   vaste versies; ./py draait alles met uv
+docs/
+  HANDLEIDING.md     varen, knoppen, scherm, leds, WiFi, webpagina, problemen
+  INSTELLINGEN.md    alle instellingen en hoe ze samenwerken
+  MODELLEN.md        alle 3D-modellen: printdelen, koopdelen, STEP's, montage
+  BESTELLIJST.md     koopdelen
+  api/openapi.yaml   API-spec (OpenAPI 3.1)
+  maak_pages.sh      bouwt de site (gh-pages): alle docs, API, bedienpagina, 3D-viewers, code-docs, firmware
+  api/BLE.md         het Bluetooth-protocol, voor een app
+  BLUETOOTH.md       ontwerp van Bluetooth, wachtwoorden in de NVS en OTA via Bluetooth
+tools/ble_ota.py     firmware via Bluetooth vanaf de pc
+gereedschap/         3D-viewer-export
+AGENTS.md            werkafspraken voor AI-agents (en mensen)
+</code></pre>
+<p><strong>Status:</strong> firmware, scherm, WiFi, Bluetooth, webpagina, API, OTA (WiFi en
+Bluetooth), leds en metingen werken; relais, gas en servo (B53DHS) zitten in de boot. De
+elektronica zit op een zelf gesoldeerde gaatjesprint met draadjes; er is geen printplaat.</p>
+<hr />
+<h2 id="1-pinnen">1. Pinnen</h2>
+<h3 id="wat-het-ee04-zelf-bezet">Wat het EE04 zelf bezet</h3>
+<p>Uit het schema van het EE04 (blad 5; <a href="https://wiki.seeedstudio.com/epaper_ee04/">wiki</a>).</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>XIAO-pin</th>
+<th>GPIO</th>
+<th>Functie op het EE04</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D0</td>
+<td>1</td>
+<td>BAT_ADC</td>
+</tr>
+<tr>
+<td>D1 / D2 / D4</td>
+<td>2 / 3 / 5</td>
+<td>KEY0 / KEY1 / KEY2 (10k pull-up + 100 nF)</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>4</td>
+<td>EPD_BUSY</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>6</td>
+<td>ADC_EN</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>43</td>
+<td>PWR_EN</td>
+</tr>
+<tr>
+<td>D7 / D8 / D10</td>
+<td>44 / 7 / 9</td>
+<td>e-paper SPI: CS / CLK / MOSI</td>
+</tr>
+<tr>
+<td>—</td>
+<td>38 / 10</td>
+<td>EPD_RES / EPD_DC</td>
+</tr>
+<tr>
+<td>—</td>
+<td>19 / 20</td>
+<td>USB D− / D+</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Vrij en in gebruik:</strong></p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>GPIO</th>
+<th>Waar</th>
+<th>Gebruik</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>41</td>
+<td>J4 pin 1 (via R9, 0 Ω)</td>
+<td>I²C <strong>SDA</strong></td>
+</tr>
+<tr>
+<td>42</td>
+<td>J4 pin 2 (via R10, 0 Ω)</td>
+<td>I²C <strong>SCL</strong></td>
+</tr>
+<tr>
+<td>8 (D9)</td>
+<td>XIAO pin 10, niet doorverbonden op het EE04</td>
+<td>data ledbumper (los draadje)</td>
+</tr>
+</tbody>
+</table></div>
+<p>J4 is een niet-bestukte footprint van 2 × 2,54 mm; soldeer er een pin-header in. GPIO41/42 zijn
+geen strapping-pinnen en hun JTAG-functie staat standaard uit.</p>
+<h3 id="esp-naar-de-gaatjesprint-en-de-leds-5-draden">ESP naar de gaatjesprint en de leds: 5 draden</h3>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>EE04</th>
+<th>Signaal</th>
+<th>Naar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPIO41</td>
+<td><code>SDA_3V3</code></td>
+<td>level shifter (LV) → PCA9685 en ADS1115 aan de 5V-kant</td>
+</tr>
+<tr>
+<td>GPIO42</td>
+<td><code>SCL_3V3</code></td>
+<td>idem</td>
+</tr>
+<tr>
+<td>GPIO8 (XIAO pin 10)</td>
+<td>leddata</td>
+<td>rechtstreeks naar DIN van led 0, niet via de level shifter (§7)</td>
+</tr>
+<tr>
+<td>3V3</td>
+<td><code>+3V3</code></td>
+<td>referentie LV-kant van de level shifter</td>
+</tr>
+<tr>
+<td>GND</td>
+<td><code>GND</code></td>
+<td>gemeenschappelijke massa</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Geen 5V van de ESP naar de gaatjesprint.</strong> De 5V op het EE04 is de VBUS van de USB-C. De
+gaatjesprint krijgt een eigen 5V (XL4015, logica); alleen GND wordt gedeeld.</p>
+<h3 id="pca9685-kanalen">PCA9685-kanalen</h3>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Kanaal</th>
+<th>Signaal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>11</td>
+<td><code>SERVO</code> → roerservo (puls, 50 Hz)</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>SPEED_PWM</code> → RC-filter → potmeteringang van de motorcontroller</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>RELAIS</code> → relaismodule (actief-laag)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Op de gaatjesprint zit de PCA ondersteboven (groene klem omlaag): pin <em>n</em>, geteld vanaf 0 aan de
+kant waar je kijkt, is kanaal 15 − <em>n</em>. Kanalen veranderen is één regel in <code>firmware/src/kanalen.rs</code>.</p>
+<p><strong>Relais → motorcontroller</strong> (op de aansluiting voor de richtingsschakelaar, kabel zwart/rood/geel): <strong>geel
+op COM</strong>, <strong>rood op NC</strong> (vooruit), <strong>zwart op NO</strong> (achteruit). Zonder voeding of na een storing
+staat de controller dus op vooruit. Stoppen gaat met gas 0; de firmware wisselt de richting alleen
+bij gas 0, met <code>relais_pauze_ms</code> ervoor en erna.</p>
+<p><strong>Bekend:</strong> de PCA-uitgangen staan na een reset laag, dus het actief-lage relais trekt aan tot de
+firmware draait (een fractie van een seconde; het gas staat dan op 0).</p>
+<hr />
+<h2 id="2-pwm-gasfilter-en-i-c">2. PWM, gasfilter en I²C</h2>
+<p><strong>De PCA9685 heeft één frequentie voor alle 16 kanalen</strong>, en die staat voor de servo op 50 Hz.
+Het gas wordt met een RC-filter van <strong>2k2 / 100 µF</strong> een gelijkspanning: τ 0,22 s, rimpel
+~0,14 V, het gas reageert in ~0,5 s. (10k / 100 µF geeft minder rimpel maar reageert pas na 2–3 s.)</p>
+<p><strong>I²C:</strong> op J4 zit 300 pF naar GND (C64/C65 op het EE04, rest van een NFC-filter). Daarom zit er
+<strong>2k2 naar 3V3 op SDA_3V3 en SCL_3V3</strong> (stijgtijd ~0,5 µs; met alleen de 10k van de level shifter
+~3 µs). De bus draait op 50 kHz voor extra marge.</p>
+<hr />
+<h2 id="3-usb-host-en-controllers">3. USB-host en controllers</h2>
+<p>De USB-C van de XIAO is de ingebouwde USB van de ESP32-S3 en draait als host.</p>
+<ul>
+<li><strong>HID-gamepads</strong> (D-input): de indeling komt uit de report descriptor. Een onbekende
+controller zet zijn descriptor in <code>/api/log</code>.</li>
+<li><strong>X-input</strong> (Xbox 360-protocol, klasse 0xFF/0x5D/0x01): eigen kleine driver in
+<code>usb.rs</code>/<code>gamepad.rs</code>, inclusief het LED-commando (zonder stuurt de 8BitDo-dongle niets).
+Knopnummers en assen zijn gelijk aan D-input, dus profielen werken in beide modi.</li>
+<li><strong>8BitDo Ultimate 2.4G</strong>: de dongle meldt zich eerst ~3 s als Switch Pro en valt dan terug op
+X-input. De eerste 200 ms na verbinden tellen niet mee (sticks in de uiterste stand).</li>
+<li>Niet ondersteund: Xbox One/Series (GIP) en Bluetooth (de S3 heeft alleen BLE, 8BitDo gebruikt
+Bluetooth Classic).</li>
+<li><strong>Voeding:</strong> in host-modus geeft de ESP geen 5V op VBUS. Gebruik een OTG-Y-kabel met
+voedingsingang uit de 5V-rail, of een hub met eigen voeding (vanaf ESP-IDF 5.4).</li>
+<li><strong>Dongle en WiFi</strong> zenden allebei op 2,4 GHz: houd de dongle uit de buurt van de antenne.
+Tijdens een OTA zet de firmware de USB-poort uit.</li>
+<li>Controleren op de pc: <code>lsusb -v -d &lt;vid:pid&gt;</code> moet <code>bInterfaceClass 3</code> (HID) of <code>255/93/1</code>
+(X-input) tonen.</li>
+</ul>
+<h3 id="flashen-als-de-usb-in-host-modus-staat">Flashen als de USB in host-modus staat</h3>
+<p>Na het opstarten blijft de USB-C eerst 5 s een seriële poort. Hangt er een pc aan (die stuurt
+SOF-pakketten), dan blijft dat zo; anders wordt hij host.</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Situatie</th>
+<th>Wat te doen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normaal</td>
+<td><code>firmware/build.sh</code> met de USB-C aan de pc, <code>./build.sh --ota</code> via WiFi of <code>./build.sh --ble-ota</code> via Bluetooth</td>
+</tr>
+<tr>
+<td>Host draait al</td>
+<td>kabel naar de pc en <strong>RESET</strong>, of <strong>KEY0</strong> vasthouden bij het opstarten</td>
+</tr>
+<tr>
+<td>Firmware hangt</td>
+<td><strong>BOOT</strong> vasthouden en <strong>RESET</strong> drukken: de ROM-bootloader komt altijd op USB</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="4-e-paperscherm">4. E-paperscherm</h2>
+<p>Standaard een <strong>Waveshare 2,66&quot; zwart-wit</strong> (SSD1680, 152 × 296, 24-pins FPC; jumper op 24),
+met een eigen LUT voor snel gedeeltelijk verversen (~0,5 s). Alternatieven met een bouwvlag:
+Seeeds 2,9&quot; zwart-wit (<code>--zwartwit</code>) en vierkleuren (<code>--vierkleur</code>, JD79667, ~25 s per verversing).
+Het scherm draait in een eigen thread en houdt de besturing nooit op. Volledig verversen alleen
+als het beeld 10 s stilstaat.</p>
+<hr />
+<h2 id="5-firmware">5. Firmware</h2>
+<pre><code>firmware/src/
+  main.rs         opstarten, I²C, veilige stand, KEY0-check; start netwerk, USB en besturing
+  besturing.rs    besturingslus (20 ms) met watchdog; kiest de bron: controller, WiFi, Bluetooth of niets
+  rij.rs          alle meldingen per ronde in één keer verwerken
+  bediening.rs    gasstappen, relaispauze, roercurves
+  roer.rs         roerstand en servobegrenzer (slag, optrekken, rust)
+  instellingen.rs instellingen en profielen in NVS (JSON)
+  net.rs          WiFi (thuisnetwerk of eigen access point), webpagina, API, OTA
+  web/            webpagina en handleiding, ingebakken in de firmware
+  pca9685.rs      driver: frequentie, duty en servopuls per kanaal
+  kanalen.rs      kanaaltoewijzing en veilige_stand()
+  ads1115.rs      driver ADC (spanning, stroom, temperatuur)
+  metingen.rs     omrekenen, laadtoestand en vaartijd
+  meetlog.rs      10× per s meetwaarden (10 min) voor /api/meetlog
+  api.rs          alle API-routes, zonder transport: dezelfde voor HTTP en Bluetooth
+  ble.rs          Bluetooth: GATT-dienst, koppelen met pincode, OTA (feature ble)
+  ble_kader.rs    Bluetooth-berichten in stukken, besturen, bevestigen van geavanceerde instellingen
+  ble_ota.rs      firmware via Bluetooth: vensters, gaten, sha256
+  stack.rs        stackgebruik per taak, voor /api/status
+  logboek.rs      laatste 150 logregels voor /api/log
+  lusduur.rs      duur van de besturingslus per deel, voor /api/status
+  leds.rs         ledbumper (WS2812, RMT)
+  usb.rs          USB-host-stack (feature usb-host)
+  gamepad.rs      HID- en X-input-rapporten uitlezen
+  scherm.rs       e-paperweergave met QR-code; epaper.rs, ssd1680.rs, jd79667.rs: drivers
+  knoppen.rs      KEY0–KEY2 op het EE04
+  koppeling.rs    tekst van de QR-code (WiFi of URL)
+firmware/host-tests/  dezelfde modules zonder ESP-IDF, op de pc
+</code></pre>
+<p>Bij het opstarten zet de firmware eerst alles veilig: relais uit, gas 0, servo zonder puls.</p>
+<h3 id="bouwen-en-flashen">Bouwen en flashen</h3>
+<p>Geen lokale Xtensa-toolchain nodig: <code>build.sh</code> bouwt in de container
+<code>docker.io/espressif/idf-rust:all_latest</code> (podman of docker); <code>espflash</code> op de host flasht.</p>
+<pre><code class="language-bash">cd firmware
+cp .env.example .env          # alleen voor --ota: API-wachtwoord en adres van de boot
+./build.sh                    # bouwen + via USB flashen + monitor
+./build.sh --ota              # bouwen + via WiFi naar $FLSTR_HOST
+./build.sh --ble-ota MAC      # bouwen + via Bluetooth (pc eerst gekoppeld, zie tools/ble_ota.py)
+./build.sh --geen-ble         # zonder Bluetooth (standaard staat Bluetooth aan)
+./build.sh --test             # unit tests op de pc
+./build.sh --help             # alle vlaggen
+</code></pre>
+<p>De eerste keer moet via USB. WiFi-netwerk en wachtwoorden staan niet in de firmware maar in de
+NVS van de ESP: koppel daarna via Bluetooth (knop 3 3 s, pincode op het scherm) en vul ze in op
+de bedienpagina. Zo bevat <code>flstrboot.bin</code> geen geheimen. Alle vlaggen en <code>.env</code>-variabelen:
+<a href="instellingen.html"><code>docs/INSTELLINGEN.md</code></a> §1.</p>
+<p><strong>Unit tests</strong> staan in de modules zelf (<code>mod tests</code>) en draaien via <code>host-tests/</code>: gasstappen,
+relaispauze, roercurves en servobegrenzer, instellingen en profielen, HID-descriptors, knoppen,
+QR-code, leds, metingen en accu.</p>
+<h3 id="watchdog-en-ota">Watchdog en OTA</h3>
+<ul>
+<li>De besturingslus hangt aan de task-watchdog: 2 s geen ronde = herstart, en <code>veilige_stand()</code>.</li>
+<li><code>partitions.csv</code>: twee app-slots van 4 MB (image ~1,8 MB). Een nieuwe image keurt zichzelf pas
+goed als hij ~30 s draait met WiFi of Bluetooth. Start hij 3 keer zonder dat te halen (crash, watchdog),
+dan zet de firmware zelf het vorige slot terug (<code>net::proef_rollback</code>). Want op de boot staat de bootloader van espflash (zonder rollback; USB kan in de boot niet). <code>build.sh</code> geeft bij flashen via USB wel die van ESP-IDF mee, maar de rollback in de app werkt met beide.</li>
+</ul>
+<h3 id="webpagina-en-api">Webpagina en API</h3>
+<ul>
+<li><code>http://flstrboot.local/</code>: status, besturen via WiFi, instellingen, profielen, logboek,
+firmware uploaden. Op het eigen access point: <code>http://192.168.71.1/</code>.</li>
+<li><code>http://flstrboot.local/handleiding</code>: handleiding voor op het water (werkt zonder internet).</li>
+<li>API: <a href="api.html"><code>docs/api/openapi.yaml</code></a>. Alles wat iets verandert vraagt de
+header <code>X-Password</code> (<code>api_wachtwoord</code>); <code>POST /api/stop</code> mag altijd.</li>
+<li><strong>Bluetooth:</strong> dezelfde API via een eigen GATT-dienst; een gekoppelde telefoon hoeft geen
+wachtwoord. De bedienpagina (<code>firmware/src/web/index.html</code>, via https van de site) kiest zelf:
+op http <code>fetch</code>, op https Web Bluetooth. Protocol voor een eigen app: <a href="ble-protocol.html"><code>docs/api/BLE.md</code></a>.</li>
+</ul>
+<pre><code class="language-bash">curl http://flstrboot.local/api/status
+curl -H &quot;X-Password: $FLSTR_OTA_PASSWORD&quot; -d '{&quot;stap&quot;:1,&quot;roer&quot;:0}' http://flstrboot.local/api/besturen
+</code></pre>
+<p>Instellingen, profielen, knoppen en leds: <a href="instellingen.html"><code>docs/INSTELLINGEN.md</code></a>.</p>
+<hr />
+<h2 id="6-servo-en-stuurkop">6. Servo en stuurkop</h2>
+<p>Het roer wordt gedraaid door een <strong>AGFRC B53DHS</strong> (19 kg·cm bij 6 V, 25T-as) op het rondsel van
+de stuurkop (<code>mechaniek/stuurkop/</code>). Overbrenging tandwiel 30 : rondsel 26, dus ±75° roer = ±87° servo
+(<code>servo_uitslag_us</code> 960). De servo meldt zijn stand niet; de stand is wat hij gestuurd krijgt.</p>
+<p><strong>Voeding: UBEC in het servohuis.</strong> Een FEICHAO 8A UBEC (7–25,5 V in, 6 V uit) ligt plat onder de
+servo. Door de wartel gaat een kabel met 3 aders: accu-12 V (achter een zekering van 5 A), GND en
+het signaal van PCA-kanaal 11. De GND van de servo is via de UBEC-min en de accu-min ook de GND
+van de PCA.</p>
+<p><strong>Snelheid.</strong> <code>servo_slag_ms</code> staat op 2000 ms per hele slag. De B53DHS kan sneller: verlaag in stappen naar ~1000 met een duurtest op de boot.</p>
+<hr />
+<h2 id="7-ledbumper">7. Ledbumper</h2>
+<p>17 losse <strong>WS2812D-F5</strong> (5 mm, diffuus) in de poortjes van de bumper van het bootkastje.
+Pootjes (platte kant = 1): 1 DOUT, 2 5V, 3 GND, 4 DIN.</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Draad</th>
+<th>Van</th>
+<th>Naar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>data</td>
+<td>GPIO8 = XIAO pin 10 (rechtstreeks, niet via de level shifter)</td>
+<td>DIN van led 0</td>
+</tr>
+<tr>
+<td>5V</td>
+<td>XL4015 (logica)</td>
+<td>5V van led 0</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>gedeelde GND</td>
+<td>GND van led 0</td>
+</tr>
+<tr>
+<td>tussen led <em>n</em> en <em>n</em>+1</td>
+<td>DOUT → DIN, 5V → 5V, GND → GND</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>1000 µF over 5V/GND bij led 0. De data is 3,3 V zonder serieweerstand; dat werkt, maar is krap
+voor een led op 5 V. Knippert de ketting, zet dan ~330 Ω in de datadraad bij led 0 of voed led 0
+via een diode (~4,3 V).</p>
+<p>Volgorde (bootje voor je, spiegel naar je toe): 0–1 boeg stuurboord, 2–6 stuurboord naar achter,
+7–9 spiegel van rechts naar links, 10–14 bakboord naar voor, 15–16 boeg bakboord. Knipmaten:
+<code>mechaniek/bootkastje/ledketting.py</code>. De posities horen bij <code>led_plekken()</code> in
+<code>mechaniek/bootkastje/boot.py</code>.</p>
+<p>Wat de leds laten zien: <a href="instellingen.html"><code>docs/INSTELLINGEN.md</code></a> §5. Ketting testen:
+<code>firmware/build.sh --ledtest</code> (de eerste led die verkeerd doet wijst een slechte verbinding aan).</p>
+<hr />
+<h2 id="8-metingen-accu-stroom-temperatuur">8. Metingen: accu, stroom, temperatuur</h2>
+<p>Een <strong>ADS1115</strong> (16 bit, adres 0x48) op dezelfde I²C-bus, aan de 5V-kant van de level shifter.
+Zonder ADS1115 start alles gewoon; hij wordt elke 5 s opnieuw gezocht.</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Kanaal</th>
+<th>Sensor</th>
+<th>Omrekening</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A0</td>
+<td>MCP9701 (bij de XL4015's)</td>
+<td>400 mV bij 0 °C, 19,5 mV/°C</td>
+</tr>
+<tr>
+<td>A1</td>
+<td>stroomsensor, schakeluitgang</td>
+<td>niet gebruikt</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>stroomsensor WCS1800 (Hall), accu-plus door het gat, pijl van accu naar controller</td>
+<td>2,5 V bij 0 A, 60 mV/A</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>spanningssensor (deler ÷5)</td>
+<td>0–25 V</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>MCP9701 (TO-92, platte kant naar je toe): 1 VDD 5V, 2 VOUT, 3 GND; 100 nF tussen VDD en GND.</li>
+<li>Het nulpunt van de stroom stelt zich langzaam bij zolang het gas op 0 staat.</li>
+<li>Boven ~35 A loopt de uitgang tegen 5 V: het scherm toont <code>&gt;35A</code>.</li>
+<li>De besturingslus leest elke ronde één kanaal (128 SPS): elk kanaal 12× per seconde, gedempt.</li>
+<li>De stroomsensor zit op de accu-plus: de elektronica telt mee in het verbruik.</li>
+</ul>
+<p>Laadtoestand en vaartijd: <a href="instellingen.html"><code>docs/INSTELLINGEN.md</code></a> §2.5.</p>
+<p><strong>Ventilator</strong> 30×30×10 (5 V) onder het voordek, direct op de 5V-rail: draait altijd zodra er
+spanning is en blaast door de hoorn naar buiten. De firmware stuurt hem niet.</p>
+<h2 id="licentie">Licentie</h2>
+<p>Firmware, scripts en documentatie: <a href="https://github.com/koenieee/fluisterboot/blob/main/LICENSE">MIT</a>. 3D-modellen en printbestanden
+in <code>mechaniek/</code>: <a href="https://github.com/koenieee/fluisterboot/blob/main/LICENSE-CAD.md">CC BY-SA 4.0</a>.</p>
+<p>Kant-en-klare firmware staat bij de <a href="https://github.com/koenieee/fluisterboot/blob/main/../../releases">releases</a>;
+een tag <code>v*</code> bouwt en publiceert hem via GitHub Actions (<code>.github/workflows/firmware.yml</code>) en zet
+de site, met dezelfde <code>flstrboot.bin</code>, op gh-pages.</p>
+</main></body></html>

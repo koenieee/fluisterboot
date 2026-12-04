@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["GEHEIM","MAX_OPSLAG"],"enum":["RoerModus","Toets"],"struct":["AccuKeuze","Instellingen","Profiel"]};

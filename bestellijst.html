@@ -1,0 +1,96 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#034638">
+<link rel="icon" href="icoon.svg"><title>Fluisterboot — bestellijst</title><style>:root{--groen:#034638;--groen2:#0b6b55;--geel:#FCE300;--teal:#77EDD7;--oranje:#FF671F;
+--tekst:#1c2522;--zacht:#f2f6f4;--rand:#dbe3df;--kaart:#fff;--bg:#f7faf8;--schaduw:0 1px 2px #0001,0 4px 14px #03463814}
+@media (prefers-color-scheme:dark){:root{--tekst:#e4ebe7;--zacht:#1a2420;--rand:#2c3a35;--kaart:#151e1b;--bg:#0e1412;--schaduw:0 1px 2px #0006}
+ a{color:var(--teal)} .kaart b,.tegels a b{color:var(--teal)!important}}
+*{box-sizing:border-box}
+body{font:16px/1.6 "Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;margin:0;background:var(--bg);color:var(--tekst)}
+main{max-width:900px;margin:0 auto;padding:8px 18px 70px}
+a{color:var(--groen2)}
+.top{position:sticky;top:0;z-index:5;display:flex;gap:2px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none;
+ font-size:14.5px;padding:8px 14px;background:var(--groen);color:#fff;box-shadow:0 2px 10px #0003}
+.top::-webkit-scrollbar{display:none}
+.top .logo{display:flex;align-items:center;gap:8px;margin-right:12px;font-weight:700;color:#fff;text-decoration:none;padding:2px}
+.top .logo svg{width:26px;height:26px}
+.top a{color:#e8f3ef;text-decoration:none;padding:5px 11px;border-radius:16px} .top a:hover{background:#ffffff1f}
+.top a.act{background:var(--geel);color:var(--groen);font-weight:650}
+h1{font-size:1.9em;line-height:1.2;letter-spacing:-.01em} h2{margin-top:2.2em;padding-bottom:6px;border-bottom:3px solid var(--geel)}
+h3{margin-top:1.6em} h2,h3{scroll-margin-top:60px}
+.wrap{overflow-x:auto} table{border-collapse:collapse;margin:12px 0;font-size:14.5px;background:var(--kaart)}
+th,td{border:1px solid var(--rand);padding:7px 10px;vertical-align:top;text-align:left} th{background:var(--zacht)} td{min-width:4.5em}
+code{background:var(--zacht);padding:1px 5px;border-radius:5px;font-size:.9em;overflow-wrap:anywhere}
+pre{background:var(--zacht);padding:12px;overflow-x:auto;border-radius:8px;line-height:1.3} pre code{background:none;padding:0}
+hr{border:0;border-top:1px solid var(--rand);margin:30px 0}
+.tegels{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:18px 0}
+.tegels a,.kaart{display:block;padding:14px 16px;border:1px solid var(--rand);border-radius:14px;text-decoration:none;color:inherit;
+ background:var(--kaart);box-shadow:var(--schaduw);transition:transform .12s,box-shadow .12s}
+.tegels a:hover{transform:translateY(-2px);box-shadow:0 6px 20px #03463826}
+.tegels a b,.kaart b{display:block;color:var(--groen);font-size:1.05em;margin-bottom:2px}
+.tegels.klein{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))} .tegels.klein a{font-size:14px;padding:11px 13px}
+/* voorpagina */
+.held{background:radial-gradient(circle at 85% 20%,#0b6b55 0,transparent 55%),linear-gradient(160deg,#034638,#022a22);color:#fff;
+ padding:46px 20px 70px;position:relative;overflow:hidden}
+.held .in{max-width:900px;margin:0 auto;position:relative}
+.held h1{font-size:clamp(2em,6vw,3.1em);margin:0 0 10px} .held p{font-size:1.12em;max-width:620px;color:#d6ebe4;margin:0 0 22px}
+.held .golf{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:46px}
+.chip{display:inline-block;font-size:13px;background:#ffffff1c;border:1px solid #ffffff33;padding:3px 11px;border-radius:20px;margin-bottom:14px}
+.knoppen{display:flex;gap:10px;flex-wrap:wrap}
+.knop{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:30px;font-weight:650;text-decoration:none;
+ background:#ffffff14;color:#fff;border:1.5px solid #ffffff55}
+.knop:hover{background:#ffffff26} .knop.hoofd{background:var(--geel);color:var(--groen);border-color:var(--geel)}
+.stappen{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0}
+.stappen .kaart{position:relative;padding-left:56px}
+.stappen .kaart:before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:50%;
+ background:var(--geel);color:var(--groen);font-weight:800;display:grid;place-items:center}
+.kaart p{margin:4px 0 0;font-size:14.5px} .kaart a.meer{font-size:14px;font-weight:600}
+.viewer{border:1px solid var(--rand);border-radius:16px;overflow:hidden;background:var(--kaart);box-shadow:var(--schaduw)}
+.viewer .tabs{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--rand);flex-wrap:wrap;align-items:center}
+.viewer .tabs button{font:inherit;font-size:14px;border:1px solid var(--rand);background:var(--zacht);color:inherit;padding:6px 14px;border-radius:18px;cursor:pointer}
+.viewer .tabs button.act{background:var(--groen);color:#fff;border-color:var(--groen)}
+.viewer .tabs a{margin-left:auto;font-size:14px}
+.viewer .vak{height:min(70vh,520px);display:grid;place-items:center;background:linear-gradient(160deg,var(--zacht),var(--kaart))}
+.viewer iframe{width:100%;height:100%;border:0}
+.viewer .laad{font:inherit;font-weight:650;padding:12px 22px;border-radius:30px;border:0;background:var(--groen);color:#fff;cursor:pointer}
+.knopjes td:first-child{white-space:nowrap;font-weight:650}
+footer{border-top:1px solid var(--rand);margin-top:50px;padding-top:16px;font-size:14px;color:#7a8a84}</style></head>
+<body><nav class="top"><a class="logo" href="index.html"><svg viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#FCE300"/><path d="M96 300h320l-48 84H144z" fill="#034638"/><path d="M248 120v164h-112z" fill="#034638"/><path d="M264 150v134h88z" fill="#0b6b55"/></svg>Fluisterboot</a><a href="bedien.html">Bedienen</a><a href="handleiding.html">Handleiding</a><a href="instellingen.html">Instellingen</a><a href="3d.html">3D en printen</a><a href="techniek.html">Techniek</a><a href="bluetooth.html">Bluetooth</a><a href="api.html">API</a><a href="code/index.html">Code</a></nav><main><h1>Bestellijst en koopdelen</h1>
+<p>[x] = binnen of in gebruik, [ ] = nog nodig.</p>
+<h2 id="elektronica">Elektronica</h2>
+<ul>
+<li>[x] Seeed <strong>XIAO ESP32-S3 Plus</strong> + <strong>XIAO ePaper Display Board EE04</strong>, met U.FL-antenne</li>
+<li>[x] <strong>Waveshare 2,66&quot;</strong> zwart-wit e-paper (SSD1680, 152 × 296, 24-pins)</li>
+<li>[x] <strong>PCA9685</strong> 16 kanalen (Adafruit 815 of kloon), <strong>level shifter</strong> 4 kanalen (BSS138)</li>
+<li>[x] <strong>relaismodule</strong> 1 kanaal (JQC-3FF, actief-laag)</li>
+<li>[x] 2× <strong>XL4015 5A</strong> step-down met stroombegrenzer (logica 5,1 V; reserve)</li>
+<li>[x] <strong>motorcontroller</strong> 10–55 V 60 A (kale print, potmeteringang)</li>
+<li>[x] <strong>ADS1115</strong> 4 kanalen 16 bit — <a href="https://www.benselectronics.nl/products/ads1115-analoge-uitbreiding-4-kanaals-16bit">Bens Electronics</a></li>
+<li>[x] <strong>stroomsensor</strong> DC 35 A (WCS1800, kabel door het gat) — <a href="https://www.benselectronics.nl/products/stroomsensor-ac-25a-dc-35a">Bens Electronics</a></li>
+<li>[x] <strong>spanningssensor</strong> 0–25 V, <strong>MCP9701</strong> temperatuursensor</li>
+<li>[x] 17× <strong>WS2812D-F5</strong> diffuus 5 mm (+ reserve) — <a href="https://www.benselectronics.nl/products/ws2812d-rgb-5mm-led-diffuus">Bens Electronics</a>; lintkabel AWG28</li>
+<li>[x] <strong>ventilator</strong> 30×30×10, 5 V, tweedraads, direct op de 5 V (draait altijd)</li>
+<li>[x] <strong>2k2</strong> + <strong>100 µF</strong> (gasfilter), 2× <strong>2k2</strong> (I²C-pull-ups), elco's 1000 µF (leds, ingang)</li>
+<li>[x] <strong>8BitDo Ultimate 2.4G</strong> met dongle, korte <strong>OTG-kabel</strong> (haakse USB-C → USB-A-bus)</li>
+</ul>
+<h2 id="servo-en-stuurkop">Servo en stuurkop</h2>
+<ul>
+<li>[x] <strong>AGFRC B53DHS</strong> servo, 19 kg·cm bij 6 V, 25T</li>
+<li>[x] <strong>FEICHAO 8A UBEC</strong> 6 V (7–25,5 V in)</li>
+<li>[x] metalen <strong>servoschijf 25T</strong> (Ø 20, 4× M3 op steek Ø 14) + 4 zelftappers Ø 1,9</li>
+<li>[x] kabel 3 × 0,75 mm², rond Ø 4–6,5 (past in de PG7-wartel): 12 V, GND, signaal</li>
+<li>[x] <strong>zekering 5 A</strong> in de 12 V naar de UBEC, met waterdichte houder</li>
+<li>[x] <strong>kabelwartel PG7</strong></li>
+<li>[x] RVS (A2/A4): 4× M3×40 + moer (servohuis), 2× M5×35 + 1× M5×10 + moeren (klem),
+M6-bout + 2 moeren (rondselknop); zie de koopdelen in <code>mechaniek/stuurkop/stuur_slinger.py</code></li>
+<li>[x] strook fietsbinnenband (pakking)</li>
+</ul>
+<h2 id="behuizing-bootkastje">Behuizing (bootkastje)</h2>
+<ul>
+<li>[x] 2× <strong>XT60U</strong> (accu → kastje, kastje → motor)</li>
+<li>[x] <strong>2K-lijm</strong>, schuimtape ~0,8 mm (onder het e-paperglas), M3 zelftappend</li>
+<li>[x] <strong>PETG</strong> (Bambu Lab); zie <code>mechaniek/bootkastje/README.md</code> voor printinstellingen</li>
+</ul>
+<h2 id="instellen">Instellen</h2>
+<p>XL4015 voor de logica zonder last instellen met de multimeter: 5,1 V, stroomgrens ~2,4 A
+(ingang accu 11,5–13,5 V).</p>
+</main></body></html>

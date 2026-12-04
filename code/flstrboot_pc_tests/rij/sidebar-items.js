@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_PER_RONDE"],"struct":["Gestopt","Rij"]};

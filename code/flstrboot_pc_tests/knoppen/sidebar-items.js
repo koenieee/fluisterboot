@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DENDER","FABRIEK","LANG","ZEER_LANG"],"enum":["Druk","Gemeld"],"struct":["Combi","Knop"]};

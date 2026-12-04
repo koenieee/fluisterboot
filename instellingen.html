@@ -1,0 +1,693 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#034638">
+<link rel="icon" href="icoon.svg"><title>Fluisterboot — instellingen</title><style>:root{--groen:#034638;--groen2:#0b6b55;--geel:#FCE300;--teal:#77EDD7;--oranje:#FF671F;
+--tekst:#1c2522;--zacht:#f2f6f4;--rand:#dbe3df;--kaart:#fff;--bg:#f7faf8;--schaduw:0 1px 2px #0001,0 4px 14px #03463814}
+@media (prefers-color-scheme:dark){:root{--tekst:#e4ebe7;--zacht:#1a2420;--rand:#2c3a35;--kaart:#151e1b;--bg:#0e1412;--schaduw:0 1px 2px #0006}
+ a{color:var(--teal)} .kaart b,.tegels a b{color:var(--teal)!important}}
+*{box-sizing:border-box}
+body{font:16px/1.6 "Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;margin:0;background:var(--bg);color:var(--tekst)}
+main{max-width:900px;margin:0 auto;padding:8px 18px 70px}
+a{color:var(--groen2)}
+.top{position:sticky;top:0;z-index:5;display:flex;gap:2px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none;
+ font-size:14.5px;padding:8px 14px;background:var(--groen);color:#fff;box-shadow:0 2px 10px #0003}
+.top::-webkit-scrollbar{display:none}
+.top .logo{display:flex;align-items:center;gap:8px;margin-right:12px;font-weight:700;color:#fff;text-decoration:none;padding:2px}
+.top .logo svg{width:26px;height:26px}
+.top a{color:#e8f3ef;text-decoration:none;padding:5px 11px;border-radius:16px} .top a:hover{background:#ffffff1f}
+.top a.act{background:var(--geel);color:var(--groen);font-weight:650}
+h1{font-size:1.9em;line-height:1.2;letter-spacing:-.01em} h2{margin-top:2.2em;padding-bottom:6px;border-bottom:3px solid var(--geel)}
+h3{margin-top:1.6em} h2,h3{scroll-margin-top:60px}
+.wrap{overflow-x:auto} table{border-collapse:collapse;margin:12px 0;font-size:14.5px;background:var(--kaart)}
+th,td{border:1px solid var(--rand);padding:7px 10px;vertical-align:top;text-align:left} th{background:var(--zacht)} td{min-width:4.5em}
+code{background:var(--zacht);padding:1px 5px;border-radius:5px;font-size:.9em;overflow-wrap:anywhere}
+pre{background:var(--zacht);padding:12px;overflow-x:auto;border-radius:8px;line-height:1.3} pre code{background:none;padding:0}
+hr{border:0;border-top:1px solid var(--rand);margin:30px 0}
+.tegels{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:18px 0}
+.tegels a,.kaart{display:block;padding:14px 16px;border:1px solid var(--rand);border-radius:14px;text-decoration:none;color:inherit;
+ background:var(--kaart);box-shadow:var(--schaduw);transition:transform .12s,box-shadow .12s}
+.tegels a:hover{transform:translateY(-2px);box-shadow:0 6px 20px #03463826}
+.tegels a b,.kaart b{display:block;color:var(--groen);font-size:1.05em;margin-bottom:2px}
+.tegels.klein{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))} .tegels.klein a{font-size:14px;padding:11px 13px}
+/* voorpagina */
+.held{background:radial-gradient(circle at 85% 20%,#0b6b55 0,transparent 55%),linear-gradient(160deg,#034638,#022a22);color:#fff;
+ padding:46px 20px 70px;position:relative;overflow:hidden}
+.held .in{max-width:900px;margin:0 auto;position:relative}
+.held h1{font-size:clamp(2em,6vw,3.1em);margin:0 0 10px} .held p{font-size:1.12em;max-width:620px;color:#d6ebe4;margin:0 0 22px}
+.held .golf{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:46px}
+.chip{display:inline-block;font-size:13px;background:#ffffff1c;border:1px solid #ffffff33;padding:3px 11px;border-radius:20px;margin-bottom:14px}
+.knoppen{display:flex;gap:10px;flex-wrap:wrap}
+.knop{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:30px;font-weight:650;text-decoration:none;
+ background:#ffffff14;color:#fff;border:1.5px solid #ffffff55}
+.knop:hover{background:#ffffff26} .knop.hoofd{background:var(--geel);color:var(--groen);border-color:var(--geel)}
+.stappen{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0}
+.stappen .kaart{position:relative;padding-left:56px}
+.stappen .kaart:before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:50%;
+ background:var(--geel);color:var(--groen);font-weight:800;display:grid;place-items:center}
+.kaart p{margin:4px 0 0;font-size:14.5px} .kaart a.meer{font-size:14px;font-weight:600}
+.viewer{border:1px solid var(--rand);border-radius:16px;overflow:hidden;background:var(--kaart);box-shadow:var(--schaduw)}
+.viewer .tabs{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--rand);flex-wrap:wrap;align-items:center}
+.viewer .tabs button{font:inherit;font-size:14px;border:1px solid var(--rand);background:var(--zacht);color:inherit;padding:6px 14px;border-radius:18px;cursor:pointer}
+.viewer .tabs button.act{background:var(--groen);color:#fff;border-color:var(--groen)}
+.viewer .tabs a{margin-left:auto;font-size:14px}
+.viewer .vak{height:min(70vh,520px);display:grid;place-items:center;background:linear-gradient(160deg,var(--zacht),var(--kaart))}
+.viewer iframe{width:100%;height:100%;border:0}
+.viewer .laad{font:inherit;font-weight:650;padding:12px 22px;border-radius:30px;border:0;background:var(--groen);color:#fff;cursor:pointer}
+.knopjes td:first-child{white-space:nowrap;font-weight:650}
+footer{border-top:1px solid var(--rand);margin-top:50px;padding-top:16px;font-size:14px;color:#7a8a84}</style></head>
+<body><nav class="top"><a class="logo" href="index.html"><svg viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#FCE300"/><path d="M96 300h320l-48 84H144z" fill="#034638"/><path d="M248 120v164h-112z" fill="#034638"/><path d="M264 150v134h88z" fill="#0b6b55"/></svg>Fluisterboot</a><a href="bedien.html">Bedienen</a><a href="handleiding.html">Handleiding</a><a href="instellingen.html" class=act>Instellingen</a><a href="3d.html">3D en printen</a><a href="techniek.html">Techniek</a><a href="bluetooth.html">Bluetooth</a><a href="api.html">API</a><a href="code/index.html">Code</a></nav><main><h1>Instellingen: wat er in te stellen is en hoe het samenwerkt</h1>
+<p>Deze handleiding beschrijft alles wat je aan de Fluisterboot kunt instellen, van bouwen tot
+op het water. Er zijn drie lagen:</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Laag</th>
+<th>Waar</th>
+<th>Wanneer het geldt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Bouwen</strong></td>
+<td><code>firmware/.env</code> en vlaggen van <code>firmware/build.sh</code></td>
+<td>na flashen (USB of OTA)</td>
+</tr>
+<tr>
+<td><strong>Instellingen</strong></td>
+<td>webpagina → <em>Instellingen</em> / <em>Profielen</em>, of <code>POST /api/instellingen</code></td>
+<td>meteen (WiFi pas na een herstart); bewaard in NVS</td>
+</tr>
+<tr>
+<td><strong>Knoppen en controller</strong></td>
+<td>knop 1–knop 3 op het EE04, toetsen in het profiel</td>
+<td>meteen</td>
+</tr>
+</tbody>
+</table></div>
+<p>De API zelf staat in <a href="api.html"><code>api/openapi.yaml</code></a> (OpenAPI 3.1).</p>
+<hr />
+<h2 id="1-bouwen-env-en-build-sh">1. Bouwen: <code>.env</code> en <code>build.sh</code></h2>
+<p>In <code>firmware/</code>: kopieer <code>.env.example</code> naar <code>.env</code> en vul in:</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Variabele</th>
+<th>Wat</th>
+<th>Let op</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FLSTR_OTA_PASSWORD</code></td>
+<td>alleen voor <code>./build.sh --ota</code> (header <code>X-Password</code>)</td>
+<td>hetzelfde als <code>api_wachtwoord</code> op de boot; dat staat in de NVS en wijzig je via de webpagina. Niet ingebakken in de firmware</td>
+</tr>
+<tr>
+<td><code>FLSTR_HOST</code></td>
+<td>adres voor <code>./build.sh --ota</code></td>
+<td>standaard <code>flstrboot.local</code></td>
+</tr>
+<tr>
+<td><code>FLSTR_BLE_MAC</code></td>
+<td>MAC-adres van de boot voor <code>./build.sh --ble-ota</code></td>
+<td><code>bluetoothctl devices</code>; of als <code>--ble-ota AA:BB:…</code> meegeven</td>
+</tr>
+</tbody>
+</table></div>
+<p>WiFi-naam en wachtwoorden staan alleen in de NVS van de ESP. Een update (OTA) laat ze staan.
+Wijzigen gaat via de webpagina of <code>POST /api/instellingen</code>, met het huidige <code>X-Password</code>.</p>
+<p>Vlaggen van <code>build.sh</code>:</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Vlag</th>
+<th>Wat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(geen)</em></td>
+<td>bouwen, via USB flashen en de seriële monitor openen</td>
+</tr>
+<tr>
+<td><code>--build-only</code>, <code>-b</code></td>
+<td>alleen bouwen: ELF + <code>.bin</code> voor OTA</td>
+</tr>
+<tr>
+<td><code>--ota [host]</code></td>
+<td>bouwen en via WiFi uploaden</td>
+</tr>
+<tr>
+<td><code>--ble-ota [MAC]</code></td>
+<td>bouwen en via Bluetooth flashen (<code>tools/ble_ota.py</code>, pc eerst gekoppeld; MAC of <code>FLSTR_BLE_MAC</code>)</td>
+</tr>
+<tr>
+<td><code>--monitor</code></td>
+<td>alleen de seriële monitor</td>
+</tr>
+<tr>
+<td><code>--test</code></td>
+<td>unit tests op de pc (<code>firmware/host-tests/</code>, geen container nodig)</td>
+</tr>
+<tr>
+<td><code>--geen-usb-host</code></td>
+<td>USB-C blijft een seriële poort (geen controllers)</td>
+</tr>
+<tr>
+<td><code>--zwartwit</code></td>
+<td>Seeeds 2,9&quot; zwart-witscherm (SSD1680) in plaats van het standaard Waveshare 2,66&quot;</td>
+</tr>
+<tr>
+<td><code>--vierkleur</code></td>
+<td>Seeeds 2,9&quot; vierkleurenscherm (JD79667, ~25 s per verversing)</td>
+</tr>
+<tr>
+<td><code>--ledtest</code></td>
+<td>10 s alle leds vol wit, dan een lopend lichtje (2 s per led) om de ketting te controleren</td>
+</tr>
+<tr>
+<td><code>--geen-ble</code></td>
+<td>zonder Bluetooth (bouwt in <code>target/</code> in plaats van <code>target-ble/</code>)</td>
+</tr>
+<tr>
+<td><code>--help</code>, <code>-h</code></td>
+<td>alle vlaggen</td>
+</tr>
+<tr>
+<td><code>--rollback-proef</code></td>
+<td>firmware die zichzelf nooit goedkeurt: test of de app na 3 starts teruggaat naar de vorige</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="2-instellingen">2. Instellingen</h2>
+<p>Op de webpagina (<code>http://flstrboot.local/</code>) onder <em>Instellingen</em>, of met de API:</p>
+<pre><code class="language-bash">curl -H &quot;X-Password: $FLSTR_OTA_PASSWORD&quot; -d '{&quot;vooruit&quot;:[15,30,50,75,100]}' \
+     http://flstrboot.local/api/instellingen
+</code></pre>
+<p>Je stuurt alleen wat verandert. Een onbekend veld of een waarde buiten de grenzen wordt
+geweigerd (400) en dan verandert er niets. Lijsten vervang je in hun geheel.</p>
+<h3 id="2-1-wifi">2.1 WiFi</h3>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Veld</th>
+<th>Standaard</th>
+<th>Grenzen</th>
+<th>Wat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wifi_ssid</code></td>
+<td>leeg</td>
+<td>≤ 32 tekens</td>
+<td>thuisnetwerk; leeg = meteen het eigen access point</td>
+</tr>
+<tr>
+<td><code>wifi_wachtwoord</code></td>
+<td>leeg</td>
+<td>≤ 64 tekens</td>
+<td>wordt nooit teruggegeven door <code>GET</code></td>
+</tr>
+<tr>
+<td><code>ap_wachtwoord</code></td>
+<td>leeg</td>
+<td>≤ 64; &lt; 8 = geen AP</td>
+<td>eigen access point &quot;Fluisterboot&quot;</td>
+</tr>
+<tr>
+<td><code>api_wachtwoord</code></td>
+<td>leeg</td>
+<td>≤ 64 tekens</td>
+<td>wachtwoord voor <code>X-Password</code>; wordt nooit teruggegeven door <code>GET</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Zo verbindt de boot:</strong> bij het opstarten eerst het thuisnetwerk. Lukt dat niet (of is er geen
+SSID), dan het eigen access point op <code>http://192.168.71.1/</code>. <strong>knop 1 3 s</strong> zet het access point ook
+aan als het thuisnetwerk werkt, tot een herstart. Een wijziging van deze velden geldt pas na een
+herstart (het antwoord meldt <code>herstart_nodig</code>). Zonder WiFi vaart de boot gewoon: de besturing
+wacht nooit op het netwerk.</p>
+<h3 id="2-2-gas-en-richting">2.2 Gas en richting</h3>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Veld</th>
+<th>Standaard</th>
+<th>Grenzen</th>
+<th>Wat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vooruit</code></td>
+<td><code>[20,40,60,80,100]</code></td>
+<td>1–8 stappen, elk 1–100 %</td>
+<td>gas per stap vooruit</td>
+</tr>
+<tr>
+<td><code>achteruit</code></td>
+<td><code>[20,40,60]</code></td>
+<td>0–8 stappen, elk 1–100 %</td>
+<td>gas per stap achteruit; leeg = geen achteruit</td>
+</tr>
+<tr>
+<td><code>relais_pauze_ms</code></td>
+<td>500</td>
+<td>100–5000</td>
+<td>wachttijd rond het omzetten van het richtingsrelais</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Gas gaat in stappen.</strong> Elke druk op <em>gas op</em> of <em>gas neer</em> is één stap; vasthouden telt als één.
+Onder stap 0 is achteruit. Van vooruit naar achteruit kost daardoor altijd een extra druk bij 0.</p>
+<p><strong>Het relais schakelt nooit onder gas.</strong> Bij een wissel van richting gaat het gas eerst naar 0,
+dan <code>relais_pauze_ms</code> wachten, relais om, nog eens <code>relais_pauze_ms</code>, en pas dan gas. Dat geldt
+voor elke bron (controller, WiFi, Bluetooth). Zonder voeding of na een storing staat het relais op vooruit.</p>
+<p>Minder stappen instellen terwijl je vaart? Dan wordt de huidige stap meteen begrensd.</p>
+<h3 id="2-3-roer-en-servo">2.3 Roer en servo</h3>
+<p>Het roer wordt gedraaid door een servo op het rondsel van de stuurkop (tandwiel 30, rondsel 26).
+De firmware rekent met een <strong>roerstand</strong> van −1 (helemaal links) tot 1 (helemaal rechts) en
+maakt daar een servopuls van.</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Veld</th>
+<th>Standaard</th>
+<th>Grenzen</th>
+<th>Wat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dode_zone</code></td>
+<td>0,12</td>
+<td>0–0,5</td>
+<td>stick-uitslag waaronder het roer niets doet</td>
+</tr>
+<tr>
+<td><code>roer_snelheid_ms</code></td>
+<td>2000</td>
+<td>300–30000</td>
+<td><strong>snelheidsmodus</strong>: tijd voor de hele slag (links → rechts) bij volle uitslag</td>
+</tr>
+<tr>
+<td><code>servo_midden_us</code></td>
+<td>1500</td>
+<td>1000–2000</td>
+<td>puls voor het roer recht; afstellen tot het roer recht staat</td>
+</tr>
+<tr>
+<td><code>servo_uitslag_us</code></td>
+<td>960</td>
+<td>100–1000</td>
+<td>zoveel µs naast het midden is helemaal links/rechts; 960 ≈ ±87° servo = ±75° roer</td>
+</tr>
+<tr>
+<td><code>servo_omkeren</code></td>
+<td>uit</td>
+<td></td>
+<td>links en rechts wisselen (servo andersom gemonteerd)</td>
+</tr>
+<tr>
+<td><code>servo_slag_ms</code></td>
+<td>2000</td>
+<td>300–30000</td>
+<td><strong>snelste</strong> hele slag van de servo, voor elke bron</td>
+</tr>
+<tr>
+<td><code>servo_optrek_ms</code></td>
+<td>500</td>
+<td>0–5000</td>
+<td>zo lang over optrekken tot die snelheid, en net zo geleidelijk afremmen; 0 = meteen vol</td>
+</tr>
+<tr>
+<td><code>servo_rust_ms</code></td>
+<td>0</td>
+<td>0 of 200–60000</td>
+<td>puls uit als de stand zo lang niet verandert; 0 = altijd vasthouden</td>
+</tr>
+</tbody>
+</table></div>
+<p>Grens: <code>servo_midden_us ± servo_uitslag_us</code> moet binnen 500–2500 µs blijven.</p>
+<p><strong>Hoe een stick-uitslag een servopuls wordt:</strong></p>
+<pre><code>stick ──► dode zone ──► roermodus ──► roerstand ──► begrenzer ──► rust ──► puls
+          (dode_zone)   (profiel)     −1 … 1        (slag_ms,     (rust_ms)  midden ± stand × uitslag
+                                                     optrek_ms)               (omkeren)
+</code></pre>
+<ol>
+<li><strong>Dode zone:</strong> onder <code>dode_zone</code> telt de stick als los.</li>
+<li><strong>Roermodus</strong> (per profiel, zie §3):
+<ul>
+<li><code>snelheid</code> (standaard): de stick <em>verschuift</em> de stand; los = blijven staan. De curve is
+kwadratisch: een kleine uitslag stuurt fijn, volle uitslag doet de hele slag in
+<code>roer_snelheid_ms</code>.</li>
+<li><code>terugveer</code>: de stick <em>is</em> de stand (lineair); los = terug naar het midden.</li>
+<li>Via WiFi (<code>/api/besturen</code>, de schuif op de webpagina) is de waarde altijd de stand, los van de
+modus.</li>
+</ul>
+</li>
+<li><strong>Begrenzer:</strong> de servo volgt de stand nooit sneller dan één hele slag per <code>servo_slag_ms</code>, met
+optrekken en afremmen over <code>servo_optrek_ms</code>, ook bij omkeren, terugveren en centreren. Zo
+draait hij nooit met een ruk. Alleen de allereerste puls na het opstarten is een sprong: niemand
+weet dan waar de servo staat.</li>
+<li><strong>Rust:</strong> staat de stand <code>servo_rust_ms</code> stil, dan gaat de puls uit (servo slap, geen piep).
+Met de huidige servo (B53DHS) staat dit op 0: altijd vasthouden, anders kan het roer wegdraaien.</li>
+<li><strong>Puls:</strong> <code>servo_midden_us + stand × servo_uitslag_us</code>, eventueel omgekeerd.</li>
+</ol>
+<p>Na het opstarten krijgt de servo geen puls tot het eerste commando. Daarna houdt hij zijn stand,
+ook als de bron wegvalt. <strong>Centreren</strong> (toets in het profiel, knop op de webpagina of
+<code>POST /api/centreren</code>) zet de stand op 0.</p>
+<p><strong>Afstellen op de boot:</strong> motor recht zetten (pijl op het tandwiel naar de V-groef), dan
+<code>servo_midden_us</code> verschuiven tot de servo daar zonder kracht staat. Draait het roer de verkeerde
+kant op: <code>servo_omkeren</code>. Komt hij niet tot de eindstand of loopt hij tegen iets aan:
+<code>servo_uitslag_us</code>. Wil je sneller sturen, verlaag <code>servo_slag_ms</code> in stappen en vaar een tijdje.</p>
+<h3 id="2-4-leds">2.4 Leds</h3>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Veld</th>
+<th>Standaard</th>
+<th>Grenzen</th>
+<th>Wat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>led_helderheid</code></td>
+<td>30</td>
+<td>0–100 %</td>
+<td>0 = uit. 17 leds vol wit ≈ 1 A; 30 % is in de zon goed te zien</td>
+</tr>
+<tr>
+<td><code>led_omkeren</code></td>
+<td>uit</td>
+<td></td>
+<td>links en rechts wisselen, als de ketting aan bakboord begint</td>
+</tr>
+</tbody>
+</table></div>
+<p>Wat de leds laten zien: zie §5.</p>
+<h3 id="2-5-accu">2.5 Accu</h3>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Veld</th>
+<th>Standaard</th>
+<th>Grenzen</th>
+<th>Wat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>accus</code></td>
+<td>Vrachtwagen (lood, 180 Ah), Auto (lood, 60 Ah)</td>
+<td>1–8 stuks; naam 1–20 tekens, uniek; 1–1000 Ah</td>
+<td>keuzelijstje</td>
+</tr>
+<tr>
+<td><code>accu</code></td>
+<td><code>Vrachtwagen</code></td>
+<td>naam uit <code>accus</code></td>
+<td>de accu die nu in de boot zit</td>
+</tr>
+</tbody>
+</table></div>
+<p>Soorten: <code>lood</code> (bruikbaar tot 50 %, dieper kost levensduur) en <code>lifepo4</code> (tot 10 %).</p>
+<p><strong>Hoe de laadtoestand werkt</strong> (vraagt de ADS1115 met spannings- en stroomsensor):</p>
+<ul>
+<li>bij het opstarten, en na <strong>2 min rust</strong> (stroom onder 1 A), uit de rustspanning (tabel per soort);</li>
+<li>tijdens het varen: de rustmeting min het verbruik (Ah) sindsdien;</li>
+<li><strong>vaartijd</strong> = bruikbare Ah ÷ de gemiddelde vaarstroom (tijdconstante 3 min); pas na een stuk varen.</li>
+</ul>
+<p>Een andere accu kiezen ijkt opnieuw uit de rustspanning.</p>
+<h3 id="2-6-profiel-kiezen">2.6 Profiel kiezen</h3>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Veld</th>
+<th>Standaard</th>
+<th>Wat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>profielen</code></td>
+<td>één: <code>Standaard</code></td>
+<td>1–8 knopindelingen, zie §3</td>
+</tr>
+<tr>
+<td><code>profiel</code></td>
+<td><code>Standaard</code></td>
+<td>naam van het actieve profiel</td>
+</tr>
+</tbody>
+</table></div>
+<p>Alles (met acht profielen) moet in één NVS-string van 4 KB passen; dat past ruim.</p>
+<hr />
+<h2 id="3-profielen-welke-toets-wat-doet">3. Profielen: welke toets wat doet</h2>
+<p>Een profiel koppelt toetsen en assen van een USB-controller aan functies. Elke functie heeft 1–4
+toetsen; één ervan is genoeg (behalve bij <code>accu</code>: daar allemaal tegelijk).</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Veld</th>
+<th>Wat</th>
+<th>Standaardprofiel (8BitDo Ultimate 2.4G)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>naam</code></td>
+<td>1–24 tekens, uniek</td>
+<td><code>Standaard</code></td>
+</tr>
+<tr>
+<td><code>gas_op</code></td>
+<td>gas een stap op</td>
+<td>D-pad ↑, Y</td>
+</tr>
+<tr>
+<td><code>gas_neer</code></td>
+<td>gas een stap neer</td>
+<td>D-pad ↓, A</td>
+</tr>
+<tr>
+<td><code>stop</code></td>
+<td>gas meteen 0</td>
+<td>LB, RB</td>
+</tr>
+<tr>
+<td><code>roer</code></td>
+<td>roerassen (HID-usage 0x30 X … 0x35 Rz), grootste uitslag wint; 0–6</td>
+<td>linkerstick X, rechterstick X</td>
+</tr>
+<tr>
+<td><code>roer_omkeren</code></td>
+<td>stick links stuurt rechts</td>
+<td>uit</td>
+</tr>
+<tr>
+<td><code>roer_modus</code></td>
+<td><code>snelheid</code> of <code>terugveer</code> (§2.3)</td>
+<td><code>snelheid</code></td>
+</tr>
+<tr>
+<td><code>centreren</code></td>
+<td>roer naar het midden; mag leeg</td>
+<td>−</td>
+</tr>
+<tr>
+<td><code>accu</code></td>
+<td>accu tonen, <strong>alle toetsen tegelijk</strong>; mag leeg</td>
+<td>− en + samen</td>
+</tr>
+</tbody>
+</table></div>
+<p>Het standaardprofiel is gespiegeld: met alleen de linker- of alleen de rechterhelft kun je alles.</p>
+<p>Een toets is <code>{&quot;knop&quot;: n}</code> (HID-knop 1–32) of <code>{&quot;hat&quot;: n}</code> (D-pad, 0 = boven, met de klok mee tot 7).</p>
+<p><strong>Toewijzen op de webpagina</strong> (<em>Profielen</em>): kies een profiel, maak eventueel een kopie en
+hernoem die, druk <strong>+ toewijzen</strong> en daarna de knop op de controller. Zolang je toewijst staat het
+gas uit en stuurt de controller niet; de pagina laat live zien welke knoppen en assen bewegen.</p>
+<p><strong>Wisselen op de boot:</strong> knop 2 kort = volgend profiel (wordt bewaard); de naam staat linksonder op
+het scherm.</p>
+<hr />
+<h2 id="4-wie-bestuurt">4. Wie bestuurt</h2>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Bron</th>
+<th>Wanneer</th>
+<th>Wat als hij wegvalt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>USB-controller</strong></td>
+<td>gaat altijd voor</td>
+<td>gas 0, roer blijft staan</td>
+</tr>
+<tr>
+<td><strong>WiFi</strong> (<code>/api/besturen</code>, de webpagina)</td>
+<td>alleen zonder controller, en alleen zolang er elke seconde een commando komt</td>
+<td>na 1 s: gas 0, roer blijft staan</td>
+</tr>
+<tr>
+<td><strong>Stop</strong> (knop 3, <code>/api/stop</code>, stoptoets)</td>
+<td>altijd, ook zonder wachtwoord</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>De besturingslus draait elke 20 ms en hangt aan een watchdog: loopt hij 2 s niet rond, dan
+herstart de ESP en zet hij alles eerst veilig (relais uit, gas 0, servo zonder puls).</p>
+<p>Een controller die zich maar een paar seconden meldt (de 8BitDo-dongle meldt zich eerst als
+Switch-pad) telt niet mee; de eerste 200 ms na verbinden worden genegeerd.</p>
+<hr />
+<h2 id="5-knoppen-scherm-en-leds">5. Knoppen, scherm en leds</h2>
+<p><strong>Knoppen op het EE04:</strong></p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Knop</th>
+<th>Kort</th>
+<th>3 s vasthouden</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>knop 1</td>
+<td>QR-scherm aan/uit (na 2 min vanzelf weg)</td>
+<td>eigen access point aan (tot herstart) + QR om te verbinden</td>
+</tr>
+<tr>
+<td>knop 2</td>
+<td>volgend profiel</td>
+<td>spiekbriefje op het scherm, met QR naar <code>/handleiding</code></td>
+</tr>
+<tr>
+<td>knop 3</td>
+<td>STOP: gas meteen 0</td>
+<td>Bluetooth-koppelmodus (60 s); 10 s: herstarten</td>
+</tr>
+<tr>
+<td>knop 1 + knop 2, 5 s</td>
+<td><strong>fabrieksinstellingen</strong>: alles terug naar de standaard behalve <code>wifi_ssid</code>, <code>wifi_wachtwoord</code>, <code>ap_wachtwoord</code> en <code>api_wachtwoord</code>; herstart na loslaten</td>
+<td></td>
+</tr>
+<tr>
+<td>knop 1 bij het opstarten</td>
+<td>flashmodus: USB-C blijft serieel, geen USB-host</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>QR-code op het scherm</strong> (zonder controller, met netwerk): op het eigen access point zonder
+verbonden telefoon de WiFi-gegevens (scannen = verbinden); anders een link naar
+<code>http://&lt;ip&gt;/#instellingen</code>.</p>
+<p><strong>Leds in de bumper:</strong></p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Beeld</th>
+<th>Betekenis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>balk vanuit het midden van de spiegel naar de kant van het roer</td>
+<td>roerstand</td>
+</tr>
+<tr>
+<td>groen / rood / zwak wit, feller bij meer gas</td>
+<td>vooruit / achteruit / neutraal</td>
+</tr>
+<tr>
+<td>oranje komeet rond de boot</td>
+<td>geen controller en geen WiFi-besturing</td>
+</tr>
+<tr>
+<td>regenboog rond de boot (2 s)</td>
+<td>controller verbonden</td>
+</tr>
+<tr>
+<td>peilglas vanaf de spiegel (8 s): groen &gt; 50 %, oranje 20–50 %, rood</td>
+<td>accu (toets <code>accu</code>)</td>
+</tr>
+<tr>
+<td>paars ademen</td>
+<td>toetsen toewijzen</td>
+</tr>
+<tr>
+<td>middelste spiegelled knippert rood</td>
+<td>PCA9685 weg of net een I²C-fout</td>
+</tr>
+<tr>
+<td>middelste spiegelled knippert oranje</td>
+<td>intern RAM is onder 20 KB geweest (tot een herstart)</td>
+</tr>
+<tr>
+<td>3× rood bij het opstarten</td>
+<td>herstart na een crash, watchdog of spanningsdip</td>
+</tr>
+<tr>
+<td>blauwe balk loopt vol, dan groen</td>
+<td>OTA bezig / klaar</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="6-vaste-waarden-niet-instelbaar">6. Vaste waarden (niet instelbaar)</h2>
+<p>Deze staan in de code; aanpassen vraagt opnieuw bouwen.</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Wat</th>
+<th>Waarde</th>
+<th>Waar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PCA9685-frequentie</td>
+<td>50 Hz (servo)</td>
+<td><code>firmware/src/kanalen.rs</code></td>
+</tr>
+<tr>
+<td>PCA-kanalen</td>
+<td>11 servo, 12 gas, 14 relais</td>
+<td><code>firmware/src/kanalen.rs</code></td>
+</tr>
+<tr>
+<td>I²C</td>
+<td>50 kHz, GPIO41 = SDA, GPIO42 = SCL</td>
+<td><code>firmware/src/main.rs</code></td>
+</tr>
+<tr>
+<td>Besturingslus / watchdog</td>
+<td>20 ms / 2 s</td>
+<td><code>firmware/src/besturing.rs</code></td>
+</tr>
+<tr>
+<td>WiFi-deadman</td>
+<td>1 s</td>
+<td><code>firmware/src/besturing.rs</code></td>
+</tr>
+<tr>
+<td>Accu tonen</td>
+<td>8 s</td>
+<td><code>firmware/src/besturing.rs</code></td>
+</tr>
+<tr>
+<td>Hostnaam / AP-naam / AP-adres</td>
+<td><code>flstrboot.local</code> / <code>Fluisterboot</code> / 192.168.71.1</td>
+<td><code>firmware/src/net.rs</code></td>
+</tr>
+<tr>
+<td>Logboek / meetlog</td>
+<td>150 regels / 10 min × 10 per s</td>
+<td><code>firmware/src/logboek.rs</code>, <code>src/meetlog.rs</code></td>
+</tr>
+</tbody>
+</table></div>
+</main></body></html>

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["FOUT_WW","MEETLOG_MAX"],"enum":["Methode","Opdracht"],"fn":["doorgeven","fout","method_name","query_getal","toegang","verwerk"],"struct":["Antwoord","Besturen","Kanaal","Verzoek"],"trait":["Omgeving"]};

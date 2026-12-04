@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["IMAGE_MAGIC","MAX_GROOTTE","ONDERWEG","VENSTER"],"enum":["Uitkomst"],"fn":["hex32","melding_ontvangen"],"struct":["Begin","Ontvanger"]};

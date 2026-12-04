@@ -1,0 +1,188 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#034638">
+<link rel="icon" href="icoon.svg"><title>Fluisterboot — Bluetooth-protocol</title><style>:root{--groen:#034638;--groen2:#0b6b55;--geel:#FCE300;--teal:#77EDD7;--oranje:#FF671F;
+--tekst:#1c2522;--zacht:#f2f6f4;--rand:#dbe3df;--kaart:#fff;--bg:#f7faf8;--schaduw:0 1px 2px #0001,0 4px 14px #03463814}
+@media (prefers-color-scheme:dark){:root{--tekst:#e4ebe7;--zacht:#1a2420;--rand:#2c3a35;--kaart:#151e1b;--bg:#0e1412;--schaduw:0 1px 2px #0006}
+ a{color:var(--teal)} .kaart b,.tegels a b{color:var(--teal)!important}}
+*{box-sizing:border-box}
+body{font:16px/1.6 "Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;margin:0;background:var(--bg);color:var(--tekst)}
+main{max-width:900px;margin:0 auto;padding:8px 18px 70px}
+a{color:var(--groen2)}
+.top{position:sticky;top:0;z-index:5;display:flex;gap:2px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none;
+ font-size:14.5px;padding:8px 14px;background:var(--groen);color:#fff;box-shadow:0 2px 10px #0003}
+.top::-webkit-scrollbar{display:none}
+.top .logo{display:flex;align-items:center;gap:8px;margin-right:12px;font-weight:700;color:#fff;text-decoration:none;padding:2px}
+.top .logo svg{width:26px;height:26px}
+.top a{color:#e8f3ef;text-decoration:none;padding:5px 11px;border-radius:16px} .top a:hover{background:#ffffff1f}
+.top a.act{background:var(--geel);color:var(--groen);font-weight:650}
+h1{font-size:1.9em;line-height:1.2;letter-spacing:-.01em} h2{margin-top:2.2em;padding-bottom:6px;border-bottom:3px solid var(--geel)}
+h3{margin-top:1.6em} h2,h3{scroll-margin-top:60px}
+.wrap{overflow-x:auto} table{border-collapse:collapse;margin:12px 0;font-size:14.5px;background:var(--kaart)}
+th,td{border:1px solid var(--rand);padding:7px 10px;vertical-align:top;text-align:left} th{background:var(--zacht)} td{min-width:4.5em}
+code{background:var(--zacht);padding:1px 5px;border-radius:5px;font-size:.9em;overflow-wrap:anywhere}
+pre{background:var(--zacht);padding:12px;overflow-x:auto;border-radius:8px;line-height:1.3} pre code{background:none;padding:0}
+hr{border:0;border-top:1px solid var(--rand);margin:30px 0}
+.tegels{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:18px 0}
+.tegels a,.kaart{display:block;padding:14px 16px;border:1px solid var(--rand);border-radius:14px;text-decoration:none;color:inherit;
+ background:var(--kaart);box-shadow:var(--schaduw);transition:transform .12s,box-shadow .12s}
+.tegels a:hover{transform:translateY(-2px);box-shadow:0 6px 20px #03463826}
+.tegels a b,.kaart b{display:block;color:var(--groen);font-size:1.05em;margin-bottom:2px}
+.tegels.klein{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))} .tegels.klein a{font-size:14px;padding:11px 13px}
+/* voorpagina */
+.held{background:radial-gradient(circle at 85% 20%,#0b6b55 0,transparent 55%),linear-gradient(160deg,#034638,#022a22);color:#fff;
+ padding:46px 20px 70px;position:relative;overflow:hidden}
+.held .in{max-width:900px;margin:0 auto;position:relative}
+.held h1{font-size:clamp(2em,6vw,3.1em);margin:0 0 10px} .held p{font-size:1.12em;max-width:620px;color:#d6ebe4;margin:0 0 22px}
+.held .golf{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:46px}
+.chip{display:inline-block;font-size:13px;background:#ffffff1c;border:1px solid #ffffff33;padding:3px 11px;border-radius:20px;margin-bottom:14px}
+.knoppen{display:flex;gap:10px;flex-wrap:wrap}
+.knop{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:30px;font-weight:650;text-decoration:none;
+ background:#ffffff14;color:#fff;border:1.5px solid #ffffff55}
+.knop:hover{background:#ffffff26} .knop.hoofd{background:var(--geel);color:var(--groen);border-color:var(--geel)}
+.stappen{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0}
+.stappen .kaart{position:relative;padding-left:56px}
+.stappen .kaart:before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:50%;
+ background:var(--geel);color:var(--groen);font-weight:800;display:grid;place-items:center}
+.kaart p{margin:4px 0 0;font-size:14.5px} .kaart a.meer{font-size:14px;font-weight:600}
+.viewer{border:1px solid var(--rand);border-radius:16px;overflow:hidden;background:var(--kaart);box-shadow:var(--schaduw)}
+.viewer .tabs{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--rand);flex-wrap:wrap;align-items:center}
+.viewer .tabs button{font:inherit;font-size:14px;border:1px solid var(--rand);background:var(--zacht);color:inherit;padding:6px 14px;border-radius:18px;cursor:pointer}
+.viewer .tabs button.act{background:var(--groen);color:#fff;border-color:var(--groen)}
+.viewer .tabs a{margin-left:auto;font-size:14px}
+.viewer .vak{height:min(70vh,520px);display:grid;place-items:center;background:linear-gradient(160deg,var(--zacht),var(--kaart))}
+.viewer iframe{width:100%;height:100%;border:0}
+.viewer .laad{font:inherit;font-weight:650;padding:12px 22px;border-radius:30px;border:0;background:var(--groen);color:#fff;cursor:pointer}
+.knopjes td:first-child{white-space:nowrap;font-weight:650}
+footer{border-top:1px solid var(--rand);margin-top:50px;padding-top:16px;font-size:14px;color:#7a8a84}</style></head>
+<body><nav class="top"><a class="logo" href="index.html"><svg viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#FCE300"/><path d="M96 300h320l-48 84H144z" fill="#034638"/><path d="M248 120v164h-112z" fill="#034638"/><path d="M264 150v134h88z" fill="#0b6b55"/></svg>Fluisterboot</a><a href="bedien.html">Bedienen</a><a href="handleiding.html">Handleiding</a><a href="instellingen.html">Instellingen</a><a href="3d.html">3D en printen</a><a href="techniek.html">Techniek</a><a href="bluetooth.html">Bluetooth</a><a href="api.html">API</a><a href="code/index.html">Code</a></nav><main><h1>Bluetooth-protocol (voor een app)</h1>
+<p>Alles wat een app (Android, iOS, pc) nodig heeft om de boot via Bluetooth LE te bedienen.
+De inhoud van de verzoeken en antwoorden staat in <a href="api.html"><code>openapi.yaml</code></a>: via BLE gaan
+dezelfde paden met dezelfde JSON. Dit bestand beschrijft alleen het transport.</p>
+<p>Bron in de firmware: <code>firmware/src/ble.rs</code> (GATT), <code>ble_kader.rs</code> (stukken, besturen, 409),
+<code>ble_ota.rs</code> (firmware bijwerken). Werkende clients om af te kijken: <code>firmware/src/web/index.html</code>
+(Web Bluetooth, zoek op <code>bleTransport</code>) en <code>tools/ble_ota.py</code> (Python, bleak).
+Wijzig je iets aan het protocol, werk dan dit bestand en beide clients bij.</p>
+<h2 id="vinden-en-koppelen">Vinden en koppelen</h2>
+<ul>
+<li>Reclame: naam <code>Fluisterboot</code>, dienst <code>1b50ca63-672c-40c2-a94c-0f46bcd15559</code>. Zoek op de dienst.</li>
+<li>Eén telefoon tegelijk. Na verbreken gaat de reclame vanzelf weer aan.</li>
+<li>Elk kenmerk eist een <strong>versleutelde, geauthenticeerde</strong> verbinding: LE Secure Connections
+met bonding. De ESP heeft IO-capability <em>DisplayOnly</em>: de app (of het OS) vraagt een
+pincode van 6 cijfers.</li>
+<li>De pincode staat alleen op het e-paper als de koppelmodus aan staat (KEY2 3 s, 60 s lang).
+Buiten de koppelmodus lukt koppelen niet. Just Works wordt verbroken en vergeten.</li>
+<li>Gekoppeld = ingelogd: <code>X-Password</code> is niet nodig.</li>
+<li>Vraag een MTU van minstens 185 aan. Een stuk is hoogstens 180 bytes, plus 3 bytes ATT.
+De ESP biedt 517 aan; een grotere MTU maakt alleen OTA sneller (zie onder).</li>
+</ul>
+<h2 id="kenmerken">Kenmerken</h2>
+<p>Alle UUID's: <code>9a60ff5X-030a-4471-87e9-37afddc7d93d</code>, met X:</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>X</th>
+<th>Naam</th>
+<th>Soort</th>
+<th>Inhoud</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a</code></td>
+<td><code>status</code></td>
+<td>read + notify, 2× per s</td>
+<td>compacte status als JSON, in stukken</td>
+</tr>
+<tr>
+<td><code>b</code></td>
+<td><code>antwoord</code></td>
+<td>notify</td>
+<td><code>{&quot;code&quot;: 200, &quot;json&quot;: {...}, &quot;id&quot;: 7}</code> in stukken</td>
+</tr>
+<tr>
+<td><code>c</code></td>
+<td><code>verzoek</code></td>
+<td>write</td>
+<td><code>{&quot;m&quot;: &quot;GET&quot;|&quot;POST&quot;, &quot;p&quot;: &quot;/api/...&quot;, &quot;b&quot;: {...}, &quot;id&quot;: 7}</code> in stukken</td>
+</tr>
+<tr>
+<td><code>d</code></td>
+<td><code>besturen</code></td>
+<td>write zonder antwoord</td>
+<td>2 bytes, zie onder</td>
+</tr>
+<tr>
+<td><code>e</code></td>
+<td><code>ota</code></td>
+<td>write zonder antwoord + notify</td>
+<td>firmware bijwerken, zie onder</td>
+</tr>
+</tbody>
+</table></div>
+<p>Zet notify aan op <code>antwoord</code> (en op <code>ota</code> voor firmware bijwerken) voordat je verzoeken stuurt.
+Notify op <code>status</code> is alleen nodig als de app de status wil volgen.</p>
+<p><code>&quot;id&quot;</code> is optioneel (getal of tekst): de ESP zet het ongewijzigd in het antwoord. Koppel antwoorden
+daarop, niet op de volgorde: een antwoord dat verloren gaat of te laat komt, verschuift anders alle
+volgende.</p>
+<h2 id="stukken-verzoek-antwoord-status">Stukken (<code>verzoek</code>, <code>antwoord</code>, <code>status</code>)</h2>
+<p>Een bericht gaat in stukken van hoogstens 180 bytes: <code>[vlag][data...]</code>. Vlag <code>1</code> = laatste
+stuk, <code>0</code> = er komt meer. Een leeg bericht is <code>[1]</code>. Een heel bericht is hoogstens 4096 bytes.
+Een fout (onbekende vlag, te lang) gooit weg wat de ESP al had. Een stuk <code>[2]</code> van de ESP
+betekent: het halve bericht tot nu toe weggooien (zendbuffer bleef vol, het komt niet af).</p>
+<p>Er staat geen id in een verzoek: stuur het volgende verzoek pas na het antwoord op het vorige.</p>
+<p>Een onbekend pad geeft <strong>404</strong>. Een opdracht die niet doorkomt geeft <strong>500</strong>. Beide met
+<code>{&quot;fout&quot;: &quot;...&quot;}</code> in <code>json</code>.</p>
+<h2 id="meetlog">Meetlog</h2>
+<p><code>GET /api/meetlog</code> geeft via BLE in <code>json</code> de CSV als tekst, met hoogstens 200 regels per
+antwoord (<code>MEETLOG_MAX</code> in <code>api.rs</code>; met <code>?max=</code> kies je een ander aantal). Het zijn de
+oudste regels vanaf <code>na</code>. Haal de rest op met <code>?na=&lt;laatste nr + 1&gt;</code>, tot er alleen de kop
+terugkomt.</p>
+<h2 id="status">Status</h2>
+<p>Velden: <code>gas</code>, <code>stap</code>, <code>roer</code>, <code>richting</code>, <code>bron</code>, <code>controller</code>, <code>profiel</code>, <code>accu</code>, <code>ram</code> (KB vrij).
+De volledige status (<code>GET /api/status</code>) gaat via <code>verzoek</code>. De webpagina vraagt die elke 3 s op.</p>
+<h2 id="besturen-snel-pad">Besturen (snel pad)</h2>
+<p>2 bytes: <code>[stap als i8, roer in % als i8 (−100 … 100)]</code>. Dit werkt zoals <code>POST /api/besturen</code>:</p>
+<ul>
+<li>alleen zonder USB-controller;</li>
+<li>stuur minstens elke seconde (de webpagina doet het elke 300 ms), anders gaat het gas naar 0 (deadman);</li>
+<li>valt de verbinding weg terwijl de app stuurde, dan volgt meteen STOP.</li>
+</ul>
+<p>Stoppen gaat met <code>POST /api/stop</code> via <code>verzoek</code>.</p>
+<h2 id="instellingen-bevestigen">Instellingen: bevestigen</h2>
+<p><code>POST /api/instellingen</code> met een geavanceerd veld (lijst <code>GEAVANCEERD</code> in <code>ble_kader.rs</code>) geeft
+via BLE eerst <strong>409</strong> met een waarschuwing en de velden. Er wordt dan niets opgeslagen. Laat de
+gebruiker bevestigen en stuur hetzelfde opnieuw met <code>&quot;bevestigd&quot;: true</code> erbij.</p>
+<h2 id="firmware-bijwerken">Firmware bijwerken</h2>
+<ol>
+<li><code>verzoek</code> <code>POST /ota/begin</code> met <code>{&quot;grootte&quot;: n, &quot;sha256&quot;: &quot;&lt;64 hex&gt;&quot;}</code>. De ESP wist eerst
+het flashslot; het antwoord komt dus pas na enkele seconden (wacht tot 60 s). Het antwoord is
+<code>{&quot;ok&quot;: true, &quot;stuk&quot;: &lt;databytes per pakket&gt;, &quot;venster&quot;: 16, &quot;onderweg&quot;: 2}</code>.
+<ul>
+<li><code>stuk</code> = MTU − 7 (3 bytes ATT, 4 bytes offset), minstens 16. Een pakket is hoogstens
+514 bytes (MTU 517 − 3); een groter pakket gooit de ESP weg.</li>
+<li><strong>400</strong>: kapotte body, <code>grootte</code> 0 of groter dan een slot (4 MB), sha256 geen 64 hextekens.</li>
+<li><strong>409</strong> <code>er loopt al een OTA</code>: via BLE of via WiFi (<code>/ota/upload</code>).</li>
+<li><strong>500</strong>: de lopende firmware is nog niet goedgekeurd (de eerste ~30 s na een start), of
+wissen mislukt.</li>
+</ul>
+</li>
+<li>Pakketten op <code>ota</code>: <code>[offset u32 LE][data]</code>, met hoogstens <code>stuk</code> databytes per pakket.
+Pakketten zonder lopende OTA negeert de ESP.</li>
+<li>Na elke <code>venster</code> pakketten een notify op <code>ota</code>: <code>{&quot;ontvangen&quot;: n}</code>. Stuur hoogstens
+<code>onderweg</code> vensters vooruit (voorbij <code>n</code>), dus <code>venster × onderweg × stuk</code> bytes.
+<ul>
+<li>Komt <code>{&quot;ontvangen&quot;: n, &quot;gat&quot;: true}</code>, stuur dan opnieuw vanaf <code>n</code>.</li>
+<li>Komt er 3 s geen melding, stuur dan opnieuw vanaf de laatste <code>n</code>.</li>
+</ul>
+</li>
+<li>Na het laatste byte controleert de ESP de sha256 en het image. Klopt alles, dan komt
+<code>{&quot;klaar&quot;: true}</code> en herstart de ESP na 2 s. Bij een fout komt <code>{&quot;fout&quot;: &quot;...&quot;}</code> en draait de
+boot door. Na 15 s zonder data breekt de ESP zonder melding af.</li>
+<li>Afbreken: <code>verzoek</code> <code>POST /ota/afbreken</code>. Antwoord altijd <code>{&quot;ok&quot;: true}</code>; een lopende OTA
+stopt en de USB-host gaat weer aan.</li>
+<li>Na de herstart moet de app opnieuw verbinden. De nieuwe firmware keurt zichzelf goed als hij
+~30 s draait met Bluetooth of WiFi aan. Start hij 3 keer zonder goedkeuring (crash, of geen
+Bluetooth en geen WiFi), dan zet de firmware zelf de vorige terug (<code>net::proef_rollback</code>).</li>
+</ol>
+<p>Het bestand is <code>flstrboot.bin</code>. Op de site staan sha256 en versie in <code>manifest.json</code>.</p>
+</main></body></html>

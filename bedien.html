@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluisterboot</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 34rem; padding: 1rem; background: #f4f6f8; color: #222; }
+  h1 { font-size: 1.4rem; margin: 0 0 .5rem; }
+  details#geavanceerd { margin-top: .8rem; border-top: 1px solid #0002; padding-top: .4rem; }
+  details#geavanceerd summary { cursor: pointer; font-weight: 600; padding: .3rem 0; }
+  section { background: #fff; border-radius: .6rem; padding: .8rem 1rem; margin: .8rem 0; box-shadow: 0 1px 3px #0002; }
+  h2 { font-size: 1.05rem; margin: 0 0 .6rem; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: .15rem 0; } td:first-child { color: #666; width: 45%; }
+  button { font-size: 1rem; padding: .5rem .9rem; border-radius: .4rem; border: 1px solid #999; background: #eee; }
+  button:disabled { opacity: .4; }
+  #stop { display: block; width: 100%; font-size: 1.6rem; padding: .9rem; margin-top: .6rem; background: #c62828; color: #fff; border: none; }
+  .rij { display: flex; gap: .5rem; align-items: center; }
+  .rij > * { flex: 1; }
+  #stapweergave { text-align: center; font-size: 1.6rem; font-weight: bold; }
+  input[type=range] { width: 100%; }
+  label { display: block; margin: .4rem 0 .1rem; color: #555; font-size: .9rem; }
+  select { font-size: 1rem; padding: .4rem; }
+  input[type=text], input[type=password], input[type=number] { width: 100%; box-sizing: border-box; padding: .4rem; font-size: 1rem; }
+  .melding { font-size: .9rem; min-height: 1.2em; margin-top: .4rem; }
+  .fout { color: #c62828; } .goed { color: #2e7d32; }
+  progress { width: 100%; }
+  .toetsen { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; margin: .2rem 0 .5rem; }
+  .toets { background: #e3eaf2; border-radius: 1rem; padding: .2rem .6rem; }
+  .toets button { border: none; background: none; padding: 0 0 0 .3rem; font-size: 1rem; }
+  .toetsen > button { font-size: .9rem; padding: .25rem .6rem; }
+  .leren { background: #ffe082 !important; }
+  .assen label { display: inline-block; margin-right: .8rem; }
+  #nu { font-family: monospace; font-size: .9rem; color: #444; }
+  #verbinding .rij > span { flex: 2; }
+  #v-stand.aan { color: #2e7d32; font-weight: 600; }
+  #log { font-family: monospace; font-size: .75rem; white-space: pre-wrap; word-break: break-all; max-height: 20rem; overflow-y: auto; background: #f4f6f8; padding: .4rem; margin: 0; }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#034638">
+<link rel="icon" href="icoon.svg">
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+</head>
+<body>
+<h1>Fluisterboot <a href="handleiding.html" style="font-size:.9rem;font-weight:normal;float:right">handleiding</a></h1>
+
+<!-- Alleen op een https-pagina (site): alles gaat dan via Bluetooth, zie "Transport" in het script -->
+<section id="verbinding" hidden>
+  <h2>Bluetooth</h2>
+  <div class="rij"><button id="verbind">Verbind met de boot</button><span id="v-stand">niet verbonden</span></div>
+  <div class="melding" id="m-verbinding">Eerste keer: houd KEY2 3 s vast op het kastje en tik de pincode van het scherm in.</div>
+</section>
+
+<section>
+  <h2>Status</h2>
+  <table>
+    <tr><td>Bron</td><td id="s-bron">–</td></tr>
+    <tr><td>Richting / gas</td><td id="s-gas">–</td></tr>
+    <tr><td>Roer</td><td id="s-roer">–</td></tr>
+    <tr><td>Servo</td><td id="s-servo">–</td></tr>
+    <tr><td>Profiel</td><td id="s-profiel">–</td></tr>
+    <tr><td>PCA9685</td><td id="s-pca">–</td></tr>
+    <tr><td>Accu / motor</td><td id="s-meting">–</td></tr>
+    <tr><td>Accu</td><td id="s-accu">–</td></tr>
+    <tr><td>Temperatuur</td><td id="s-temp">–</td></tr>
+    <tr><td>WiFi</td><td id="s-wifi">–</td></tr>
+    <tr><td>Firmware</td><td id="s-versie">–</td></tr>
+    <tr><td>Aan sinds</td><td id="s-uptime">–</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2 id="besturen-kop">Besturen via WiFi</h2>
+  <label><input type="checkbox" id="actief"> Aan (een aangesloten controller gaat voor)</label>
+  <div class="rij" style="margin-top:.6rem">
+    <button id="min">− gas</button>
+    <div id="stapweergave">0</div>
+    <button id="plus">+ gas</button>
+  </div>
+  <label>Roer <span id="roergraden">0°</span> (laat los = midden)</label>
+  <input type="range" id="roer" min="-75" max="75" value="0">
+  <button id="stop">STOP</button>
+  <p><button id="centreren">Roer naar het midden</button></p>
+  <div class="melding" id="m-besturen"></div>
+</section>
+
+<section id="instellingen">
+  <h2>Instellingen</h2>
+  <form id="inst">
+    <label>Gas per stap vooruit, % (komma-gescheiden)</label>
+    <input type="text" name="vooruit">
+    <label>Gas per stap achteruit, % (leeg = geen achteruit)</label>
+    <input type="text" name="achteruit">
+    <label>Dode zone stick (0 – 0,5)</label>
+    <input type="number" name="dode_zone" min="0" max="0.5" step="0.01">
+    <label>Leds: helderheid, % (0 = uit)</label>
+    <input type="number" name="led_helderheid" min="0" max="100">
+    <label>Accu in de boot</label>
+    <select name="accu"></select>
+    <label>Accu's: naam, soort, capaciteit in Ah (Ah van het etiket; lood telt tot half leeg, LiFePO4 tot 10 %)</label>
+    <div id="accus"></div>
+    <p><button type="button" id="accu-erbij">Accu toevoegen</button></p>
+    <details id="geavanceerd">
+      <summary>Geavanceerd: WiFi, wachtwoorden, servo, relais</summary>
+    <label>WiFi-netwerk (leeg = alleen eigen access point)</label>
+    <input type="text" name="wifi_ssid">
+    <label>WiFi-wachtwoord (leeg laten = niet wijzigen)</label>
+    <input type="password" name="wifi_wachtwoord" autocomplete="new-password">
+    <label>Wachtwoord access point "Fluisterboot" (min. 8 tekens; leeg laten = niet wijzigen)</label>
+    <input type="password" name="ap_wachtwoord" autocomplete="new-password">
+    <label>API-wachtwoord (X-Password voor deze pagina en OTA; leeg laten = niet wijzigen)</label>
+    <input type="password" name="api_wachtwoord" autocomplete="new-password">
+    <label>Relaispauze (ms)</label>
+    <input type="number" name="relais_pauze_ms" min="100" max="5000">
+    <label>Snelheidsmodus: hele slag (links → rechts) bij volle uitslag, ms</label>
+    <input type="number" name="roer_snelheid_ms" min="300" max="30000">
+    <label>Servo: puls voor het roer recht, µs (1000 – 2000)</label>
+    <input type="number" name="servo_midden_us" min="1000" max="2000">
+    <label>Servo: uitslag naar helemaal links/rechts, µs (100 – 1000)</label>
+    <input type="number" name="servo_uitslag_us" min="100" max="1000">
+    <label><input type="checkbox" name="servo_omkeren"> Servo omkeren (links en rechts wisselen)</label>
+    <label>Servo: snelste hele slag (links → rechts), ms; geldt ook voor de schuif en centreren (300 – 30000)</label>
+    <input type="number" name="servo_slag_ms" min="300" max="30000">
+    <label>Servo: optrekken en afremmen, ms (0 = meteen volle snelheid; 0 – 5000)</label>
+    <input type="number" name="servo_optrek_ms" min="0" max="5000">
+    <label>Servo: puls uit (slap, geen pieptoon) als het roer zo lang stilstaat, ms (0 = altijd vasthouden)</label>
+    <input type="number" name="servo_rust_ms" min="0" max="60000">
+    <label><input type="checkbox" name="led_omkeren"> Leds: links en rechts wisselen (ketting begint aan bakboord)</label>
+    </details>
+    <p><button type="submit">Opslaan</button></p>
+  </form>
+  <div class="melding" id="m-inst"></div>
+</section>
+
+<section id="profielen">
+  <h2>Profielen</h2>
+  <label>Profiel laden</label>
+  <div class="rij"><select id="p-actief"></select><button id="p-laden">Laden</button></div>
+  <hr>
+  <label>Bewerken</label>
+  <div class="rij"><select id="p-bewerk"></select><button id="p-nieuw">Kopie</button><button id="p-weg">Verwijderen</button></div>
+  <label>Naam</label>
+  <input type="text" id="p-naam" maxlength="24">
+  <p id="nu">Controller: –</p>
+  <div id="p-functies"></div>
+  <label>Roer: welke assen (de grootste uitslag wint)</label>
+  <div class="assen" id="p-assen"></div>
+  <label><input type="checkbox" id="p-omkeren"> Roer omkeren</label>
+  <label>Roermodus</label>
+  <select id="p-modus">
+    <option value="snelheid">Snelheid: uitslag verschuift het roer, los = blijft staan</option>
+    <option value="terugveer">Terugveer: uitslag = roerstand, los = terug naar het midden</option>
+  </select>
+  <p><button id="p-opslaan">Profielen opslaan</button></p>
+  <div class="melding" id="m-profiel"></div>
+</section>
+
+<section id="logboek">
+  <h2>Logboek</h2>
+  <pre id="log"></pre>
+  <p><a href="/api/meetlog" download="meetlog.csv" id="meetlog">Meetlog downloaden (CSV)</a>: spanning, stroom, gas en roer, 10× per seconde, de laatste 10 minuten</p>
+  <p><a href="#" id="logdownload">Logboek downloaden (tekst)</a>: alle regels die de boot nog bewaart, met de tijd in seconden sinds de start</p>
+  <div class="melding" id="m-log"></div>
+</section>
+
+<section>
+  <h2>Beheer</h2>
+  <div id="ww-rij">
+  <label>Wachtwoord (X-Password, blijft in deze browser)</label>
+  <input type="password" id="wachtwoord" autocomplete="current-password">
+  </div>
+  <label>Firmware bijwerken (flstrboot.bin)</label>
+  <input type="file" id="bestand" accept=".bin">
+  <p class="rij"><button id="upload">Uploaden</button><button id="herstart">Herstarten</button></p>
+  <p id="site-update" hidden><button id="upload-site">Nieuwste firmware van de site</button> <span id="site-versie"></span></p>
+  <progress id="voortgang" value="0" max="1" hidden></progress>
+  <div class="melding" id="m-beheer"></div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const ww = $("wachtwoord");
+ww.value = localStorage.getItem("flstr-ww") || "";
+ww.onchange = () => localStorage.setItem("flstr-ww", ww.value);
+
+function melding(id, tekst, goed) {
+  const m = $(id);
+  m.textContent = tekst;
+  m.className = "melding " + (goed ? "goed" : "fout");
+}
+
+// ── Transport ──
+// Van de ESP zelf (http://flstrboot.local): fetch via WiFi, zoals altijd.
+// Op een https-pagina (de site, telefoon op 4G) mag de browser de ESP niet via http aanroepen
+// (mixed content): dan gaat alles via Web Bluetooth (firmware/src/ble.rs, docs/BLUETOOTH.md).
+const BLE = window.isSecureContext;
+const DIENST = "1b50ca63-672c-40c2-a94c-0f46bcd15559";
+const KENMERK = {
+  status: "9a60ff5a-030a-4471-87e9-37afddc7d93d",   // notify 2 Hz: gas, stap, roer, bron, ...
+  antwoord: "9a60ff5b-030a-4471-87e9-37afddc7d93d", // notify: {"code", "json", "id"} in stukken
+  verzoek: "9a60ff5c-030a-4471-87e9-37afddc7d93d",  // write: {"m", "p", "b", "id"} in stukken
+  besturen: "9a60ff5d-030a-4471-87e9-37afddc7d93d", // write zonder antwoord: [stap i8, roer % i8]
+  ota: "9a60ff5e-030a-4471-87e9-37afddc7d93d",
+};
+const STUK = 180; // = ble_kader::STUK, vlag meegeteld
+const ble = { apparaat: null, k: {}, gatt: Promise.resolve(), wachters: [], opnieuw: 0, ota: null };
+
+const bleAan = () => !!(ble.apparaat && ble.apparaat.gatt.connected && ble.k.verzoek);
+// Web Bluetooth doet één GATT-actie tegelijk: alles achter elkaar. Het wachten op een
+// antwoord zit hier níet in, anders staat besturen stil tijdens een groot antwoord (deadman 1 s).
+function gattNa(f) { const p = ble.gatt.then(f); ble.gatt = p.catch(() => {}); return p; }
+// Stukken: [vlag, data...], vlag 1 = laatste (ble_kader.rs)
+function stukken(bytes) {
+  const uit = [];
+  for (let i = 0; i < Math.max(1, bytes.length); i += STUK - 1)
+    uit.push(Uint8Array.of(i + STUK - 1 >= bytes.length ? 1 : 0, ...bytes.slice(i, i + STUK - 1)));
+  return uit;
+}
+function samensteller(klaar) {
+  let buf = [];
+  return e => {
+    const b = new Uint8Array(e.target.value.buffer);
+    if (!b.length || b[0] > 1) { buf = []; return; }
+    buf.push(...b.slice(1));
+    if (b[0] === 1) { const t = new TextDecoder().decode(new Uint8Array(buf)); buf = []; klaar(t); }
+  };
+}
+// Elk verzoek heeft een id; de ESP stuurt dat terug (ble_kader::antwoord_json). Op volgorde
+// koppelen ging mis na één verloren antwoord: dan kreeg de status het log-antwoord en zo verder.
+// Oudere firmware stuurt geen id terug: dan toch op volgorde.
+let bleId = 0;
+function bleAntwoord(t) {
+  let a; try { a = JSON.parse(t); } catch { a = null; }
+  if (a && a.id !== undefined) ble.idTerug = true;
+  // Onleesbaar en de firmware kent id's: niet aan een willekeurige vraag hangen, de time-out vangt het
+  if (!a && ble.idTerug) return;
+  const n = a && a.id !== undefined ? ble.wachters.findIndex(w => w.id === a.id) : 0;
+  if (n < 0) return; // antwoord op een verzoek dat al te laat was
+  const [w] = ble.wachters.splice(n, 1);
+  if (!w) return;
+  if (a) w.ok(a); else w.nee(new Error("onleesbaar antwoord"));
+}
+function bleVerzoek(m, p, b, ms) {
+  if (!bleAan()) return Promise.reject(new Error("geen Bluetooth-verbinding"));
+  const id = ++bleId;
+  const json = new TextEncoder().encode(JSON.stringify(b === undefined ? { m, p, id } : { m, p, b, id }));
+  return new Promise((ok, nee) => {
+    const w = { id };
+    // Te laat: alleen dit verzoek weg. Zonder id (oude firmware) alle wachters, anders hoort elk
+    // volgend antwoord bij het verkeerde verzoek.
+    const t = setTimeout(() => {
+      const weg = ble.idTerug ? ble.wachters.filter(x => x === w) : ble.wachters.slice();
+      ble.wachters = ble.wachters.filter(x => !weg.includes(x));
+      for (const x of weg) x.nee(new Error("geen antwoord van de boot"));
+    }, ms);
+    w.ok = a => { clearTimeout(t); ok(a); };
+    w.nee = e => { clearTimeout(t); nee(e); };
+    gattNa(async () => {
+      ble.wachters.push(w);
+      for (const s of stukken(json)) await ble.k.verzoek.writeValueWithResponse(s);
+    }).catch(e => { ble.wachters = ble.wachters.filter(x => x !== w); w.nee(e); });
+  });
+}
+function bleBesturen(stap, roer) {
+  if (!bleAan()) return Promise.reject(new Error("geen Bluetooth-verbinding"));
+  const b = Int8Array.of(Math.max(-127, Math.min(127, stap)), Math.round(Math.max(-1, Math.min(1, roer)) * 100));
+  return gattNa(() => ble.k.besturen.writeValueWithoutResponse(b));
+}
+
+async function api(pad, body) {
+  if (BLE) return apiBle(pad, body);
+  const opts = body === undefined ? {} : {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Password": ww.value },
+    body: JSON.stringify(body),
+  };
+  const r = await fetch(pad, opts);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.fout || r.status + " " + r.statusText);
+  return j;
+}
+async function apiBle(pad, body) {
+  if (pad === "/api/besturen") return bleBesturen(body.stap, body.roer);
+  const a = await bleVerzoek(body === undefined ? "GET" : "POST", pad, body, pad.startsWith("/ota/") ? 60000 : 10000);
+  // Geavanceerde instelling via Bluetooth: eerst 409 met een waarschuwing, opslaan pas na
+  // bevestigen (ble_kader::controleer_geavanceerd)
+  if (a.code === 409 && a.json && a.json.waarschuwing && body && !body.bevestigd) {
+    const tekst = a.json.waarschuwing.replace(/ Stuur opnieuw.*$/, "");
+    if (!confirm("Let op: " + tekst + "\n\nVelden: " + (a.json.velden || []).join(", ") + "\n\nToch opslaan?"))
+      throw new Error("Niet opgeslagen");
+    return apiBle(pad, { ...body, bevestigd: true });
+  }
+  if (a.code < 200 || a.code >= 300) throw new Error((a.json && a.json.fout) || "fout " + a.code);
+  return a.json;
+}
+
+// Bluetooth: verbinden, en vanzelf opnieuw (na een herstart, OTA of als de pagina weer vooraan staat)
+function toonVerbinding(tekst, aan) {
+  $("v-stand").textContent = tekst;
+  $("v-stand").className = aan ? "aan" : "";
+  $("verbind").hidden = aan;
+}
+async function bleVerbind() {
+  toonVerbinding("verbinden …", false);
+  const server = await ble.apparaat.gatt.connect();
+  const dienst = await server.getPrimaryService(DIENST);
+  const k = {};
+  for (const [naam, uuid] of Object.entries(KENMERK))
+    k[naam] = await dienst.getCharacteristic(uuid).catch(() => null);
+  if (!k.verzoek || !k.antwoord || !k.status || !k.besturen) throw new Error("deze firmware kent de Bluetooth-dienst niet");
+  ble.wachters = []; ble.idTerug = false;
+  // Lezen eist een koppeling: hier vraagt de telefoon de eerste keer om de pincode
+  snelStatus(new TextDecoder().decode(await k.status.readValue()));
+  k.status.addEventListener("characteristicvaluechanged", samensteller(snelStatus));
+  k.antwoord.addEventListener("characteristicvaluechanged", samensteller(bleAntwoord));
+  await k.status.startNotifications();
+  await k.antwoord.startNotifications();
+  if (k.ota) {
+    k.ota.addEventListener("characteristicvaluechanged", e => otaMelding(new TextDecoder().decode(e.target.value)));
+    await k.ota.startNotifications();
+  }
+  ble.k = k;
+  ble.opnieuw = 0;
+  if (ble.ota === "klaar") ble.ota = null;
+  toonVerbinding("verbonden met " + (ble.apparaat.name || "de boot"), true);
+  melding("m-verbinding", "", true);
+  status(); logboek();
+  laadInst().catch(e => melding("m-inst", "Laden: " + e.message, false));
+}
+function bleKoppel(apparaat) {
+  ble.apparaat = apparaat;
+  apparaat.addEventListener("gattserverdisconnected", () => {
+    ble.k = {};
+    for (const w of ble.wachters.splice(0)) w.nee(new Error("verbinding verbroken"));
+    toonVerbinding("verbinding weg (de boot zet het gas op 0)", false);
+    // Na een OTA herstart de boot: ~40 s tot hij weer adverteert
+    setTimeout(bleHerstel, ble.ota === "klaar" ? 8000 : 1000);
+  });
+}
+async function bleHerstel() {
+  if (!ble.apparaat || ble.apparaat.gatt.connected || document.hidden) return;
+  // ~2 minuten blijven proberen: genoeg voor een herstart na een OTA
+  if (++ble.opnieuw > 30) {
+    toonVerbinding("niet verbonden", false);
+    return melding("m-verbinding", "Opnieuw verbinden lukt niet; tik op de knop. Is de boot aan en dichtbij?", false);
+  }
+  try { await bleVerbind(); } catch (e) { toonVerbinding("opnieuw verbinden … (" + ble.opnieuw + ")", false); setTimeout(bleHerstel, 4000); }
+}
+if (BLE) {
+  $("verbinding").hidden = false;
+  $("besturen-kop").textContent = "Besturen via Bluetooth";
+  // Een gekoppelde telefoon is vertrouwd: de ESP vult het API-wachtwoord zelf in (ble.rs)
+  $("ww-rij").hidden = true;
+  $("verbind").onclick = async () => {
+    if (!navigator.bluetooth)
+      return melding("m-verbinding", "Deze browser kent geen Web Bluetooth. Gebruik Chrome op Android.", false);
+    try {
+      bleKoppel(await navigator.bluetooth.requestDevice({ filters: [{ services: [DIENST] }] }));
+      await bleVerbind();
+    } catch (e) {
+      toonVerbinding("niet verbonden", false);
+      if (e.name !== "NotFoundError") melding("m-verbinding", e.message + " (eerste keer? KEY2 3 s op het kastje)", false);
+    }
+  };
+  // Chrome onthoudt de boot: dan meteen verbinden, zonder kiezen (alleen waar getDevices bestaat)
+  if (navigator.bluetooth && navigator.bluetooth.getDevices)
+    navigator.bluetooth.getDevices().then(l => {
+      const a = l.find(d => d.name === "Fluisterboot") || l[0];
+      if (a && !ble.apparaat) { bleKoppel(a); bleHerstel(); }
+    }).catch(() => {});
+  // Chrome laat de verbinding los als de pagina niet vooraan staat
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { ble.opnieuw = 0; bleHerstel(); } });
+}
+
+// Status. Via Bluetooth komen gas, roer en bron 2× per seconde vanzelf (kenmerk status);
+// de rest elke 3 s met een verzoek.
+let aanDelen = 0;
+function snelStatus(t) {
+  let s; try { s = JSON.parse(t); } catch { return; }
+  $("s-bron").textContent = s.bron + (s.controller ? " (" + s.controller + ")" : "");
+  $("s-gas").textContent = s.richting + ", " + s.gas + " % (stap " + s.stap + ")";
+  $("s-roer").textContent = s.roer + " %";
+}
+let statusBezig = false;
+async function status() {
+  if (BLE && (!bleAan() || ble.ota)) return;
+  if (statusBezig) return;
+  statusBezig = true;
+  try {
+    const s = await api("/api/status");
+    $("s-bron").textContent = s.bron + (s.controller ? " (" + s.controller + ")" : "");
+    $("s-gas").textContent = s.richting + ", " + s.gas + " % (stap " + s.stap + ")" + (s.relais ? ", relais achteruit" : "");
+    $("s-roer").textContent = s.roer + " %";
+    $("s-servo").textContent = s.servo ? s.servo_us + " µs" : "geen puls (nog geen commando sinds het opstarten)";
+    $("s-profiel").textContent = s.profiel + (s.leren ? " (toetsen toewijzen: controller staat uit)" : "");
+    // Ook als KEY1 of een ander apparaat van profiel wisselt
+    if (s.profiel !== actiefProfiel) volg(s.profiel);
+    toonPad(s.pad);
+    $("s-pca").textContent = !s.pca ? "niet gevonden, uitgangen doen niets"
+      : s.pca_fouten ? `gevonden, ${s.pca_fouten} fouten` : "gevonden";
+    const m = s.metingen;
+    $("s-meting").textContent = !m ? "geen ADS1115"
+      : `${m.accu_v.toFixed(1)} V, ${m.stroom_vol ? "> " : ""}${m.stroom_a.toFixed(1)} A, ${m.vermogen_w.toFixed(0)} W`
+        + `, ${m.verbruik_ah.toFixed(2)} Ah verbruikt` + (m.overstroom ? " — OVERSTROOM" : "");
+    $("s-temp").textContent = m ? m.temp_c.toFixed(1) + " °C" : "–";
+    const a = s.accu;
+    const uren = min => Math.floor(min / 60) + " u " + String(min % 60).padStart(2, "0") + " min";
+    $("s-accu").textContent = !a ? "geen schatting (geen ADS1115)"
+      : `${a.pct.toFixed(0)} %, nog ${a.over_ah.toFixed(1)} Ah bruikbaar`
+        + (a.vaartijd_min !== null ? `, nog ${uren(a.vaartijd_min)} varen bij ${a.gem_stroom_a.toFixed(1)} A` : ", vaartijd na het varen");
+    $("s-wifi").textContent = s.wifi || "–";
+    $("s-versie").textContent = s.versie;
+    const u = s.uptime_s;
+    $("s-uptime").textContent = Math.floor(u / 3600) + " u " + Math.floor(u / 60) % 60 + " min";
+  } catch (e) {
+    $("s-bron").textContent = "geen verbinding";
+  } finally {
+    statusBezig = false;
+  }
+}
+status();
+setInterval(status, BLE ? 3000 : 1000);
+
+// Logboek: elke 2 s de nieuwe regels; na een herstart begint de teller opnieuw
+let logNa = 0;
+async function logboek() {
+  if (BLE && (!bleAan() || ble.ota)) return;
+  try {
+    // Via Bluetooth hooguit 30 regels per keer: het hele logboek (~10 KB) bij het verbinden
+    // hield de lijn seconden bezet en vulde de zendbuffer van de ESP
+    const j = await api("/api/log?na=" + logNa + (BLE ? "&max=30" : ""));
+    if (j.volgende < logNa) { $("log").textContent = ""; logNa = 0; return logboek(); }
+    const el = $("log");
+    const onderaan = el.scrollTop + el.clientHeight >= el.scrollHeight - 5;
+    for (const [, tekst] of j.regels) el.textContent += tekst + "\n";
+    logNa = j.volgende;
+    if (onderaan) el.scrollTop = el.scrollHeight;
+  } catch (e) {}
+}
+logboek();
+setInterval(logboek, BLE ? 4000 : 2000);
+
+// Besturen: zolang aan elke 300 ms een commando; de ESP stopt na 1 s stilte
+let stap = 0;
+const roer = $("roer");
+function toonStap() { $("stapweergave").textContent = stap > 0 ? "+" + stap : stap; }
+$("plus").onclick = () => { stap++; toonStap(); stuur(); };
+$("min").onclick = () => { stap--; toonStap(); stuur(); };
+// De schuif is de roerstand (±75°): elke beweging gaat meteen weg, met
+// hooguit één verzoek onderweg; loslaten = midden
+function toonRoer() { $("roergraden").textContent = roer.value + "°"; }
+roer.addEventListener("input", () => { toonRoer(); stuur(); });
+for (const e of ["pointerup", "pointercancel", "touchend", "mouseleave"]) {
+  roer.addEventListener(e, () => { if (roer.value != 0) { roer.value = 0; toonRoer(); stuur(); } });
+}
+let onderweg = false, nogEens = false;
+async function stuur() {
+  if (!$("actief").checked || ble.ota) return;
+  if (onderweg) { nogEens = true; return; }
+  onderweg = true;
+  try {
+    await api("/api/besturen", { stap, roer: roer.value / 75 });
+    melding("m-besturen", "", true);
+  } catch (e) {
+    melding("m-besturen", "Besturen: " + e.message, false);
+  } finally {
+    onderweg = false;
+  }
+  if (nogEens) { nogEens = false; stuur(); }
+}
+setInterval(stuur, 300);
+$("actief").onchange = () => { if (!$("actief").checked) stop(); };
+async function stop() {
+  stap = 0; toonStap(); roer.value = 0; toonRoer();
+  try {
+    await api("/api/stop", {});
+    melding("m-besturen", "Gestopt", true);
+  } catch (e) {
+    melding("m-besturen", "STOP mislukt: " + e.message, false);
+  }
+}
+$("stop").onclick = () => { $("actief").checked = false; stop(); };
+
+// Instellingen
+const form = $("inst");
+const lijst = t => t.split(",").map(s => s.trim()).filter(s => s).map(Number);
+// Accu's: een rij per accu; het keuzelijstje volgt de namen
+let accus = [];
+function toonAccus(kies) {
+  const box = $("accus");
+  box.innerHTML = "";
+  accus.forEach((a, n) => {
+    const rij = document.createElement("div");
+    rij.className = "rij";
+    rij.innerHTML = `<input maxlength="20" style="flex:2;min-width:0"> <select style="min-width:0"><option value="lood">lood</option><option value="lifepo4">LiFePO4</option></select> <input type="number" min="1" max="1000" step="1" style="min-width:0"> <button type="button" style="flex:0">weg</button>`;
+    const [naam, soort, ah] = rij.querySelectorAll("input, select");
+    naam.value = a.naam; soort.value = a.soort; ah.value = a.ah;
+    naam.oninput = () => { a.naam = naam.value.trim(); keuzes(); };
+    soort.onchange = () => { a.soort = soort.value; };
+    ah.oninput = () => { a.ah = Number(ah.value); };
+    rij.querySelector("button").onclick = () => { if (accus.length > 1) { accus.splice(n, 1); toonAccus(); } };
+    box.appendChild(rij);
+  });
+  keuzes(kies);
+}
+function keuzes(kies) {
+  const sel = form.elements.accu, was = kies ?? sel.value;
+  sel.innerHTML = "";
+  for (const a of accus) sel.add(new Option(`${a.naam} (${a.soort === "lood" ? "lood" : "LiFePO4"}, ${a.ah} Ah)`, a.naam));
+  sel.value = accus.some(a => a.naam === was) ? was : accus[0]?.naam;
+}
+$("accu-erbij").onclick = () => { if (accus.length < 8) { accus.push({ naam: "Accu " + (accus.length + 1), soort: "lood", ah: 60 }); toonAccus(); } };
+
+async function laadInst() {
+  const i = await api("/api/instellingen");
+  laadProfielen(i);
+  accus = i.accus.map(a => ({ ...a }));
+  toonAccus(i.accu);
+  for (const [k, v] of Object.entries(i)) {
+    const el = form.elements[k];
+    if (el && el.type === "checkbox") el.checked = v;
+    else if (el && el.type === "number" && typeof v === "number" && el.step && el.step !== "any") {
+      // f32 uit de ESP (0.11 → 0.10999999…) past anders niet op de stap en weigert de browser het opslaan
+      const dec = (el.step.split(".")[1] || "").length;
+      el.value = v.toFixed(dec);
+    }
+    else if (el) el.value = Array.isArray(v) ? v.join(", ") : v;
+  }
+}
+// Via Bluetooth pas na het verbinden (bleVerbind)
+if (!BLE) laadInst().catch(e => melding("m-inst", "Laden: " + e.message, false));
+// Een ongeldig veld in het dichtgeklapte deel: openklappen, anders weigert de browser zonder te zeggen waarom
+form.addEventListener("invalid", ev => { const d = ev.target.closest("details"); if (d) d.open = true; }, true);
+form.onsubmit = async ev => {
+  ev.preventDefault();
+  const f = form.elements;
+  const nieuw = {
+    wifi_ssid: f.wifi_ssid.value,
+    vooruit: lijst(f.vooruit.value),
+    achteruit: lijst(f.achteruit.value),
+    relais_pauze_ms: Number(f.relais_pauze_ms.value),
+    dode_zone: Number(f.dode_zone.value),
+    roer_snelheid_ms: Number(f.roer_snelheid_ms.value),
+    servo_midden_us: Number(f.servo_midden_us.value),
+    servo_uitslag_us: Number(f.servo_uitslag_us.value),
+    servo_omkeren: f.servo_omkeren.checked,
+    servo_slag_ms: Number(f.servo_slag_ms.value),
+    servo_optrek_ms: Number(f.servo_optrek_ms.value),
+    servo_rust_ms: Number(f.servo_rust_ms.value),
+    led_helderheid: Number(f.led_helderheid.value),
+    led_omkeren: f.led_omkeren.checked,
+    accus,
+    accu: f.accu.value,
+  };
+  if (f.wifi_wachtwoord.value) nieuw.wifi_wachtwoord = f.wifi_wachtwoord.value;
+  if (f.ap_wachtwoord.value) nieuw.ap_wachtwoord = f.ap_wachtwoord.value;
+  const nieuwApi = f.api_wachtwoord.value;
+  if (nieuwApi) nieuw.api_wachtwoord = nieuwApi;
+  try {
+    const r = await api("/api/instellingen", nieuw);
+    f.wifi_wachtwoord.value = f.ap_wachtwoord.value = f.api_wachtwoord.value = "";
+    // Het nieuwe API-wachtwoord geldt meteen: ook in deze browser bewaren
+    if (nieuwApi) { ww.value = nieuwApi; localStorage.setItem("flstr-ww", nieuwApi); }
+    melding("m-inst", r.herstart_nodig ? "Opgeslagen; WiFi-wijziging werkt na herstart" : "Opgeslagen", true);
+  } catch (e) {
+    melding("m-inst", e.message, false);
+  }
+};
+
+// Profielen
+const FUNCTIES = { gas_op: "Gas een stap op", gas_neer: "Gas een stap neer", stop: "Stop: gas meteen 0", centreren: "Roer naar het midden (mag leeg)", accu: "Accu tonen: alle toetsen tegelijk (mag leeg)" };
+const HAT = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
+const ASSEN = ["X (linkerstick ↔)", "Y", "Z (rechterstick ↔)", "Rx", "Ry", "Rz"];
+// Namen volgens de 8BitDo-opdruk (D-input en X-input nummeren gelijk)
+const KNOPNAMEN = { 1: "A", 2: "B", 4: "X", 5: "Y", 7: "L", 8: "R", 9: "ZL", 10: "ZR", 11: "−", 12: "+", 13: "home", 14: "L3", 15: "R3" };
+let profielen = [], bewerk = 0, laatstePad = null, leren = null, actiefProfiel = null;
+
+const toetsNaam = t => t.knop !== undefined
+  ? "knop " + t.knop + (KNOPNAMEN[t.knop] ? " (" + KNOPNAMEN[t.knop] + ")" : "")
+  : "D-pad " + HAT[t.hat];
+const zelfde = (a, b) => a.knop === b.knop && a.hat === b.hat;
+// Alles wat nu is ingedrukt, als toetsen
+function ingedrukt(pad) {
+  if (!pad) return [];
+  const t = [];
+  for (let k = 1; k <= 32; k++) if (pad.knoppen & (1 << (k - 1))) t.push({ knop: k });
+  if (pad.hat !== null) t.push({ hat: pad.hat });
+  return t;
+}
+
+function laadProfielen(i) {
+  profielen = i.profielen;
+  actiefProfiel = i.profiel;
+  bewerk = Math.max(0, profielen.findIndex(p => p.naam === i.profiel));
+  vulLijsten(i.profiel);
+  toonProfiel();
+}
+function vulLijsten(actief) {
+  for (const id of ["p-actief", "p-bewerk"]) {
+    const sel = $(id);
+    sel.innerHTML = "";
+    profielen.forEach((p, n) => sel.add(new Option(p.naam, id === "p-actief" ? p.naam : n)));
+  }
+  if (actief !== undefined) $("p-actief").value = actief;
+  $("p-bewerk").value = bewerk;
+}
+// Het actieve profiel tonen en bewerken; niet tijdens toewijzen
+function volg(naam) {
+  if (leren) return;
+  const n = profielen.findIndex(p => p.naam === naam);
+  // Onbekend: op een ander apparaat opgeslagen, dus alles opnieuw ophalen
+  if (n < 0) {
+    actiefProfiel = naam;
+    return laadInst().catch(e => melding("m-inst", "Laden: " + e.message, false));
+  }
+  actiefProfiel = naam;
+  bewerk = n;
+  vulLijsten(naam);
+  toonProfiel();
+}
+function toonProfiel() {
+  const p = profielen[bewerk];
+  $("p-naam").value = p.naam;
+  $("p-omkeren").checked = p.roer_omkeren;
+  $("p-modus").value = p.roer_modus;
+  const f = $("p-functies");
+  f.innerHTML = "";
+  for (const [sleutel, titel] of Object.entries(FUNCTIES)) {
+    const l = document.createElement("label");
+    l.textContent = titel;
+    const rij = document.createElement("div");
+    rij.className = "toetsen";
+    p[sleutel].forEach((t, n) => {
+      const c = document.createElement("span");
+      c.className = "toets";
+      c.textContent = toetsNaam(t);
+      const x = document.createElement("button");
+      x.textContent = "×";
+      x.title = "Weghalen";
+      x.onclick = () => { p[sleutel].splice(n, 1); toonProfiel(); };
+      c.append(x);
+      rij.append(c);
+    });
+    if (p[sleutel].length < 4) {
+      const b = document.createElement("button");
+      b.textContent = leren && leren.functie === sleutel ? "Druk een knop… (annuleer)" : "+ toewijzen";
+      if (leren && leren.functie === sleutel) b.className = "leren";
+      b.onclick = () => leren && leren.functie === sleutel ? stopLeren() : startLeren(sleutel);
+      rij.append(b);
+    }
+    f.append(l, rij);
+  }
+  const a = $("p-assen");
+  a.innerHTML = "";
+  ASSEN.forEach((naam, i) => {
+    const l = document.createElement("label");
+    const c = document.createElement("input");
+    c.type = "checkbox";
+    c.checked = p.roer.includes(0x30 + i);
+    c.onchange = () => {
+      p.roer = p.roer.filter(u => u !== 0x30 + i);
+      if (c.checked) p.roer.push(0x30 + i);
+    };
+    const w = document.createElement("span");
+    w.id = "as-" + i;
+    l.append(c, " " + naam + " ", w);
+    a.append(l);
+  });
+  toonPad(laatstePad);
+}
+$("p-naam").oninput = () => {
+  const oud = profielen[bewerk].naam, nieuw = $("p-naam").value;
+  profielen[bewerk].naam = nieuw;
+  vulLijsten($("p-actief").value === oud ? nieuw : $("p-actief").value);
+};
+$("p-omkeren").onchange = () => { profielen[bewerk].roer_omkeren = $("p-omkeren").checked; };
+$("p-modus").onchange = () => { profielen[bewerk].roer_modus = $("p-modus").value; };
+$("p-bewerk").onchange = () => { stopLeren(); bewerk = Number($("p-bewerk").value); toonProfiel(); };
+$("p-nieuw").onclick = () => {
+  const kopie = structuredClone(profielen[bewerk]);
+  kopie.naam = (kopie.naam + " kopie").slice(0, 24);
+  profielen.push(kopie);
+  bewerk = profielen.length - 1;
+  vulLijsten($("p-actief").value);
+  toonProfiel();
+};
+$("p-weg").onclick = () => {
+  if (profielen.length < 2) return melding("m-profiel", "Er moet één profiel overblijven", false);
+  profielen.splice(bewerk, 1);
+  bewerk = 0;
+  vulLijsten(profielen.some(p => p.naam === $("p-actief").value) ? $("p-actief").value : profielen[0].naam);
+  toonProfiel();
+};
+
+// Live controllerstand; tijdens toewijzen de eerste nieuwe toets pakken
+function toonPad(pad) {
+  laatstePad = pad;
+  const nu = ingedrukt(pad).map(toetsNaam).join(", ");
+  $("nu").textContent = pad ? "Controller: " + (nu || "niets ingedrukt") : "Controller: niet verbonden";
+  ASSEN.forEach((_, i) => {
+    const w = $("as-" + i);
+    const v = pad && pad.assen[i];
+    if (w) w.textContent = v === null || v === undefined || !pad ? "" : "(" + v.toFixed(2) + ")";
+  });
+  if (!leren) return;
+  const nieuw = ingedrukt(pad).filter(t => !leren.al.some(a => zelfde(a, t)));
+  leren.al = ingedrukt(pad);
+  if (nieuw.length) {
+    const lijst = profielen[bewerk][leren.functie];
+    if (!lijst.some(t => zelfde(t, nieuw[0]))) lijst.push(nieuw[0]);
+    stopLeren();
+  } else if (Date.now() > leren.tot) {
+    melding("m-profiel", "Geen knop gezien; is de controller verbonden?", false);
+    stopLeren();
+  }
+}
+function startLeren(functie) {
+  stopLeren();
+  melding("m-profiel", "Zolang je toewijst staat het gas uit", true);
+  leren = { functie, al: ingedrukt(laatstePad), tot: Date.now() + 15000 };
+  const tik = async () => {
+    try {
+      await api("/api/leren", {});
+      toonPad((await api("/api/status")).pad);
+    } catch (e) {
+      melding("m-profiel", e.message, false);
+      stopLeren();
+    }
+  };
+  leren.timer = setInterval(tik, 250);
+  tik();
+  toonProfiel();
+}
+function stopLeren() {
+  if (!leren) return;
+  clearInterval(leren.timer);
+  leren = null;
+  toonProfiel();
+}
+
+async function slaProfielenOp(actief) {
+  try {
+    await api("/api/instellingen", { profielen, profiel: actief });
+    melding("m-profiel", "Opgeslagen; profiel " + actief + " geldt nu", true);
+    actiefProfiel = actief;
+    vulLijsten(actief);
+  } catch (e) {
+    melding("m-profiel", e.message, false);
+  }
+}
+$("p-opslaan").onclick = () => {
+  stopLeren();
+  const actief = profielen.some(p => p.naam === $("p-actief").value) ? $("p-actief").value : profielen[bewerk].naam;
+  slaProfielenOp(actief);
+};
+// Laden op naam: alleen het gekozen profiel wisselen, bewerkingen blijven staan
+$("p-laden").onclick = async () => {
+  const naam = $("p-actief").value;
+  try {
+    await api("/api/instellingen", { profiel: naam });
+    volg(naam);
+    melding("m-profiel", "Profiel " + naam + " geladen", true);
+  } catch (e) {
+    melding("m-profiel", e.message + " (nieuw profiel? eerst opslaan)", false);
+  }
+};
+
+$("centreren").onclick = async () => {
+  try {
+    await api("/api/centreren", {});
+    melding("m-besturen", "Roer naar het midden", true);
+  } catch (e) {
+    melding("m-besturen", e.message, false);
+  }
+};
+
+// Beheer
+$("herstart").onclick = async () => {
+  if (!confirm("ESP herstarten?")) return;
+  try {
+    await api("/api/herstart", {});
+    melding("m-beheer", "Herstart…", true);
+  } catch (e) {
+    melding("m-beheer", e.message, false);
+  }
+};
+$("upload").onclick = async () => {
+  const b = $("bestand").files[0];
+  if (!b) return melding("m-beheer", "Kies eerst een .bin", false);
+  if (BLE) return bleFlash(new Uint8Array(await b.arrayBuffer()), b.name);
+  const xhr = new XMLHttpRequest();
+  const v = $("voortgang");
+  v.hidden = false;
+  xhr.upload.onprogress = e => { v.value = e.loaded / e.total; };
+  xhr.onload = () => melding("m-beheer", xhr.responseText, xhr.status == 200);
+  xhr.onerror = () => melding("m-beheer", "Upload afgebroken", false);
+  xhr.open("POST", "/ota/upload");
+  xhr.setRequestHeader("X-Password", ww.value);
+  xhr.send(b);
+};
+
+// ── Via Bluetooth: meetlog, OTA, nieuwste firmware van de site ──
+// Logboek als tekstbestand, via WiFi en Bluetooth (zelfde api); de boot bewaart de laatste regels
+function bewaar(tekst, naam, soort) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([tekst], { type: soort }));
+  a.download = naam;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000); // direct intrekken breekt de download soms
+}
+$("logdownload").onclick = async e => {
+  e.preventDefault();
+  try {
+    melding("m-log", "Logboek ophalen …", true);
+    const j = await api("/api/log?na=0");
+    const regels = j.regels.map(([nr, tekst]) => nr + " " + tekst);
+    const tijd = new Date().toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-");
+    bewaar(regels.join("\n") + "\n", "flstrboot-log-" + tijd + ".txt", "text/plain");
+    melding("m-log", "Logboek: " + regels.length + " regels opgeslagen", true);
+  } catch (err) { melding("m-log", "Logboek: " + err.message, false); }
+};
+if (BLE) $("meetlog").onclick = async e => {
+  e.preventDefault();
+  // In blokken van 100 regels (~6 KB): één groot antwoord hield de lijn te lang bezet.
+  // Elke regel begint met nr; verder vanaf het laatste nr + 1, tot een blok niet vol is.
+  try {
+    let csv = "", na = 0;
+    for (;;) {
+      const regels = (await api("/api/meetlog?na=" + na + "&max=100")).split("\n").filter(r => r);
+      if (!csv) csv = regels[0] + "\n";
+      const data = regels.slice(1);
+      if (!data.length) break;
+      csv += data.join("\n") + "\n";
+      na = parseInt(data[data.length - 1]) + 1;
+      melding("m-beheer", "Meetlog: " + (csv.split("\n").length - 2) + " regels …", true);
+      if (data.length < 100) break; // bijgewerkt (er komen steeds nieuwe bij)
+    }
+    bewaar(csv, "meetlog.csv", "text/csv");
+    melding("m-beheer", "Meetlog: " + (csv.split("\n").length - 2) + " regels opgeslagen", true);
+  } catch (err) { melding("m-beheer", "Meetlog: " + err.message, false); }
+};
+
+// OTA via Bluetooth (firmware/src/ble_ota.rs, zelfde protocol als tools/ble_ota.py):
+// pakket [offset u32 LE][data]; de boot meldt {"ontvangen": n}, {"gat": true}, {"klaar": true}
+// of {"fout": "…"}. De pagina houdt "onderweg" vensters vooruit; bij een gat of 3 s stilte
+// opnieuw vanaf de laatste n.
+let otaStand = null;
+function otaMelding(t) {
+  const o = otaStand;
+  if (!o) return;
+  let m; try { m = JSON.parse(t); } catch { return; }
+  if (m.ontvangen !== undefined) o.bevestigd = m.ontvangen;
+  if (m.gat) o.gat = true;
+  if (m.klaar) o.klaar = true;
+  if (m.fout) o.fout = m.fout;
+  o.teller++;
+  if (o.wek) { const w = o.wek; o.wek = null; w(); }
+}
+function otaWacht(ms) {
+  return new Promise(r => { const t = setTimeout(() => { otaStand.wek = null; r(); }, ms); otaStand.wek = () => { clearTimeout(t); r(); }; });
+}
+async function sha256hex(data) {
+  return [...new Uint8Array(await crypto.subtle.digest("SHA-256", data))].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+async function bleFlash(data, naam) {
+  if (!bleAan()) return melding("m-beheer", "Eerst verbinden met de boot", false);
+  if (!ble.k.ota) return melding("m-beheer", "Deze firmware kent nog geen OTA via Bluetooth", false);
+  if (data[0] !== 0xE9) return melding("m-beheer", naam + " is geen firmware (.bin van espflash save-image)", false);
+  if (!confirm(`${naam} (${(data.length / 1024).toFixed(0)} KB) naar de boot sturen? Tijdens het flashen kun je niet sturen.`)) return;
+  if ($("actief").checked) { $("actief").checked = false; await stop(); }
+  const v = $("voortgang");
+  v.hidden = false; v.value = 0;
+  $("upload").disabled = $("upload-site").disabled = true;
+  ble.ota = "bezig";
+  try {
+    const sha = await sha256hex(data);
+    melding("m-beheer", "Flash wissen …", true);
+    const a = await bleVerzoek("POST", "/ota/begin", { grootte: data.length, sha256: sha }, 60000);
+    if (a.code !== 200) throw new Error((a.json && a.json.fout) || "geweigerd (" + a.code + ")");
+    const { stuk, venster } = a.json;
+    const vooruit = venster * (a.json.onderweg || 1) * stuk;
+    const o = otaStand = { bevestigd: 0, teller: 0, klaar: false, fout: null, gat: false, wek: null };
+    const t0 = performance.now();
+    let stil = 0, plek = 0;
+    while (!o.klaar && !o.fout) {
+      const teller = o.teller;
+      while (plek < data.length && plek - o.bevestigd < vooruit && !o.gat) {
+        const p = new Uint8Array(4 + Math.min(stuk, data.length - plek));
+        new DataView(p.buffer).setUint32(0, plek, true);
+        p.set(data.subarray(plek, plek + stuk), 4);
+        await gattNa(() => ble.k.ota.writeValueWithoutResponse(p));
+        plek += stuk;
+      }
+      if (o.gat) { o.gat = false; plek = o.bevestigd; continue; }
+      // Alleen wachten als er tijdens het sturen geen melding kwam
+      if (o.teller === teller) await otaWacht(3000);
+      if (o.teller === teller) { plek = o.bevestigd; if (++stil > 5) throw new Error("de boot antwoordt niet meer"); }
+      else stil = 0;
+      v.value = o.bevestigd / data.length;
+      const sec = (performance.now() - t0) / 1000;
+      melding("m-beheer", `${(100 * v.value).toFixed(0)} %, ${(o.bevestigd / 1024 / sec).toFixed(0)} KB/s`, true);
+    }
+    if (o.fout) throw new Error(o.fout);
+    ble.ota = "klaar";
+    melding("m-beheer", `Klaar in ${((performance.now() - t0) / 1000).toFixed(0)} s. De boot herstart; over ~40 s verbindt de pagina vanzelf opnieuw.`, true);
+  } catch (e) {
+    ble.ota = null;
+    melding("m-beheer", "OTA mislukt: " + e.message + ". De boot draait door op de oude firmware.", false);
+  } finally {
+    otaStand = null;
+    $("upload").disabled = $("upload-site").disabled = false;
+    // Na een gelukte OTA een minuut niets vragen: de boot herstart
+    if (ble.ota === "klaar") setTimeout(() => { ble.ota = null; }, 60000);
+  }
+}
+
+// De site zet flstrboot.bin en manifest.json naast deze pagina (docs/maak_pages.sh)
+if (BLE) fetch("manifest.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(m => {
+  if (!m || !m.versie) return;
+  $("site-update").hidden = false;
+  const kijk = () => {
+    const nu = $("s-versie").textContent;
+    $("site-versie").textContent = "versie " + m.versie + (nu === "–" ? "" : nu === m.versie ? " (staat er al op)" : " (op de boot: " + nu + ")");
+  };
+  kijk(); setInterval(kijk, 5000);
+  $("upload-site").onclick = async () => {
+    try {
+      melding("m-beheer", "Firmware ophalen …", true);
+      const r = await fetch(m.bestand || "flstrboot.bin");
+      if (!r.ok) throw new Error(r.status + " " + r.statusText);
+      bleFlash(new Uint8Array(await r.arrayBuffer()), "versie " + m.versie);
+    } catch (e) { melding("m-beheer", "Ophalen mislukt: " + e.message, false); }
+  };
+}).catch(() => {});
+</script>
+</body>
+</html>

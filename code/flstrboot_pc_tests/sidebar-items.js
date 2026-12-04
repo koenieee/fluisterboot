@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["api","bediening","ble_kader","ble_ota","gamepad","instellingen","knoppen","koppeling","leds","logboek","lusduur","meetlog","metingen","rij","roer"]};

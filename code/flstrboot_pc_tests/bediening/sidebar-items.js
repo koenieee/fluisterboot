@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Richting"],"struct":["Bediening","Invoer","Uitvoer"]};

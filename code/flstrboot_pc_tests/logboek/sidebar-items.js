@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["LENGTE","REGELS"],"static":["LOGBOEK"],"struct":["Regels"]};

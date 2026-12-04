@@ -1,0 +1,249 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#034638">
+<link rel="icon" href="icoon.svg"><title>Fluisterboot — 3D-modellen</title><style>:root{--groen:#034638;--groen2:#0b6b55;--geel:#FCE300;--teal:#77EDD7;--oranje:#FF671F;
+--tekst:#1c2522;--zacht:#f2f6f4;--rand:#dbe3df;--kaart:#fff;--bg:#f7faf8;--schaduw:0 1px 2px #0001,0 4px 14px #03463814}
+@media (prefers-color-scheme:dark){:root{--tekst:#e4ebe7;--zacht:#1a2420;--rand:#2c3a35;--kaart:#151e1b;--bg:#0e1412;--schaduw:0 1px 2px #0006}
+ a{color:var(--teal)} .kaart b,.tegels a b{color:var(--teal)!important}}
+*{box-sizing:border-box}
+body{font:16px/1.6 "Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;margin:0;background:var(--bg);color:var(--tekst)}
+main{max-width:900px;margin:0 auto;padding:8px 18px 70px}
+a{color:var(--groen2)}
+.top{position:sticky;top:0;z-index:5;display:flex;gap:2px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none;
+ font-size:14.5px;padding:8px 14px;background:var(--groen);color:#fff;box-shadow:0 2px 10px #0003}
+.top::-webkit-scrollbar{display:none}
+.top .logo{display:flex;align-items:center;gap:8px;margin-right:12px;font-weight:700;color:#fff;text-decoration:none;padding:2px}
+.top .logo svg{width:26px;height:26px}
+.top a{color:#e8f3ef;text-decoration:none;padding:5px 11px;border-radius:16px} .top a:hover{background:#ffffff1f}
+.top a.act{background:var(--geel);color:var(--groen);font-weight:650}
+h1{font-size:1.9em;line-height:1.2;letter-spacing:-.01em} h2{margin-top:2.2em;padding-bottom:6px;border-bottom:3px solid var(--geel)}
+h3{margin-top:1.6em} h2,h3{scroll-margin-top:60px}
+.wrap{overflow-x:auto} table{border-collapse:collapse;margin:12px 0;font-size:14.5px;background:var(--kaart)}
+th,td{border:1px solid var(--rand);padding:7px 10px;vertical-align:top;text-align:left} th{background:var(--zacht)} td{min-width:4.5em}
+code{background:var(--zacht);padding:1px 5px;border-radius:5px;font-size:.9em;overflow-wrap:anywhere}
+pre{background:var(--zacht);padding:12px;overflow-x:auto;border-radius:8px;line-height:1.3} pre code{background:none;padding:0}
+hr{border:0;border-top:1px solid var(--rand);margin:30px 0}
+.tegels{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:18px 0}
+.tegels a,.kaart{display:block;padding:14px 16px;border:1px solid var(--rand);border-radius:14px;text-decoration:none;color:inherit;
+ background:var(--kaart);box-shadow:var(--schaduw);transition:transform .12s,box-shadow .12s}
+.tegels a:hover{transform:translateY(-2px);box-shadow:0 6px 20px #03463826}
+.tegels a b,.kaart b{display:block;color:var(--groen);font-size:1.05em;margin-bottom:2px}
+.tegels.klein{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))} .tegels.klein a{font-size:14px;padding:11px 13px}
+/* voorpagina */
+.held{background:radial-gradient(circle at 85% 20%,#0b6b55 0,transparent 55%),linear-gradient(160deg,#034638,#022a22);color:#fff;
+ padding:46px 20px 70px;position:relative;overflow:hidden}
+.held .in{max-width:900px;margin:0 auto;position:relative}
+.held h1{font-size:clamp(2em,6vw,3.1em);margin:0 0 10px} .held p{font-size:1.12em;max-width:620px;color:#d6ebe4;margin:0 0 22px}
+.held .golf{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:46px}
+.chip{display:inline-block;font-size:13px;background:#ffffff1c;border:1px solid #ffffff33;padding:3px 11px;border-radius:20px;margin-bottom:14px}
+.knoppen{display:flex;gap:10px;flex-wrap:wrap}
+.knop{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:30px;font-weight:650;text-decoration:none;
+ background:#ffffff14;color:#fff;border:1.5px solid #ffffff55}
+.knop:hover{background:#ffffff26} .knop.hoofd{background:var(--geel);color:var(--groen);border-color:var(--geel)}
+.stappen{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0}
+.stappen .kaart{position:relative;padding-left:56px}
+.stappen .kaart:before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:50%;
+ background:var(--geel);color:var(--groen);font-weight:800;display:grid;place-items:center}
+.kaart p{margin:4px 0 0;font-size:14.5px} .kaart a.meer{font-size:14px;font-weight:600}
+.viewer{border:1px solid var(--rand);border-radius:16px;overflow:hidden;background:var(--kaart);box-shadow:var(--schaduw)}
+.viewer .tabs{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--rand);flex-wrap:wrap;align-items:center}
+.viewer .tabs button{font:inherit;font-size:14px;border:1px solid var(--rand);background:var(--zacht);color:inherit;padding:6px 14px;border-radius:18px;cursor:pointer}
+.viewer .tabs button.act{background:var(--groen);color:#fff;border-color:var(--groen)}
+.viewer .tabs a{margin-left:auto;font-size:14px}
+.viewer .vak{height:min(70vh,520px);display:grid;place-items:center;background:linear-gradient(160deg,var(--zacht),var(--kaart))}
+.viewer iframe{width:100%;height:100%;border:0}
+.viewer .laad{font:inherit;font-weight:650;padding:12px 22px;border-radius:30px;border:0;background:var(--groen);color:#fff;cursor:pointer}
+.knopjes td:first-child{white-space:nowrap;font-weight:650}
+footer{border-top:1px solid var(--rand);margin-top:50px;padding-top:16px;font-size:14px;color:#7a8a84}</style></head>
+<body><nav class="top"><a class="logo" href="index.html"><svg viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#FCE300"/><path d="M96 300h320l-48 84H144z" fill="#034638"/><path d="M248 120v164h-112z" fill="#034638"/><path d="M264 150v134h88z" fill="#0b6b55"/></svg>Fluisterboot</a><a href="bedien.html">Bedienen</a><a href="handleiding.html">Handleiding</a><a href="instellingen.html">Instellingen</a><a href="3d.html">3D en printen</a><a href="techniek.html">Techniek</a><a href="bluetooth.html">Bluetooth</a><a href="api.html">API</a><a href="code/index.html">Code</a></nav><main><h1>3D-modellen</h1>
+<p>Alle mechaniek is code in <a href="https://github.com/gumyr/build123d">build123d</a> (Python). Het model is
+de bron; STL, 3MF en STEP worden eruit gegenereerd en staan voor het gemak in de repo.</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Map</th>
+<th>Wat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/koenieee/fluisterboot/blob/main/mechaniek/stuurkop"><code>mechaniek/stuurkop/</code></a></td>
+<td>stuurkop op de trollingmotor: klem, servo, rondsel, tandwiel</td>
+</tr>
+<tr>
+<td><a href="https://github.com/koenieee/fluisterboot/blob/main/mechaniek/bootkastje"><code>mechaniek/bootkastje/</code></a></td>
+<td>besturingskastje als bootje, met ledbumper en koopdeelmodellen</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="bestandssoorten">Bestandssoorten</h2>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Map</th>
+<th>Formaat</th>
+<th>Voor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>print/</code></td>
+<td>STL, 3MF</td>
+<td>direct printen. Al in printligging (plat op het bed). De 3MF's zijn Bambu Studio-projecten met de instellingen per object</td>
+</tr>
+<tr>
+<td><code>step/</code></td>
+<td>STEP</td>
+<td><strong>aanpassen in je eigen CAD</strong> (FreeCAD, Fusion, Onshape, SolidWorks, ...): elk printdeel als echte vaste vorm, in printligging</td>
+</tr>
+<tr>
+<td><code>mechaniek/bootkastje/koopdelen/</code></td>
+<td>STEP</td>
+<td>vereenvoudigde modellen van de elektronica, om een eigen kastje omheen te ontwerpen</td>
+</tr>
+<tr>
+<td><code>proef/</code></td>
+<td>STL</td>
+<td>proefplakken: een dunne plak uit het echte deel, om de passing te testen voor je het hele deel print</td>
+</tr>
+</tbody>
+</table></div>
+<p>Maten in mm. In de modellen is z omhoog.</p>
+<h2 id="opnieuw-genereren">Opnieuw genereren</h2>
+<p>Alleen <a href="https://docs.astral.sh/uv/">uv</a> nodig; <code>./py</code> in de hoofdmap haalt de vaste versies uit
+<a href="https://github.com/koenieee/fluisterboot/blob/main/mechaniek/requirements.txt"><code>mechaniek/requirements.txt</code></a> (build123d 0.13.0, bd_warehouse 0.4.0).</p>
+<pre><code class="language-bash">./py -m pytest mechaniek/stuurkop/tests mechaniek/bootkastje/tests -q   # ~5 min
+cd mechaniek/stuurkop &amp;&amp; ../../py stuur_slinger.py          # print/ + step/
+cd mechaniek/bootkastje &amp;&amp; ../../py boot.py                  # print/ + step/
+cd mechaniek/bootkastje &amp;&amp; ../../py onderdelen.py            # koopdelen/
+</code></pre>
+<p>Met <code>--controle</code> draait een botsingstest over alle standen (sturen, kantelen, diepte, dek eraf);
+de uitslag staat met een vingerafdruk van het model in <code>print/controle.json</code>. De 3D-viewer
+(<code>viewer.html</code>, met schuifjes) laat zien of die test voor de huidige vorm gedraaid heeft.</p>
+<hr />
+<h2 id="stuurkop-mechaniek-stuurkop">Stuurkop (<code>mechaniek/stuurkop/</code>)</h2>
+<p>Een servo draait via een rondsel (26 tanden, module 2) en een tandwiel (30) de as van een
+<strong>RTR-Tech BF33</strong> trollingmotor (±75° roer = ±87° servo). Alles om de as is in twee helften
+gedeeld, omdat de kop en de motor het erover schuiven verhinderen.</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Printdeel</th>
+<th>Wat</th>
+<th>Materiaal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>klem_a</code>, <code>klem_b</code></td>
+<td>ovale klem om het zwarte kantelstuk van de motor, met glijheuvel bovenop; aan A het deksel van het servohuis</td>
+<td>PETG/ASA, 5 wanden</td>
+</tr>
+<tr>
+<td><code>tandwiel_a</code>, <code>tandwiel_b</code></td>
+<td>tandwiel 30 in twee helften, klemt met 2× M6 om de as; kraag met de oude sterschroef als hoogteklem</td>
+<td>PETG</td>
+</tr>
+<tr>
+<td><code>servohuis</code></td>
+<td>bak onder het deksel, met de servo en de UBEC; kabel door een PG7-wartel</td>
+<td>PETG</td>
+</tr>
+<tr>
+<td><code>meenemer</code></td>
+<td>op de metalen servoschijf; zeskant pennetje met een ingesloten M6-moer (printpauze)</td>
+<td>PETG</td>
+</tr>
+<tr>
+<td><code>rondsel</code></td>
+<td>26 tanden met bolle flanken; omgekeerd erop = ontkoppeld</td>
+<td>PETG</td>
+</tr>
+<tr>
+<td><code>rondselknop</code></td>
+<td>sterknop op een M6-bout die het rondsel vastzet</td>
+<td>PETG</td>
+</tr>
+<tr>
+<td><code>kap</code> (optioneel, <code>FLSTR_KAP=1</code>)</td>
+<td>halve kap over de tandwielen</td>
+<td>PETG/ASA</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Koopdelen:</strong> servo AGFRC B53DHS (25T), FEICHAO 8A UBEC, metalen servoschijf 25T, RVS-bouten
+(zie <a href="bestellijst.html"><code>BESTELLIJST.md</code></a>), strook fietsbinnenband in de klem.</p>
+<p><strong>Montage in het kort:</strong> binnenband in klem A/B, klem om het kantelstuk (M5-bouten, de bestaande
+vastzetschroef door de lip); servo + UBEC in het servohuis, huis onder klem A (4× M3x40);
+tandwiel-helften om de as op de glijheuvel; meenemer op de servoschijf; rondsel en knop erop.
+Midden zetten: motor recht (pijl op het tandwiel naar de V-groef op de klem), servo in het
+midden. Details en ontkoppelen: <a href="stuurkop.html"><code>mechaniek/stuurkop/README.md</code></a>.</p>
+<p><strong>Ook bruikbaar voor anderen:</strong></p>
+<ul>
+<li><code>step/fluistermotor.step</code>: de kop van de BF33 (as Ø 28,8, kantelstuk, beugel, helmstok) met
+benoemde delen. Handig voor wie iets op dezelfde motor wil bouwen.</li>
+<li><code>step/stuur_slinger.step</code>: de hele stuurkop op de motor, met benoemde delen.</li>
+<li>De tandwielen (module 2, 30 : 26, bolle flanken) en de klem-in-twee-helften als voorbeeld.</li>
+</ul>
+<p><strong>Let op:</strong> de kop, de koker en de wangen van de motor zijn deels geschat (<code>MEET DIT</code> in
+<code>fluistermotor.py</code>). Meet je eigen motor na voor je print; begin met de proefplak
+(<code>klem_proef.py</code>).</p>
+<hr />
+<h2 id="bootkastje-mechaniek-bootkastje">Bootkastje (<code>mechaniek/bootkastje/</code>)</h2>
+<p>Een bootje van ~23 × 14 cm dat de motorcontroller, de gaatjesprint, de voedingen en de ESP bevat.</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Printdeel</th>
+<th>Wat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>romp</code></td>
+<td>onderste deel, met de motorcontroller op klikpaaltjes, XT60's en de STUUR-stekker in de spiegel, luchtsleuven</td>
+</tr>
+<tr>
+<td><code>dek</code></td>
+<td>tussenvloer met gaatjesprint, relais en XL4015 op klikpaaltjes; bumper met 17 ledpoortjes; schuift met zwaluwstaarten op de romp</td>
+</tr>
+<tr>
+<td><code>kajuit</code></td>
+<td>dak met e-paper, knopjes en dongleschacht; schuift van achter op het dek</td>
+</tr>
+<tr>
+<td><code>hoorn</code></td>
+<td>luchtuitlaat voor de ventilator</td>
+</tr>
+<tr>
+<td><code>klemraam</code></td>
+<td>drukt het e-paperglas tegen het venster</td>
+</tr>
+<tr>
+<td><code>knopje</code>, <code>schuifje</code>, <code>schuifdop</code></td>
+<td>knopjes over de EE04-knoppen en de aan/uit-schuif</td>
+</tr>
+<tr>
+<td><code>slede</code>, <code>schachtkap</code></td>
+<td>slede voor de USB-dongle in de schacht</td>
+</tr>
+<tr>
+<td><code>poortje</code></td>
+<td>ledpoortje (tweekleurig)</td>
+</tr>
+<tr>
+<td><code>xt60kapje</code></td>
+<td>klemkapje achter een XT60</td>
+</tr>
+<tr>
+<td><code>print/teksten/</code></td>
+<td>opschriften EVERGIVEN, ACCU, MOTOR, STUUR, knopnamen (tweekleurig)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Bevestiging zonder schroeven:</strong> klikpaaltjes (gespleten pen met kegelkopje) voor de printplaten,
+zwaluwstaarten + klikslot tussen romp, dek en kajuit, een klemraam voor het scherm.</p>
+<p><strong>Ook bruikbaar voor anderen</strong> (<code>koopdelen/</code>): vereenvoudigde STEP's van PCA9685 (Adafruit 815),
+4-kanaals level shifter, relaismodule, XL4015, motorcontroller 10–55 V 60 A, XIAO ESP32-S3 Plus
+en Waveshare 2,66&quot; e-paper. Gaten en printmaten kloppen; onderdelen zijn blokken op de goede plek.</p>
+<p>Printinstellingen en de proefplakken: <a href="bootkastje.html"><code>mechaniek/bootkastje/README.md</code></a>.</p>
+</main></body></html>

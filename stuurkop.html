@@ -1,0 +1,167 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#034638">
+<link rel="icon" href="icoon.svg"><title>Fluisterboot — stuurkop</title><style>:root{--groen:#034638;--groen2:#0b6b55;--geel:#FCE300;--teal:#77EDD7;--oranje:#FF671F;
+--tekst:#1c2522;--zacht:#f2f6f4;--rand:#dbe3df;--kaart:#fff;--bg:#f7faf8;--schaduw:0 1px 2px #0001,0 4px 14px #03463814}
+@media (prefers-color-scheme:dark){:root{--tekst:#e4ebe7;--zacht:#1a2420;--rand:#2c3a35;--kaart:#151e1b;--bg:#0e1412;--schaduw:0 1px 2px #0006}
+ a{color:var(--teal)} .kaart b,.tegels a b{color:var(--teal)!important}}
+*{box-sizing:border-box}
+body{font:16px/1.6 "Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;margin:0;background:var(--bg);color:var(--tekst)}
+main{max-width:900px;margin:0 auto;padding:8px 18px 70px}
+a{color:var(--groen2)}
+.top{position:sticky;top:0;z-index:5;display:flex;gap:2px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none;
+ font-size:14.5px;padding:8px 14px;background:var(--groen);color:#fff;box-shadow:0 2px 10px #0003}
+.top::-webkit-scrollbar{display:none}
+.top .logo{display:flex;align-items:center;gap:8px;margin-right:12px;font-weight:700;color:#fff;text-decoration:none;padding:2px}
+.top .logo svg{width:26px;height:26px}
+.top a{color:#e8f3ef;text-decoration:none;padding:5px 11px;border-radius:16px} .top a:hover{background:#ffffff1f}
+.top a.act{background:var(--geel);color:var(--groen);font-weight:650}
+h1{font-size:1.9em;line-height:1.2;letter-spacing:-.01em} h2{margin-top:2.2em;padding-bottom:6px;border-bottom:3px solid var(--geel)}
+h3{margin-top:1.6em} h2,h3{scroll-margin-top:60px}
+.wrap{overflow-x:auto} table{border-collapse:collapse;margin:12px 0;font-size:14.5px;background:var(--kaart)}
+th,td{border:1px solid var(--rand);padding:7px 10px;vertical-align:top;text-align:left} th{background:var(--zacht)} td{min-width:4.5em}
+code{background:var(--zacht);padding:1px 5px;border-radius:5px;font-size:.9em;overflow-wrap:anywhere}
+pre{background:var(--zacht);padding:12px;overflow-x:auto;border-radius:8px;line-height:1.3} pre code{background:none;padding:0}
+hr{border:0;border-top:1px solid var(--rand);margin:30px 0}
+.tegels{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:18px 0}
+.tegels a,.kaart{display:block;padding:14px 16px;border:1px solid var(--rand);border-radius:14px;text-decoration:none;color:inherit;
+ background:var(--kaart);box-shadow:var(--schaduw);transition:transform .12s,box-shadow .12s}
+.tegels a:hover{transform:translateY(-2px);box-shadow:0 6px 20px #03463826}
+.tegels a b,.kaart b{display:block;color:var(--groen);font-size:1.05em;margin-bottom:2px}
+.tegels.klein{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))} .tegels.klein a{font-size:14px;padding:11px 13px}
+/* voorpagina */
+.held{background:radial-gradient(circle at 85% 20%,#0b6b55 0,transparent 55%),linear-gradient(160deg,#034638,#022a22);color:#fff;
+ padding:46px 20px 70px;position:relative;overflow:hidden}
+.held .in{max-width:900px;margin:0 auto;position:relative}
+.held h1{font-size:clamp(2em,6vw,3.1em);margin:0 0 10px} .held p{font-size:1.12em;max-width:620px;color:#d6ebe4;margin:0 0 22px}
+.held .golf{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:46px}
+.chip{display:inline-block;font-size:13px;background:#ffffff1c;border:1px solid #ffffff33;padding:3px 11px;border-radius:20px;margin-bottom:14px}
+.knoppen{display:flex;gap:10px;flex-wrap:wrap}
+.knop{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:30px;font-weight:650;text-decoration:none;
+ background:#ffffff14;color:#fff;border:1.5px solid #ffffff55}
+.knop:hover{background:#ffffff26} .knop.hoofd{background:var(--geel);color:var(--groen);border-color:var(--geel)}
+.stappen{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0}
+.stappen .kaart{position:relative;padding-left:56px}
+.stappen .kaart:before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:50%;
+ background:var(--geel);color:var(--groen);font-weight:800;display:grid;place-items:center}
+.kaart p{margin:4px 0 0;font-size:14.5px} .kaart a.meer{font-size:14px;font-weight:600}
+.viewer{border:1px solid var(--rand);border-radius:16px;overflow:hidden;background:var(--kaart);box-shadow:var(--schaduw)}
+.viewer .tabs{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--rand);flex-wrap:wrap;align-items:center}
+.viewer .tabs button{font:inherit;font-size:14px;border:1px solid var(--rand);background:var(--zacht);color:inherit;padding:6px 14px;border-radius:18px;cursor:pointer}
+.viewer .tabs button.act{background:var(--groen);color:#fff;border-color:var(--groen)}
+.viewer .tabs a{margin-left:auto;font-size:14px}
+.viewer .vak{height:min(70vh,520px);display:grid;place-items:center;background:linear-gradient(160deg,var(--zacht),var(--kaart))}
+.viewer iframe{width:100%;height:100%;border:0}
+.viewer .laad{font:inherit;font-weight:650;padding:12px 22px;border-radius:30px;border:0;background:var(--groen);color:#fff;cursor:pointer}
+.knopjes td:first-child{white-space:nowrap;font-weight:650}
+footer{border-top:1px solid var(--rand);margin-top:50px;padding-top:16px;font-size:14px;color:#7a8a84}</style></head>
+<body><nav class="top"><a class="logo" href="index.html"><svg viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#FCE300"/><path d="M96 300h320l-48 84H144z" fill="#034638"/><path d="M248 120v164h-112z" fill="#034638"/><path d="M264 150v134h88z" fill="#0b6b55"/></svg>Fluisterboot</a><a href="bedien.html">Bedienen</a><a href="handleiding.html">Handleiding</a><a href="instellingen.html">Instellingen</a><a href="3d.html">3D en printen</a><a href="techniek.html">Techniek</a><a href="bluetooth.html">Bluetooth</a><a href="api.html">API</a><a href="code/index.html">Code</a></nav><main><h1>Stuurkop</h1>
+<p>Een servo draait via een rondsel (26 tanden) en een tandwiel (30) de as van de trollingmotor
+(RTR-Tech BF33). Klem A/B klemt om het zwarte kantelstuk van de motor; het tandwiel klemt in twee
+helften om de as. Overzicht van alle modellen: <a href="modellen.html"><code>docs/MODELLEN.md</code></a>.</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Map / bestand</th>
+<th>Wat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stuur_slinger.py</code></td>
+<td>het model: printdelen, samenstelling <code>delen(stand)</code>, botsingstest</td>
+</tr>
+<tr>
+<td><code>fluistermotor.py</code></td>
+<td>de bestaande motor (kop, as, beugel, kantelstuk) met bewegende delen</td>
+</tr>
+<tr>
+<td><code>print/</code></td>
+<td>STL's in printligging (+ <code>meenemer.3mf</code> met printpauze, <code>controle.json</code>)</td>
+</tr>
+<tr>
+<td><code>step/</code></td>
+<td>STEP per printdeel, <code>stuur_slinger.step</code> (samenstelling) en <code>fluistermotor.step</code></td>
+</tr>
+<tr>
+<td><code>proef/</code></td>
+<td>proefplakken en paspoeven</td>
+</tr>
+<tr>
+<td><code>scan/</code></td>
+<td>omtrek van het kantelstuk uit een 3D-scan (<code>zwart_profiel.json</code>, gebruikt door het model)</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>snelle tests: maten die vastliggen omdat ze al geprint zijn</td>
+</tr>
+<tr>
+<td><code>viewer_export.py</code> + <code>viewer.html</code></td>
+<td>3D-viewer met schuifjes (sturen, kantelen, diepte)</td>
+</tr>
+<tr>
+<td><code>klem_proef.py</code>, <code>meenemer_proef.py</code>, <code>pasring.py</code></td>
+<td>proefjes</td>
+</tr>
+<tr>
+<td><code>meenemer_3mf.py</code>, <code>merk_3mf.py</code></td>
+<td>3MF's voor Bambu Studio (printpauze, tweekleurig merkteken)</td>
+</tr>
+<tr>
+<td><code>scan_zwart.py</code>, <code>animatie.py</code></td>
+<td>scan inlezen; video van de beweging (vraagt pillow/matplotlib/vtk)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Draaien vanuit deze map (<code>../../py</code> haalt de vaste versies van build123d e.d. op):</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Wat</th>
+<th>Commando</th>
+<th>Uitvoer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Printdelen</td>
+<td><code>../../py stuur_slinger.py</code></td>
+<td><code>print/</code>, <code>step/</code> (~15 s)</td>
+</tr>
+<tr>
+<td>Met botsingstest</td>
+<td><code>../../py stuur_slinger.py --controle</code></td>
+<td>plus <code>step/stuur_slinger.step</code> en <code>print/controle.json</code> (~10 min)</td>
+</tr>
+<tr>
+<td>Met de kap</td>
+<td><code>FLSTR_KAP=1 ../../py stuur_slinger.py</code></td>
+<td>plus <code>kap.stl</code></td>
+</tr>
+<tr>
+<td>Paspoef klem A/B</td>
+<td><code>../../py klem_proef.py</code></td>
+<td><code>proef/proef_klem_a.stl</code>, <code>proef/proef_klem_b.stl</code></td>
+</tr>
+<tr>
+<td>3D-viewer</td>
+<td><code>../../py viewer_export.py UITMAP</code></td>
+<td><code>parts.json</code>, <code>geo.txt</code>, <code>viewer.html</code>; bekijken met <code>python3 -m http.server</code></td>
+</tr>
+<tr>
+<td>Tests</td>
+<td><code>../../py -m pytest tests -q</code></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Printen:</strong> PETG (of ASA voor veel zon), 4–5 wanden, 15 % infill. Alle delen liggen al goed
+op het bed; klem A/B en het tandwiel zonder support. De meenemer krijgt een printpauze voor de
+ingesloten M6-moer (zie hieronder; <code>print/meenemer.3mf</code> heeft de pauze erin).</p>
+<p><strong>Servo en UBEC.</strong> In het servohuis zit een <strong>AGFRC B53DHS</strong> (25-tands Futaba-as), met onderin een laag van 17 mm voor de <strong>FEICHAO 8A UBEC</strong> (gemeten: 66 × 22 × 12 met de pinheaders; headers ombuigen of eraf solderen tot <strong>55 lang</strong>, 66 past niet tussen de bouten), plat onder de servo, met 5 mm kabelruimte ertussen. De moeren van de 4× M3x40 zitten bovenin een zeskant koker van onderaf. Door de wartel gaat een kabel met 3 aders (12 V, GND, signaal). Maten uit de maattekening; de kabeltule en de krimpkous van de UBEC zijn MEET DIT.</p>
+<p><strong>Servodeksel.</strong> Het servodeksel op klem A ligt vast (klem A is geprint): deksel, boutgaten en de buitenmaat van het servohuis komen uit de maten in <code>SERVOS[&quot;TK-20MG&quot;]</code> (<code>DEKSEL_SERVO</code>); klem A past op het deksel van de TK-20MG, de B53DHS zit erin. De B53DHS is boven zijn flens 0,3 mm hoger en hangt daarom 0,3 mm lager; de pakking van 1 mm vangt dat op en schijf, meenemer en rondsel passen gelijk. 180° over 500–2500 µs, dus <code>servo_uitslag_us</code> = 960 geeft ±87° aan de servo (±75° aan het roer).</p>
+<p><strong>Kap.</strong> Halve kap aan de servokant over rondsel, ingrijping en tandwiel. De kant van de sterknop is open (daar moet je bij kunnen), de onderkant ook (water loopt weg). Twee pootjes klikken over gespleten pennen op het servodeksel van klem A; die pennen zitten altijd op klem A, dus de kap kan later zonder nieuwe klem. De dop klikt met een kraag in het gat boven het rondsel. Beide klikken zijn aan twee kanten schuin: met de hand er weer af te trekken (de dop aan het greeplipje), om het rondsel los te trekken. Printen in PETG of ASA (UV), dak op het bed.</p>
+<p><strong>Rondsel vast en los (ontkoppelen).</strong> Het rondsel heeft een naaf van 18 mm bovenop en wordt omlaag geklemd door de rondselknop: een geprinte sterknop om een eigen M6-bout (draad 5,7, 28,5 lang met kop, ronde kop Ø 9,3 × 4): de kop verzonken bovenin de knop, een M6-moer in de zeskant uitsparing onderin, daartussen 3 mm filament; moer stevig aandraaien, dan zit de knop geklemd en kan hij niet om de bout draaien. De bout draait in een tweede M6-moer die ingesloten in het pennetje van de meenemer zit: bij het printen (pennetje op het bed, lagen van 0,2) in Bambu Studio een pauze zetten na de laag op 13,0 mm (rechtsklik op het plusje bij die laag in de laagschuif: &quot;Add pause&quot;; <code>meenemer_3mf.py</code> schrijft <code>print/meenemer.3mf</code> met de pauze er al in), dan de moer in de zeskant kamer leggen (goed plat, niet uitsteken) en verder printen. De schijf hangt 15 mm uit boven het pennetje: tree-support vanaf het bed (~5 g) met een support blocker over het pennetje, anders groeit er support door het boutgat de moerkamer in (staat zo in <code>meenemer.3mf</code>). Rondsel en rondselknop printen zonder support (de knop: support uit laten, anders vult hij de moeruitsparing op het bed). Servo met de metalen schijf 25T: (1) meenemer op de schijf leggen (flens in de kamer) en vier zelftappers Ø 1,9 (13,4 lang met kop) van onderaf door de flens in de voorboorgaten Ø 1,6 draaien; ze tappen zich in de meenemer, niet te hard aandraaien; (2) schijf met meenemer op de servo-as; (3) middenschroef met een dunne schroevendraaier van bovenaf door het pennetje (door de moer, ~33 mm diep). De gaten staan 15° naast een hoek van het zeskant, zodat er overal vlees blijft; bolt het zeskant toch op, zaag de schroefjes dan af tot ~5 mm boven de flens. Ontkoppelen: knop eraf, rondsel eraf, omgekeerd terug (naaf onder; draai tot de sleuf over de nok valt), knop weer vast. De tanden staan dan 18 mm hoger, boven het tandwiel, en de motor draait vrij met de hand; er ligt niets los. Terug: servo in het midden, motor recht (pijl op het tandwiel naar de V-groef), rondsel met de tanden onder erop, knop vast.</p>
+<p><strong>Midden.</strong> Het rondsel zit op het zeskant van de meenemer en past door de nok maar op één manier. Bovenop de kraag van het tandwiel staat een pijl op de naad (A en B elk de helft), met de punt naar de helmstokkant; zet het tandwiel daarmee recht op de as. Staat de motor recht, dan wijst de pijl naar de V-groef op de kop van de brug van de klem. Kalibreren: motor recht, in de firmware het midden van de servo afstellen.</p>
+<p><strong>Sturen.</strong> ±75° roer = ±87° servo (tandwiel 30, rondsel 26). In de firmware: <code>servo_uitslag_us</code> 960 (afstellen op de boot). De botsingstest is voor ±75° niet gedraaid; op de werkbank is het vrij gezien.</p>
+<p><strong>Glijheuvel.</strong> Het tandwiel glijdt op een halve ring met afgeronde randen bovenop klem A en klem B (uit één stuk met de klem, geen losse delen). Naar de naad tussen A en B loopt hij geleidelijk af tot de klem, zodat daar niets kan haken; het hoogste punt ligt midden op elke helft. Wat (marine)vet ertussen. De tanden hebben 0,3 mm extra speling.</p>
+</main></body></html>

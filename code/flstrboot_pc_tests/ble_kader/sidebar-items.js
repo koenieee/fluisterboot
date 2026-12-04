@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["GEAVANCEERD","KOPPELTIJD","LAATSTE","MAX_BERICHT","MEER","STUK"],"fn":["antwoord_json","besturen_uit","controleer_geavanceerd","in_stukken","pin_tekst","pin_uit","stukken","verzoek_id","verzoek_uit_json"],"struct":["JsonVerzoek","Koppelmodus","Samensteller"]};

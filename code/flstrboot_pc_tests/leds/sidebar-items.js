@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["AANTAL","ADEM_MS","CRASH_FLITSEN","FLITS_MS","GROEN","HALF","HAPERING_MS","KOMEET_MS","ORANJE","OTA_KLEUR","PAARS","REGENBOOG_MS","RONDJE_MS","ROOD","STAART","UIT","WIT"],"fn":["accu_balk","adem","beeld","crash_beeld","kleur","komeet","ota_beeld","ota_voortgang","plek"],"static":["OTA"],"struct":["Rgb","Toestand","Verbinding"]};

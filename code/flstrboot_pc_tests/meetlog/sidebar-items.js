@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["INTERVAL","KOP","REGELS"],"static":["MEETLOG"],"struct":["Meetlog","Monster"]};

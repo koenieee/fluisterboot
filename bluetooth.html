@@ -1,0 +1,165 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#034638">
+<link rel="icon" href="icoon.svg"><title>Fluisterboot — Bluetooth</title><style>:root{--groen:#034638;--groen2:#0b6b55;--geel:#FCE300;--teal:#77EDD7;--oranje:#FF671F;
+--tekst:#1c2522;--zacht:#f2f6f4;--rand:#dbe3df;--kaart:#fff;--bg:#f7faf8;--schaduw:0 1px 2px #0001,0 4px 14px #03463814}
+@media (prefers-color-scheme:dark){:root{--tekst:#e4ebe7;--zacht:#1a2420;--rand:#2c3a35;--kaart:#151e1b;--bg:#0e1412;--schaduw:0 1px 2px #0006}
+ a{color:var(--teal)} .kaart b,.tegels a b{color:var(--teal)!important}}
+*{box-sizing:border-box}
+body{font:16px/1.6 "Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;margin:0;background:var(--bg);color:var(--tekst)}
+main{max-width:900px;margin:0 auto;padding:8px 18px 70px}
+a{color:var(--groen2)}
+.top{position:sticky;top:0;z-index:5;display:flex;gap:2px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none;
+ font-size:14.5px;padding:8px 14px;background:var(--groen);color:#fff;box-shadow:0 2px 10px #0003}
+.top::-webkit-scrollbar{display:none}
+.top .logo{display:flex;align-items:center;gap:8px;margin-right:12px;font-weight:700;color:#fff;text-decoration:none;padding:2px}
+.top .logo svg{width:26px;height:26px}
+.top a{color:#e8f3ef;text-decoration:none;padding:5px 11px;border-radius:16px} .top a:hover{background:#ffffff1f}
+.top a.act{background:var(--geel);color:var(--groen);font-weight:650}
+h1{font-size:1.9em;line-height:1.2;letter-spacing:-.01em} h2{margin-top:2.2em;padding-bottom:6px;border-bottom:3px solid var(--geel)}
+h3{margin-top:1.6em} h2,h3{scroll-margin-top:60px}
+.wrap{overflow-x:auto} table{border-collapse:collapse;margin:12px 0;font-size:14.5px;background:var(--kaart)}
+th,td{border:1px solid var(--rand);padding:7px 10px;vertical-align:top;text-align:left} th{background:var(--zacht)} td{min-width:4.5em}
+code{background:var(--zacht);padding:1px 5px;border-radius:5px;font-size:.9em;overflow-wrap:anywhere}
+pre{background:var(--zacht);padding:12px;overflow-x:auto;border-radius:8px;line-height:1.3} pre code{background:none;padding:0}
+hr{border:0;border-top:1px solid var(--rand);margin:30px 0}
+.tegels{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:18px 0}
+.tegels a,.kaart{display:block;padding:14px 16px;border:1px solid var(--rand);border-radius:14px;text-decoration:none;color:inherit;
+ background:var(--kaart);box-shadow:var(--schaduw);transition:transform .12s,box-shadow .12s}
+.tegels a:hover{transform:translateY(-2px);box-shadow:0 6px 20px #03463826}
+.tegels a b,.kaart b{display:block;color:var(--groen);font-size:1.05em;margin-bottom:2px}
+.tegels.klein{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))} .tegels.klein a{font-size:14px;padding:11px 13px}
+/* voorpagina */
+.held{background:radial-gradient(circle at 85% 20%,#0b6b55 0,transparent 55%),linear-gradient(160deg,#034638,#022a22);color:#fff;
+ padding:46px 20px 70px;position:relative;overflow:hidden}
+.held .in{max-width:900px;margin:0 auto;position:relative}
+.held h1{font-size:clamp(2em,6vw,3.1em);margin:0 0 10px} .held p{font-size:1.12em;max-width:620px;color:#d6ebe4;margin:0 0 22px}
+.held .golf{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:46px}
+.chip{display:inline-block;font-size:13px;background:#ffffff1c;border:1px solid #ffffff33;padding:3px 11px;border-radius:20px;margin-bottom:14px}
+.knoppen{display:flex;gap:10px;flex-wrap:wrap}
+.knop{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:30px;font-weight:650;text-decoration:none;
+ background:#ffffff14;color:#fff;border:1.5px solid #ffffff55}
+.knop:hover{background:#ffffff26} .knop.hoofd{background:var(--geel);color:var(--groen);border-color:var(--geel)}
+.stappen{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0}
+.stappen .kaart{position:relative;padding-left:56px}
+.stappen .kaart:before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:50%;
+ background:var(--geel);color:var(--groen);font-weight:800;display:grid;place-items:center}
+.kaart p{margin:4px 0 0;font-size:14.5px} .kaart a.meer{font-size:14px;font-weight:600}
+.viewer{border:1px solid var(--rand);border-radius:16px;overflow:hidden;background:var(--kaart);box-shadow:var(--schaduw)}
+.viewer .tabs{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--rand);flex-wrap:wrap;align-items:center}
+.viewer .tabs button{font:inherit;font-size:14px;border:1px solid var(--rand);background:var(--zacht);color:inherit;padding:6px 14px;border-radius:18px;cursor:pointer}
+.viewer .tabs button.act{background:var(--groen);color:#fff;border-color:var(--groen)}
+.viewer .tabs a{margin-left:auto;font-size:14px}
+.viewer .vak{height:min(70vh,520px);display:grid;place-items:center;background:linear-gradient(160deg,var(--zacht),var(--kaart))}
+.viewer iframe{width:100%;height:100%;border:0}
+.viewer .laad{font:inherit;font-weight:650;padding:12px 22px;border-radius:30px;border:0;background:var(--groen);color:#fff;cursor:pointer}
+.knopjes td:first-child{white-space:nowrap;font-weight:650}
+footer{border-top:1px solid var(--rand);margin-top:50px;padding-top:16px;font-size:14px;color:#7a8a84}</style></head>
+<body><nav class="top"><a class="logo" href="index.html"><svg viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#FCE300"/><path d="M96 300h320l-48 84H144z" fill="#034638"/><path d="M248 120v164h-112z" fill="#034638"/><path d="M264 150v134h88z" fill="#0b6b55"/></svg>Fluisterboot</a><a href="bedien.html">Bedienen</a><a href="handleiding.html">Handleiding</a><a href="instellingen.html">Instellingen</a><a href="3d.html">3D en printen</a><a href="techniek.html">Techniek</a><a href="bluetooth.html" class=act>Bluetooth</a><a href="api.html">API</a><a href="code/index.html">Code</a></nav><main><h1>Bluetooth: ontwerp</h1>
+<p>Hoe de boot via Bluetooth LE werkt en waarom het zo gebouwd is. Het protocol zelf (UUID's,
+berichten, OTA-stappen) staat in <a href="ble-protocol.html"><code>api/BLE.md</code></a>, de inhoud van de verzoeken in
+<a href="api.html"><code>api/openapi.yaml</code></a>, het gebruik in de <a href="handleiding.html">handleiding</a> §7.</p>
+<h2 id="wat-het-doet">Wat het doet</h2>
+<ul>
+<li>De telefoon blijft op 4G. De bedienpagina komt van de site (https) en praat via
+<strong>Web Bluetooth</strong> met de ESP32-S3.</li>
+<li>Alles wat via WiFi kan, kan ook via Bluetooth: status, besturen, stop, centreren, toetsen
+leren, kanaal testen, instellingen, log, meetlog, herstarten en firmware bijwerken.</li>
+<li><strong>WiFi blijft er ook</strong>, tegelijk met Bluetooth: de ESP serveert dezelfde pagina zelf op
+<code>http://flstrboot.local</code> (thuisnetwerk) of <code>http://192.168.71.1</code> (eigen hotspot).</li>
+</ul>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Hoe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Telefoons</td>
+<td>Android: Chrome, Edge, Samsung Internet. iPhone wordt niet ondersteund.</td>
+</tr>
+<tr>
+<td>Firmware op de site</td>
+<td>openbaar, <strong>zonder wachtwoorden</strong> erin</td>
+</tr>
+<tr>
+<td>Wachtwoorden</td>
+<td>alleen in de NVS van de ESP, in te stellen via de pagina</td>
+</tr>
+<tr>
+<td>Pincode bij koppelen</td>
+<td>op het e-paper, alleen in de koppelmodus</td>
+</tr>
+<tr>
+<td>WiFi en Bluetooth</td>
+<td>tegelijk</td>
+</tr>
+<tr>
+<td>Rechten van een gekoppelde telefoon</td>
+<td>alles wat het API-wachtwoord mag; geavanceerde instellingen pas na een bevestiging (409)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="e-n-api-twee-transporten">Eén API, twee transporten</h2>
+<p><code>api.rs</code> bevat alle routes zonder transport (<code>api::verwerk</code>, host-getest). <code>net.rs</code> (HTTP) en
+<code>ble.rs</code> (GATT) roepen hem allebei aan, dus beide paden gedragen zich gelijk.</p>
+<p>De bedienpagina (<code>firmware/src/web/index.html</code>) is één bestand voor beide. Op http (van de ESP)
+gaat alles via <code>fetch</code>, op https (<code>window.isSecureContext</code>) via Web Bluetooth. Een https-pagina mag
+<code>http://flstrboot.local</code> niet aanroepen (mixed content); daarom staat dezelfde pagina ook in de
+firmware.</p>
+<p><code>docs/maak_site.py</code> maakt er <code>bedien.html</code> van, met een manifest en een service worker: de pagina
+staat op het beginscherm en opent ook zonder bereik (eerst het net, na 4 s de kopie uit de cache).</p>
+<h2 id="veiligheid-bij-het-varen">Veiligheid bij het varen</h2>
+<ul>
+<li>De deadman (1 s, <code>besturing.rs</code>) geldt ook voor het kenmerk <code>besturen</code>.</li>
+<li>Valt de verbinding weg terwijl de telefoon stuurde, dan volgt meteen STOP.</li>
+<li>Er is één verbinding tegelijk, en één bron stuurt: de USB-controller gaat altijd voor.</li>
+</ul>
+<h2 id="beveiliging">Beveiliging</h2>
+<ol>
+<li><strong>LE Secure Connections met bonding.</strong> De ESP heeft IO-capability <em>DisplayOnly</em> en toont een
+pincode van 6 cijfers op het e-paper. Elk kenmerk eist een versleutelde, geauthenticeerde
+verbinding: zonder koppeling kan niemand iets lezen of schrijven.</li>
+<li><strong>Koppelmodus</strong> alleen na KEY2 3 s, 60 s lang. Daarbuiten krijgt een koppelpoging een
+pincode die nergens staat. Een koppeling zonder pincode (Just Works) wordt verbroken en vergeten.</li>
+<li><strong>Gekoppeld = ingelogd.</strong> Wie gekoppeld is, heeft de pincode op de boot gezien. Via WiFi blijft
+het API-wachtwoord (<code>X-Password</code>) nodig.</li>
+</ol>
+<h2 id="wachtwoorden-alleen-in-de-esp">Wachtwoorden alleen in de ESP</h2>
+<ul>
+<li><code>wifi_ssid</code>, <code>wifi_wachtwoord</code>, <code>ap_wachtwoord</code> en <code>api_wachtwoord</code> staan in de NVS
+(<code>instellingen.rs</code>) en nooit in een GET-antwoord. De firmware bevat geen wachtwoord, dus
+dezelfde openbare <code>flstrboot.bin</code> werkt op elke boot.</li>
+<li><code>/api/status</code> meldt <code>geheimen_in_nvs</code>.</li>
+<li>Een OTA-update en de fabrieksinstellingen laten ze staan.</li>
+<li>Een lege ESP heeft geen WiFi en, zonder AP-wachtwoord van minstens 8 tekens, geen hotspot.
+Instellen gaat dan via Bluetooth.</li>
+</ul>
+<h2 id="geheugen">Geheugen</h2>
+<p>Gemeten met WiFi, HTTP, USB-host, e-paper en leds erbij: NimBLE kost ~42 KB intern RAM, en er
+blijft ~60 KB vrij (laagste 40 KB onder belasting). Daarvoor staat
+<code>SPIRAM_MALLOC_ALWAYSINTERNAL=4096</code> in <code>sdkconfig.ble</code>; met 16384 zakte het tot 13 KB door
+tijdelijke JSON-buffers. Taak-stacks blijven intern: in PSRAM crashen ze bij het schrijven naar
+flash (OTA, NVS). De besturingslus blijft gemiddeld 30 ms, zoals zonder Bluetooth. Het vrije
+RAM staat als <code>ram</code> in de Bluetooth-status.</p>
+<h2 id="firmware-bijwerken-via-bluetooth">Firmware bijwerken via Bluetooth</h2>
+<ul>
+<li>De pagina neemt een lokaal bestand of <code>flstrboot.bin</code> + <code>manifest.json</code> van de site. Vanaf de
+pc: <code>tools/ble_ota.py</code> of <code>./build.sh --ble-ota</code>.</li>
+<li>Pakketten met een offset, bevestiging per 16, twee vensters vooruit, opnieuw vanaf een gat:
+1,8 MB in 35–64 s.</li>
+<li>Een tweede OTA tegelijk (via Bluetooth of WiFi) krijgt 409. De eerste ~30 s na een start
+weigert de ESP een OTA (500), tot de lopende firmware is goedgekeurd.</li>
+<li>De ESP controleert de sha256 en daarna het image (<code>esp_ota_set_boot_partition</code>), pas dan
+herstart hij. Een verkeerde sha of een kapot image wordt geweigerd; de boot draait door.</li>
+<li>Tijdens het bijwerken gaat de USB-host uit.</li>
+<li><strong>Terug naar de vorige firmware:</strong> een nieuwe firmware keurt zichzelf goed als hij na de start
+~30 s draait met Bluetooth of WiFi aan (<code>main.rs</code>, <code>net::boot_goedkeuren</code>). Zonder Bluetooth
+én zonder WiFi herstart hij zonder goed te keuren. Een teller in het RTC-geheugen telt de
+starts zonder goedkeuring; bij de 3e zet de firmware zelf het vorige slot terug
+(<code>net::proef_rollback</code>, ~1,5 min). Dat doet de app, niet de bootloader:
+op de boot staat de bootloader van espflash (zonder rollback; USB kan in de boot niet). <code>build.sh</code> geeft bij flashen via USB wel die van ESP-IDF mee, maar de rollback in de app werkt met beide; een bootloader gaat niet via OTA. Niet gedekt: een firmware die al crasht vóór
+<code>main</code>, en uitzetten tussen de starts (dan begint de teller opnieuw).</li>
+</ul>
+</main></body></html>

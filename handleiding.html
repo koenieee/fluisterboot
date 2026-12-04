@@ -1,0 +1,546 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#034638">
+<link rel="icon" href="icoon.svg"><title>Fluisterboot — handleiding</title><style>:root{--groen:#034638;--groen2:#0b6b55;--geel:#FCE300;--teal:#77EDD7;--oranje:#FF671F;
+--tekst:#1c2522;--zacht:#f2f6f4;--rand:#dbe3df;--kaart:#fff;--bg:#f7faf8;--schaduw:0 1px 2px #0001,0 4px 14px #03463814}
+@media (prefers-color-scheme:dark){:root{--tekst:#e4ebe7;--zacht:#1a2420;--rand:#2c3a35;--kaart:#151e1b;--bg:#0e1412;--schaduw:0 1px 2px #0006}
+ a{color:var(--teal)} .kaart b,.tegels a b{color:var(--teal)!important}}
+*{box-sizing:border-box}
+body{font:16px/1.6 "Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;margin:0;background:var(--bg);color:var(--tekst)}
+main{max-width:900px;margin:0 auto;padding:8px 18px 70px}
+a{color:var(--groen2)}
+.top{position:sticky;top:0;z-index:5;display:flex;gap:2px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none;
+ font-size:14.5px;padding:8px 14px;background:var(--groen);color:#fff;box-shadow:0 2px 10px #0003}
+.top::-webkit-scrollbar{display:none}
+.top .logo{display:flex;align-items:center;gap:8px;margin-right:12px;font-weight:700;color:#fff;text-decoration:none;padding:2px}
+.top .logo svg{width:26px;height:26px}
+.top a{color:#e8f3ef;text-decoration:none;padding:5px 11px;border-radius:16px} .top a:hover{background:#ffffff1f}
+.top a.act{background:var(--geel);color:var(--groen);font-weight:650}
+h1{font-size:1.9em;line-height:1.2;letter-spacing:-.01em} h2{margin-top:2.2em;padding-bottom:6px;border-bottom:3px solid var(--geel)}
+h3{margin-top:1.6em} h2,h3{scroll-margin-top:60px}
+.wrap{overflow-x:auto} table{border-collapse:collapse;margin:12px 0;font-size:14.5px;background:var(--kaart)}
+th,td{border:1px solid var(--rand);padding:7px 10px;vertical-align:top;text-align:left} th{background:var(--zacht)} td{min-width:4.5em}
+code{background:var(--zacht);padding:1px 5px;border-radius:5px;font-size:.9em;overflow-wrap:anywhere}
+pre{background:var(--zacht);padding:12px;overflow-x:auto;border-radius:8px;line-height:1.3} pre code{background:none;padding:0}
+hr{border:0;border-top:1px solid var(--rand);margin:30px 0}
+.tegels{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:18px 0}
+.tegels a,.kaart{display:block;padding:14px 16px;border:1px solid var(--rand);border-radius:14px;text-decoration:none;color:inherit;
+ background:var(--kaart);box-shadow:var(--schaduw);transition:transform .12s,box-shadow .12s}
+.tegels a:hover{transform:translateY(-2px);box-shadow:0 6px 20px #03463826}
+.tegels a b,.kaart b{display:block;color:var(--groen);font-size:1.05em;margin-bottom:2px}
+.tegels.klein{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))} .tegels.klein a{font-size:14px;padding:11px 13px}
+/* voorpagina */
+.held{background:radial-gradient(circle at 85% 20%,#0b6b55 0,transparent 55%),linear-gradient(160deg,#034638,#022a22);color:#fff;
+ padding:46px 20px 70px;position:relative;overflow:hidden}
+.held .in{max-width:900px;margin:0 auto;position:relative}
+.held h1{font-size:clamp(2em,6vw,3.1em);margin:0 0 10px} .held p{font-size:1.12em;max-width:620px;color:#d6ebe4;margin:0 0 22px}
+.held .golf{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:46px}
+.chip{display:inline-block;font-size:13px;background:#ffffff1c;border:1px solid #ffffff33;padding:3px 11px;border-radius:20px;margin-bottom:14px}
+.knoppen{display:flex;gap:10px;flex-wrap:wrap}
+.knop{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:30px;font-weight:650;text-decoration:none;
+ background:#ffffff14;color:#fff;border:1.5px solid #ffffff55}
+.knop:hover{background:#ffffff26} .knop.hoofd{background:var(--geel);color:var(--groen);border-color:var(--geel)}
+.stappen{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0}
+.stappen .kaart{position:relative;padding-left:56px}
+.stappen .kaart:before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:50%;
+ background:var(--geel);color:var(--groen);font-weight:800;display:grid;place-items:center}
+.kaart p{margin:4px 0 0;font-size:14.5px} .kaart a.meer{font-size:14px;font-weight:600}
+.viewer{border:1px solid var(--rand);border-radius:16px;overflow:hidden;background:var(--kaart);box-shadow:var(--schaduw)}
+.viewer .tabs{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--rand);flex-wrap:wrap;align-items:center}
+.viewer .tabs button{font:inherit;font-size:14px;border:1px solid var(--rand);background:var(--zacht);color:inherit;padding:6px 14px;border-radius:18px;cursor:pointer}
+.viewer .tabs button.act{background:var(--groen);color:#fff;border-color:var(--groen)}
+.viewer .tabs a{margin-left:auto;font-size:14px}
+.viewer .vak{height:min(70vh,520px);display:grid;place-items:center;background:linear-gradient(160deg,var(--zacht),var(--kaart))}
+.viewer iframe{width:100%;height:100%;border:0}
+.viewer .laad{font:inherit;font-weight:650;padding:12px 22px;border-radius:30px;border:0;background:var(--groen);color:#fff;cursor:pointer}
+.knopjes td:first-child{white-space:nowrap;font-weight:650}
+footer{border-top:1px solid var(--rand);margin-top:50px;padding-top:16px;font-size:14px;color:#7a8a84}</style></head>
+<body><nav class="top"><a class="logo" href="index.html"><svg viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#FCE300"/><path d="M96 300h320l-48 84H144z" fill="#034638"/><path d="M248 120v164h-112z" fill="#034638"/><path d="M264 150v134h88z" fill="#0b6b55"/></svg>Fluisterboot</a><a href="bedien.html">Bedienen</a><a href="handleiding.html" class=act>Handleiding</a><a href="instellingen.html">Instellingen</a><a href="3d.html">3D en printen</a><a href="techniek.html">Techniek</a><a href="bluetooth.html">Bluetooth</a><a href="api.html">API</a><a href="code/index.html">Code</a></nav><main><h1>Handleiding Fluisterboot</h1>
+<p>Hoe je met de Fluisterboot vaart: aanzetten, de controller, de knoppen op het kastje, het
+scherm, de leds, WiFi, Bluetooth en de webpagina, en wat te doen als iets niet werkt.</p>
+<p>De details van elke instelling staan in de <a href="instellingen.html">handleiding instellingen</a>; de API in
+de <a href="api.html">API-spec</a>. Op de boot zelf staat een korte versie op
+<code>http://flstrboot.local/handleiding</code> (werkt zonder internet).</p>
+<hr />
+<h2 id="1-het-kastje">1. Het kastje</h2>
+<p>Het besturingskastje is een bootje. Vanaf de spiegel (achterkant) gezien:</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Wat</th>
+<th>Waar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ACCU</strong> (XT60, stekker)</td>
+<td>spiegel: naar de accu</td>
+</tr>
+<tr>
+<td><strong>MOTOR</strong> (XT60, bus)</td>
+<td>spiegel: naar de motor. Niet te verwisselen met ACCU</td>
+</tr>
+<tr>
+<td><strong>STUUR</strong></td>
+<td>kabel naar het servohuis op de motor (12 V, GND, signaal)</td>
+</tr>
+<tr>
+<td><strong>Scherm</strong> (e-paper)</td>
+<td>op de kajuit</td>
+</tr>
+<tr>
+<td>Knopjes <strong>1, 2, 3</strong>, <strong>RST</strong> en de schuif <strong>1/0</strong></td>
+<td>op het dak van de kajuit. in deze handleiding knop 1, 2 en 3, zoals op het kastje (het EE04 zelf noemt ze KEY1–KEY3, de firmware KEY0–KEY2); 1/0 is aan/uit van het EE04</td>
+</tr>
+<tr>
+<td><strong>Dongle van de controller</strong></td>
+<td>in de slede bovenop; de knop schuift hem erin of eruit</td>
+</tr>
+<tr>
+<td><strong>Leds</strong></td>
+<td>17 stuks rondom in de bumper</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="2-aanzetten">2. Aanzetten</h2>
+<ol>
+<li>Accu en motor aansluiten. Het kastje start meteen.</li>
+<li>Bij het opstarten (schuif 1/0 op 1) staat alles veilig: gas 0, relais op vooruit, servo zonder kracht.</li>
+<li>Na een crash, watchdog-herstart of spanningsdip flitsen de leds <strong>3× rood</strong>.</li>
+<li>Zonder controller draait er een <strong>oranje komeet</strong> rond de boot.</li>
+<li>Zet de controller aan (8BitDo: schuif op <strong>2.4G</strong>). Verbindt hij, dan draait er 2 s een
+<strong>regenboog</strong> rond en verschijnt het profiel linksonder op het scherm.</li>
+</ol>
+<p>Het roer beweegt pas bij het eerste stuurcommando. Daarvoor weet de firmware niet waar de servo
+staat, dus de eerste beweging kan een kleine sprong zijn.</p>
+<hr />
+<h2 id="3-varen-met-de-controller">3. Varen met de controller</h2>
+<p>Standaardprofiel (8BitDo Ultimate 2.4G). De controller is gespiegeld: met alleen de linker- of
+alleen de rechterhelft kun je alles.</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Functie</th>
+<th>Links</th>
+<th>Rechts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Roer</strong></td>
+<td>linkerstick ↔</td>
+<td>rechterstick ↔</td>
+</tr>
+<tr>
+<td><strong>Gas een stap op</strong></td>
+<td>D-pad ↑</td>
+<td>Y</td>
+</tr>
+<tr>
+<td><strong>Gas een stap neer</strong></td>
+<td>D-pad ↓</td>
+<td>A</td>
+</tr>
+<tr>
+<td><strong>STOP: gas meteen 0</strong></td>
+<td>L</td>
+<td>R</td>
+</tr>
+<tr>
+<td><strong>Roer naar het midden</strong></td>
+<td>−</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Accu tonen</strong> (8 s)</td>
+<td>− en + samen</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Heb je een eigen profiel, dan kunnen de toetsen anders zijn. <code>/handleiding</code> op de boot laat
+altijd de toetsen van het actieve profiel zien.</p>
+<p><strong>Gas</strong> gaat in stappen. Standaard 5 stappen vooruit (20–40–60–80–100 %) en 3 achteruit
+(20–40–60 %).</p>
+<ul>
+<li>Elke druk is één stap; vasthouden telt als één.</li>
+<li>Onder stap 0 is achteruit. Van vooruit naar achteruit kost dus altijd een extra druk bij 0.</li>
+<li>Bij een wissel van richting gaat het gas eerst naar 0. Het relais klikt pas na een halve
+seconde om, en na nog een halve seconde komt het gas terug. Dat is zo bedoeld.</li>
+</ul>
+<p><strong>Roer.</strong> Het roer draait tot ±75°. Er zijn twee roermodi (per profiel in te stellen):</p>
+<ul>
+<li><strong>Snelheid</strong> (standaard): de stick <em>verschuift</em> het roer; loslaten = het roer blijft staan.
+Een kleine uitslag stuurt fijn, volle uitslag gaat in 2 s van links naar rechts.</li>
+<li><strong>Terugveer</strong>: de stick <em>is</em> de roerstand; loslaten = terug naar het midden.</li>
+</ul>
+<p>De servo draait nooit met een ruk. Hij trekt geleidelijk op en remt af, en doet hooguit één
+hele slag in 2 s.</p>
+<p><strong>Controller weg</strong> (batterij leeg, buiten bereik): het gas gaat meteen naar 0 en het scherm
+toont CONTROLLER WEG / GAS UIT. Het roer blijft staan waar het stond.</p>
+<hr />
+<h2 id="4-knoppen-op-het-kastje">4. Knoppen op het kastje</h2>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Knop</th>
+<th>Kort drukken</th>
+<th>3 s vasthouden</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>knop 1</strong></td>
+<td>QR-code op het scherm aan/uit (gaat na 2 min vanzelf weg)</td>
+<td>eigen hotspot <strong>Fluisterboot</strong> aan (tot een herstart), met QR om te verbinden</td>
+</tr>
+<tr>
+<td><strong>knop 2</strong></td>
+<td>volgend profiel (wordt onthouden)</td>
+<td>spiekbriefje op het scherm, met een QR naar de handleiding</td>
+</tr>
+<tr>
+<td><strong>knop 3</strong></td>
+<td><strong>STOP</strong>: gas meteen 0</td>
+<td>Bluetooth-koppelmodus (60 s); <strong>10 s</strong> vasthouden: herstarten</td>
+</tr>
+</tbody>
+</table></div>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Combinatie</th>
+<th>Wat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>knop 1 + knop 2</strong> samen 5 s</td>
+<td><strong>fabrieksinstellingen</strong>: gas uit, alle instellingen en profielen terug naar de standaard. Thuisnetwerk en wachtwoorden blijven staan. Na het loslaten herstart de boot</td>
+</tr>
+<tr>
+<td><strong>knop 1</strong> vasthouden bij het aanzetten</td>
+<td>flashmodus: de USB-C blijft een seriële poort voor de pc. De controller werkt dan niet</td>
+</tr>
+<tr>
+<td><strong>RST</strong></td>
+<td>herstart</td>
+</tr>
+<tr>
+<td><strong>BOOT</strong> (op de XIAO zelf) vasthouden + <strong>RST</strong></td>
+<td>noodflashmodus, als de firmware helemaal niet meer reageert; kastje open</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="5-het-scherm">5. Het scherm</h2>
+<pre><code>┌──────────────────────────────────┐
+│ ▲ VOORUIT          GAS      60 % │
+│                                  │
+│ ROER ├─────────┼███──────────┤   │
+│ 75%      15 % rechts        8A   │
+├──────────────────────────────────┤
+│ ● Standaard ● PCA ● 192.168.1.50 │
+└──────────────────────────────────┘
+</code></pre>
+<ul>
+<li><strong>Bovenaan:</strong> richting (VOORUIT / NEUTRAAL / ACHTERUIT) en het gas in %. Met de toets
+<em>accu tonen</em>: <strong>ACCU 75 %</strong> en <strong>nog 1u40 varen</strong>.</li>
+<li><strong>Roerbalk</strong> vanuit het midden, met de roerstand in % (100 % = ±75°).</li>
+<li><strong>Linksonder</strong> de laadtoestand van de accu (stappen van 5 %), of de spanning als er nog geen schatting is; <strong>rechtsonder</strong> de
+motorstroom (<code>&gt;35A</code> = boven het meetbereik).</li>
+<li><strong>Statusregel:</strong> een dicht bolletje is in orde, een open bolletje niet. Van links naar rechts:
+controller (met de naam van het profiel), PCA9685 (de print die gas, relais en servo aanstuurt),
+en WiFi met het IP-adres.</li>
+<li><strong>Zonder controller</strong> staat rechts een QR-code (zie §7).</li>
+</ul>
+<p>Het 2,66&quot;-scherm ververst in ~0,5 s; staat het beeld 10 s stil, dan ververst het één keer
+helemaal (even knipperen) tegen inbranden.</p>
+<hr />
+<h2 id="6-de-leds">6. De leds</h2>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Wat je ziet</th>
+<th>Betekenis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>balk vanuit het midden van de spiegel naar één kant</td>
+<td>roerstand; bij vol roer loopt hij om de hoek door naar voren</td>
+</tr>
+<tr>
+<td><strong>groen</strong> / <strong>rood</strong> / zwak <strong>wit</strong></td>
+<td>vooruit / achteruit / neutraal; feller = meer gas</td>
+</tr>
+<tr>
+<td><strong>oranje komeet</strong> rond de boot</td>
+<td>geen controller en geen besturing via WiFi</td>
+</tr>
+<tr>
+<td><strong>regenboog</strong> rond (2 s)</td>
+<td>controller verbonden</td>
+</tr>
+<tr>
+<td><strong>peilglas</strong> vanaf de spiegel naar voren (8 s)</td>
+<td>accu: hoe verder naar voren, hoe voller. Groen &gt; 50 %, oranje 20–50 %, rood eronder; alleen de middelste rood = leeg</td>
+</tr>
+<tr>
+<td><strong>paars ademen</strong></td>
+<td>toetsen toewijzen op de webpagina; de controller stuurt dan niet</td>
+</tr>
+<tr>
+<td>middelste led op de spiegel <strong>knippert rood</strong></td>
+<td>PCA9685 weg of net een I²C-fout (10 s)</td>
+</tr>
+<tr>
+<td>middelste led op de spiegel <strong>knippert oranje</strong></td>
+<td>het werkgeheugen (intern RAM) is onder 20 KB geweest; gaat weg na een herstart</td>
+</tr>
+<tr>
+<td><strong>3× rood</strong> bij het opstarten</td>
+<td>herstart na een crash, watchdog of spanningsdip</td>
+</tr>
+<tr>
+<td><strong>blauwe balk</strong> loopt rond vol, dan <strong>groen</strong></td>
+<td>firmware-update bezig / klaar, herstart volgt</td>
+</tr>
+</tbody>
+</table></div>
+<p>De helderheid stel je in op de webpagina (standaard 30 %, 0 = uit).</p>
+<hr />
+<h2 id="7-wifi">7. WiFi</h2>
+<p>De boot kent twee manieren van verbinden:</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Thuisnetwerk</th>
+<th>Eigen hotspot &quot;Fluisterboot&quot;</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wanneer</td>
+<td>bij het opstarten, als het netwerk er is</td>
+<td>als het thuisnetwerk niet lukt, of na <strong>knop 1 3 s</strong></td>
+</tr>
+<tr>
+<td>Adres</td>
+<td><code>http://flstrboot.local/</code> of het IP-adres op het scherm</td>
+<td><code>http://192.168.71.1/</code></td>
+</tr>
+<tr>
+<td>Wachtwoord</td>
+<td>van je thuisnetwerk</td>
+<td>het AP-wachtwoord (minstens 8 tekens)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Zonder AP-wachtwoord van minstens 8 tekens komt er geen hotspot: een open netwerk waarmee
+iedereen de boot kan besturen is niet de bedoeling. De boot vaart ook zonder WiFi gewoon: de
+besturing wacht nooit op het netwerk.</p>
+<p><strong>Op het water verbinden met de telefoon:</strong></p>
+<ol>
+<li>Houd <strong>knop 1 3 s</strong> vast. De hotspot gaat aan en het scherm toont een QR-code met de
+WiFi-gegevens; het wachtwoord staat er ook als tekst naast.</li>
+<li>Scan de QR: de telefoon verbindt met &quot;Fluisterboot&quot;.</li>
+<li>De QR verandert in een link: scan hem opnieuw en de webpagina opent.</li>
+</ol>
+<p>De hotspot blijft aan tot een herstart; daarna probeert de boot eerst weer het thuisnetwerk.</p>
+<p><strong>Thuis:</strong> druk knop 1 kort. De QR met de link naar de webpagina verschijnt, met het adres eronder.</p>
+<p><strong>WiFi-gegevens wijzigen:</strong> op de webpagina onder <em>Instellingen</em>. Ze gelden na een herstart.
+Laat je het wachtwoordveld leeg, dan blijft het oude staan.</p>
+<p><strong>Tip:</strong> de dongle van de controller zendt ook op 2,4 GHz. Haperende WiFi of een mislukte update?
+Houd de dongle uit de buurt van de antenne.</p>
+<h3 id="bluetooth">Bluetooth</h3>
+<p>Zonder WiFi kan de telefoon ook via Bluetooth bij de boot. Dat gaat met de bedienpagina
+(<code>bedien.html</code> op de site van het project, via https) in <strong>Chrome, Edge of Samsung Internet</strong> op
+Android. Firefox en Brave kennen geen Web Bluetooth. Je kunt de pagina op het beginscherm zetten;
+hij werkt dan ook zonder internet.</p>
+<p><strong>De eerste keer koppelen:</strong></p>
+<ol>
+<li>Houd <strong>knop 3 3 s</strong> vast. De koppelmodus staat 60 s aan en het scherm toont een pincode van
+6 cijfers.</li>
+<li>Druk op de pagina op <strong>Verbinden</strong> en kies <em>Fluisterboot</em>.</li>
+<li>Tik de pincode in als de telefoon erom vraagt.</li>
+</ol>
+<p>Daarna verbindt de pagina zelf, ook na verbreken of een firmware-update. Zonder koppelmodus kan
+geen nieuwe telefoon koppelen. Er is één verbinding tegelijk.</p>
+<p>Via Bluetooth werkt alles van de webpagina (§8), zonder wachtwoord: wie gekoppeld is, heeft de
+pincode op het scherm gezien. Bij de geavanceerde instellingen (WiFi, wachtwoorden, servo) vraagt
+de pagina eerst of je het zeker weet. Valt de verbinding weg terwijl de telefoon stuurt, dan gaat
+het gas meteen naar 0.</p>
+<hr />
+<h2 id="8-de-webpagina">8. De webpagina</h2>
+<p>Open <code>http://flstrboot.local/</code> (thuis) of <code>http://192.168.71.1/</code> (hotspot).</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Deel</th>
+<th>Wat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Status</strong></td>
+<td>bron (controller, WiFi, Bluetooth of geen), gas, roer, servo, profiel, PCA, accu, stroom, temperatuur, WiFi, versie</td>
+</tr>
+<tr>
+<td><strong>Besturen via WiFi</strong></td>
+<td>− en + voor de gasstap, een schuif voor het roer, STOP en Roer midden</td>
+</tr>
+<tr>
+<td><strong>Instellingen</strong></td>
+<td>WiFi, gasstappen, relaispauze, roer en servo, leds, accu</td>
+</tr>
+<tr>
+<td><strong>Profielen</strong></td>
+<td>toetsen van de controller toewijzen</td>
+</tr>
+<tr>
+<td><strong>Logboek</strong></td>
+<td>de laatste meldingen van de firmware</td>
+</tr>
+<tr>
+<td><strong>Beheer</strong></td>
+<td>wachtwoord, firmware bijwerken, herstarten</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Wachtwoord.</strong> Via WiFi vraagt alles wat iets verandert het API-wachtwoord (<code>api_wachtwoord</code>
+onder <em>Instellingen</em>; het staat alleen in de boot). Vul het één keer in onder <em>Beheer</em>; de browser
+onthoudt het. STOP werkt altijd, ook zonder wachtwoord. Via Bluetooth is geen wachtwoord nodig.</p>
+<p><strong>Besturen met de telefoon</strong> werkt alleen als er geen controller verbonden is: de controller gaat
+altijd voor. De pagina stuurt elke 0,3 s een commando. Valt de verbinding meer dan 1 s weg
+(telefoon op slot, buiten bereik), dan gaat het gas naar 0; het roer blijft staan. De roerschuif
+is altijd de roerstand, ook in de snelheidsmodus. Loslaten = midden.</p>
+<p><strong>Toetsen toewijzen</strong> (<em>Profielen</em>):</p>
+<ol>
+<li>kies een profiel, of maak een kopie en geef die een naam;</li>
+<li>druk <strong>+ toewijzen</strong> bij een functie en daarna de knop op de controller;</li>
+<li>kies de roerassen, eventueel <em>omkeren</em>, en de roermodus;</li>
+<li><strong>opslaan</strong>.</li>
+</ol>
+<p>Zolang je toewijst ademen de leds paars, staat het gas uit en stuurt de controller niet. De
+pagina laat live zien welke knoppen je indrukt en hoe ver de assen uitslaan.</p>
+<p><strong>Accu kiezen:</strong> onder <em>Instellingen</em> staat een lijstje accu's (naam, soort lood of LiFePO4,
+capaciteit). Kies welke er in de boot zit; de laadtoestand wordt dan opnieuw uit de rustspanning
+bepaald.</p>
+<p><strong>Meetlog:</strong> <code>http://flstrboot.local/api/meetlog</code> geeft de laatste 10 minuten spanning, stroom,
+gas en roer als CSV, 10 metingen per seconde. Handig om achteraf te zien wat de accu deed.
+Op de bedienpagina staat onder <em>Logboek</em> een knop voor de meetlog en een voor het <strong>logboek</strong>
+(tekstbestand met alle regels die de boot nog bewaart); beide werken via WiFi en via Bluetooth.</p>
+<hr />
+<h2 id="9-accu-en-vaartijd">9. Accu en vaartijd</h2>
+<p>Vraagt de meetprint (ADS1115 met spannings- en stroomsensor).</p>
+<ul>
+<li>De <strong>laadtoestand</strong> komt uit de spanning als de accu rust: bij het aanzetten, en telkens na
+2 minuten zonder gas. Tijdens het varen telt de boot het verbruik (Ah) bij.</li>
+<li><strong>Lood</strong>accu's (auto, vrachtwagen) tellen als leeg bij 50 %: dieper ontladen kost levensduur.
+LiFePO4 mag tot 10 %.</li>
+<li>De <strong>vaartijd</strong> rekent met de gemiddelde stroom van de laatste minuten. Die verschijnt pas na
+een stukje varen.</li>
+<li><strong>Opvragen:</strong> − en + samen op de controller. Dan 8 s een peilglas op de leds en de % en
+vaartijd op het scherm. Ook op de webpagina en in <code>/api/status</code>.</li>
+</ul>
+<hr />
+<h2 id="10-veiligheid">10. Veiligheid</h2>
+<ul>
+<li><strong>Stoppen kan altijd:</strong> STOP op de controller (L of R), <strong>knop 3</strong> op het kastje, of STOP op de
+webpagina (zonder wachtwoord). Het gas gaat meteen naar 0.</li>
+<li>Het <strong>relais schakelt nooit onder gas</strong>. Zonder stroom of na een storing staat de motor op
+vooruit, maar met gas 0.</li>
+<li>Valt de <strong>controller of de WiFi</strong> weg: gas 0.</li>
+<li>Loopt de <strong>firmware vast</strong>: de watchdog herstart binnen 2 s en zet alles eerst veilig.</li>
+<li>Is de <strong>PCA9685</strong> onbereikbaar (losse draad, storing), dan knippert de middelste led op de
+spiegel rood en probeert de firmware elke seconde opnieuw.</li>
+<li><strong>Ontkoppelen van het roer:</strong> rondselknop eraf, rondsel omgekeerd terugzetten. De motor draait
+dan vrij met de hand (zie <code>mechaniek/stuurkop/README.md</code>).</li>
+</ul>
+<hr />
+<h2 id="11-problemen-oplossen">11. Problemen oplossen</h2>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Probleem</th>
+<th>Wat te doen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Controller doet niets</td>
+<td>Kwam de regenboog? Nee: controller aan en op 2.4G? Dongle eruit en erin, of knop 3 10 s (herstart)</td>
+</tr>
+<tr>
+<td>Controller verbindt, maar knoppen doen iets anders</td>
+<td>ander profiel actief (knop 2, naam linksonder), of opnieuw toewijzen op de webpagina</td>
+</tr>
+<tr>
+<td>Roer staat scheef</td>
+<td>druk − (roer midden). Blijft het scheef: <code>servo_midden_us</code> afstellen (INSTELLINGEN §2.3)</td>
+</tr>
+<tr>
+<td>Roer draait de verkeerde kant op</td>
+<td><code>servo_omkeren</code> op de webpagina, of <em>omkeren</em> in het profiel</td>
+</tr>
+<tr>
+<td>Relais klikt, motor hapert</td>
+<td>Logboek op de webpagina: PCA-fouten wijzen op een storing op I²C (draadjes, voeding)</td>
+</tr>
+<tr>
+<td>Middelste spiegelled knippert rood</td>
+<td>PCA9685 niet bereikbaar: de I²C-draadjes en de 5 V op de gaatjesprint controleren</td>
+</tr>
+<tr>
+<td>Geen hotspot na knop 1 3 s</td>
+<td>er is geen AP-wachtwoord van minstens 8 tekens ingesteld</td>
+</tr>
+<tr>
+<td><code>flstrboot.local</code> werkt niet</td>
+<td>gebruik het IP-adres rechtsonder op het scherm (sommige Android-telefoons kennen <code>.local</code> niet)</td>
+</tr>
+<tr>
+<td>Webpagina zegt &quot;X-Password&quot;</td>
+<td>wachtwoord invullen onder <em>Beheer</em></td>
+</tr>
+<tr>
+<td>Leds knipperen willekeurig</td>
+<td>slechte verbinding in de ketting: <code>firmware/build.sh --ledtest</code> en kijk welke led als eerste verkeerd doet</td>
+</tr>
+<tr>
+<td>Alles hangt</td>
+<td>knop 3 10 s, RESET, of de stroom eraf</td>
+</tr>
+<tr>
+<td>Instellingen helemaal verknoeid</td>
+<td>knop 1 + knop 2 5 s: fabrieksinstellingen (WiFi en wachtwoorden blijven)</td>
+</tr>
+<tr>
+<td>Wachtwoord of WiFi kwijt</td>
+<td>via Bluetooth koppelen (§7) en onder <em>Instellingen</em> opnieuw invullen</td>
+</tr>
+<tr>
+<td>Bluetooth: &quot;Verbinden&quot; vindt niets</td>
+<td>Chrome, Edge of Samsung Internet gebruiken, Bluetooth en <em>Apparaten in de buurt</em> toestaan; is er al een andere telefoon verbonden?</td>
+</tr>
+<tr>
+<td>Bluetooth: koppelen lukt niet</td>
+<td>eerst knop 3 3 s (koppelmodus, 60 s); de pincode staat dan op het scherm</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="12-firmware-bijwerken">12. Firmware bijwerken</h2>
+<ul>
+<li><strong>Via WiFi:</strong> op de webpagina onder <em>Beheer</em> het bestand <code>flstrboot.bin</code> kiezen, of
+<code>firmware/build.sh --ota</code> op de pc. De leds lopen blauw vol, daarna groen en een herstart.</li>
+<li><strong>Via Bluetooth:</strong> op de bedienpagina onder <em>Beheer</em> een bestand kiezen of de nieuwste van de
+site nemen (~1 min), of <code>firmware/build.sh --ble-ota</code> op de pc.</li>
+<li>Een nieuwe firmware keurt zichzelf pas goed als hij ~30 s draait met WiFi of Bluetooth. Lukt dat
+3 starts achter elkaar niet, dan start de boot weer de vorige.</li>
+<li><strong>Via USB</strong> (de eerste keer, of als WiFi niet werkt): USB-C naar de pc, knop 1 vasthouden en
+RESET, dan <code>firmware/build.sh</code>. Bouwen en flashen: zie de README.</li>
+</ul>
+</main></body></html>

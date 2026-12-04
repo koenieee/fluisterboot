@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["AS_X","HAT","PAGINA_DESKTOP","PAGINA_KNOPPEN"],"fn":["bits_uit","xinput"],"struct":["Gamepad","Indeling","Veld"]};
