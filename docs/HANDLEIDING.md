@@ -199,7 +199,7 @@ Open `http://flstrboot.local/` (thuis) of `http://192.168.71.1/` (hotspot).
 
 | Deel | Wat |
 |---|---|
-| **Status** | bron (controller, WiFi of geen), gas, roer, servo, profiel, PCA, accu, stroom, temperatuur, WiFi, versie |
+| **Status** | bron (controller, WiFi, Bluetooth of geen), gas, roer, servo, profiel, PCA, accu, stroom, temperatuur, WiFi, versie |
 | **Besturen via WiFi** | − en + voor de gasstap, een schuif voor het roer, STOP en Roer midden |
 | **Instellingen** | WiFi, gasstappen, relaispauze, roer en servo, leds, accu |
 | **Profielen** | toetsen van de controller toewijzen |
@@ -230,6 +230,8 @@ bepaald.
 
 **Meetlog:** `http://flstrboot.local/api/meetlog` geeft de laatste 10 minuten spanning, stroom,
 gas en roer als CSV, 10 metingen per seconde. Handig om achteraf te zien wat de accu deed.
+Op de bedienpagina staat onder *Logboek* een knop voor de meetlog en een voor het **logboek**
+(tekstbestand met alle regels die de boot nog bewaart); beide werken via WiFi en via Bluetooth.
 
 ---
 

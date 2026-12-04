@@ -25,8 +25,8 @@ info:
 
     **Bluetooth (BLE).** Dezelfde API, met dezelfde paden en antwoorden, gaat ook via BLE
     (`firmware/src/ble.rs`, dienst `1b50ca63-672c-40c2-a94c-0f46bcd15559`). Een verzoek is JSON
-    `{"m": "GET"|"POST", "p": "/api/log?na=12", "b": {...}}` op kenmerk `verzoek`; het antwoord
-    `{"code": 200, "json": {...}}` komt als notify op `antwoord`. Beide in stukken van 180 bytes:
+    `{"m": "GET"|"POST", "p": "/api/log?na=12", "b": {...}, "id": 7}` op kenmerk `verzoek`; het antwoord
+    `{"code": 200, "json": {...}, "id": 7}` komt als notify op `antwoord` (met het `id` van het verzoek, als dat er was). Beide in stukken van 180 bytes:
     eerste byte 1 = laatste stuk, 0 = er komt meer. Een gekoppelde telefoon (pincode van het
     e-paper, KEY2 3 s) geldt als ingelogd; `X-Password` is daar niet nodig. Extra via BLE:
     `besturen` (2 bytes: stap, roer in %, zonder antwoord) en `status` (compact, 2× per seconde).
@@ -115,8 +115,8 @@ components:
       properties:
         bron:
           type: string
-          enum: [geen, controller, wifi]
-          description: Wie er nu bestuurt
+          enum: [geen, controller, wifi, bluetooth]
+          description: Wie er nu bestuurt (wifi = webpagina via WiFi, bluetooth = webpagina/app via BLE)
         controller:
           type: [string, "null"]
           description: Naam van de aangesloten USB-controller, of null

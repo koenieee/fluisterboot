@@ -242,6 +242,8 @@ open(f"{uit}/manifest.webmanifest", "w").write(json.dumps({
     "display": "standalone", "background_color": "#f4f6f8", "theme_color": "#034638", "lang": "nl", "icons": iconen},
     ensure_ascii=False, indent=1))
 # Service worker: eerst het net (nieuwste versie), na 4 s of zonder bereik de kopie uit de cache.
+# Altijd met cache: "no-cache": GitHub Pages geeft max-age=600, en dan gaf fetch() tot 10 min de oude
+# pagina uit de browsercache (vooral "/", dat los van index.html bewaard wordt). Nu een ETag-vraag (304).
 # De versie verandert met de pagina, dan ruimt hij de oude cache op.
 import hashlib
 versie = hashlib.sha256(bedien.encode()).hexdigest()[:10]
@@ -254,7 +256,7 @@ self.addEventListener("activate", e => e.waitUntil(caches.keys()
 self.addEventListener("fetch", e => {{
   const r = e.request;
   if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return;
-  const net = fetch(r).then(a => {{
+  const net = fetch(r, {{cache: "no-cache"}}).then(a => {{
     if (a.ok) {{ const kopie = a.clone(); caches.open(CACHE).then(c => c.put(r, kopie)); }}
     return a;
   }});

@@ -86,7 +86,7 @@ Onder stap 0 is achteruit. Van vooruit naar achteruit kost daardoor altijd een e
 
 **Het relais schakelt nooit onder gas.** Bij een wissel van richting gaat het gas eerst naar 0,
 dan `relais_pauze_ms` wachten, relais om, nog eens `relais_pauze_ms`, en pas dan gas. Dat geldt
-voor elke bron (controller, WiFi). Zonder voeding of na een storing staat het relais op vooruit.
+voor elke bron (controller, WiFi, Bluetooth). Zonder voeding of na een storing staat het relais op vooruit.
 
 Minder stappen instellen terwijl je vaart? Dan wordt de huidige stap meteen begrensd.
 

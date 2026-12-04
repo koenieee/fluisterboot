@@ -113,7 +113,7 @@ fn verzoek_fouten() {
 #[test]
 fn antwoord_als_json() {
     let a = Antwoord { code: 401, json: json!({"fout": "x"}) };
-    let v: serde_json::Value = serde_json::from_slice(&antwoord_json(&a)).unwrap();
+    let v: serde_json::Value = serde_json::from_slice(&antwoord_json(&a, None)).unwrap();
     assert_eq!(v, json!({"code": 401, "json": {"fout": "x"}}));
 }
 

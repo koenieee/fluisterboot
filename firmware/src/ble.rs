@@ -4,7 +4,7 @@
 //!
 //! | Kenmerk    | Soort                 | Inhoud |
 //! |------------|-----------------------|--------|
-//! | `verzoek`  | write                 | JSON `{"m","p","b"}` in stukken (`ble_kader`) → `api::verwerk()` |
+//! | `verzoek`  | write                 | JSON `{"m","p","b","id"}` in stukken (`ble_kader`) → `api::verwerk()` |
 //! | `antwoord` | notify                | `{"code","json"}` in stukken |
 //! | `status`   | read + notify (2 Hz)  | compacte status in stukken |
 //! | `besturen` | write (zonder antwoord) | 2 bytes: stap, roer in % (`ble_kader::besturen_uit`) |
@@ -34,16 +34,19 @@ use crate::api::{self, Verzoek};
 use crate::besturing::{Melding, Status};
 use crate::ble_ota::{self, Ontvanger, Uitkomst};
 use crate::ble_kader::{
-    antwoord_json, besturen_uit, controleer_geavanceerd, pin_uit, stukken, verzoek_uit_json,
+    antwoord_json, besturen_uit, controleer_geavanceerd, pin_uit, stukken, verzoek_id, verzoek_uit_json,
     Koppelmodus, Samensteller,
 };
 use crate::instellingen::Instellingen;
 use crate::net::{ram_intern, NetOmgeving, OTA_BEZIG};
+use crate::ota_flash::Flash;
 
 const DIENST: &str = "1b50ca63-672c-40c2-a94c-0f46bcd15559";
 /// ATT-fout "onvoldoende authenticatie": de telefoon start dan het koppelen
 const ATT_ONVOLDOENDE_AUTHEN: u8 = 0x05;
 const STATUS_PERIODE: Duration = Duration::from_millis(500);
+/// Zo vaak proberen per stuk bij een volle zendbuffer: 5 × 10 ms en dan 40 ms, samen ~1,8 s
+const STUUR_POGINGEN: u32 = 50;
 /// Zo lang zonder OTA-pakket: afbreken
 const OTA_STIL: Duration = Duration::from_secs(15);
 
@@ -285,7 +288,7 @@ fn draai(deps: Deps, klaar: Sender<()>) -> anyhow::Result<()> {
                 }
                 s.stuurde = true;
                 drop(s);
-                let _ = tx_besturen.send(Melding::Api { stap, roer });
+                let _ = tx_besturen.send(Melding::Api { stap, roer, ble: true });
             }
             Err(e) => log::warn!("BLE-besturen: {e}"),
         }
@@ -337,56 +340,6 @@ fn snelle_verbinding(conn: u16) {
     // 251 bytes per linklaagpakket, 2120 µs
     let r3 = unsafe { ble_gap_set_data_len(conn, 251, 2120) };
     ::log::info!("OTA: interval nu {:.1} ms; snellere verbinding gevraagd (interval {r1}, 2M PHY {r2}, DLE {r3}; 0 = gelukt)", interval_ms(conn));
-}
-
-/// Schrijft het image rechtstreeks in het volgende app-slot. Niet via `esp_ota_begin`: die
-/// wist ofwel alles in één keer (met maar 1 tick vrij per 20 ms: de besturingslus kreeg 2 s
-/// geen beurt, task-watchdog, reden 6), ofwel per sector midden in de stroom (interrupt-
-/// watchdog, reden 5, met twee vensters onderweg). Daarom zelf wissen per
-/// 64 KB met 20 ms rust ertussen. `esp_ota_set_boot_partition` controleert het image.
-struct Flash {
-    slot: *const esp_idf_svc::sys::esp_partition_t,
-}
-
-/// Wisblok; daartussen krijgt de rest (besturingslus) de tijd
-const WISBLOK: usize = 64 * 1024;
-
-impl Flash {
-    fn begin(grootte: u32) -> anyhow::Result<Self> {
-        use esp_idf_svc::sys::*;
-        // Een image dat nog op goedkeuring wacht (eerste 30 s) niet overschrijven:
-        // dan klopt de rollback niet meer
-        let mut stand: esp_ota_img_states_t = 0;
-        let lopend = unsafe { esp_ota_get_running_partition() };
-        if unsafe { esp_ota_get_state_partition(lopend, &mut stand) } == 0
-            && (stand == esp_ota_img_states_t_ESP_OTA_IMG_PENDING_VERIFY
-                || stand == esp_ota_img_states_t_ESP_OTA_IMG_NEW)
-        {
-            anyhow::bail!("de huidige firmware is nog niet goedgekeurd (eerste 30 s na de start)");
-        }
-        let slot = unsafe { esp_ota_get_next_update_partition(core::ptr::null()) };
-        anyhow::ensure!(!slot.is_null(), "geen OTA-slot");
-        let maat = unsafe { (*slot).size } as usize;
-        anyhow::ensure!(grootte as usize <= maat, "image groter dan het slot");
-        let tot = (grootte as usize).div_ceil(WISBLOK) * WISBLOK;
-        for van in (0..tot.min(maat)).step_by(WISBLOK) {
-            esp!(unsafe { esp_partition_erase_range(slot, van, WISBLOK.min(maat - van)) })?;
-            std::thread::sleep(Duration::from_millis(20));
-        }
-        Ok(Self { slot })
-    }
-
-    fn schrijf(&mut self, offset: u32, d: &[u8]) -> anyhow::Result<()> {
-        use esp_idf_svc::sys::*;
-        esp!(unsafe { esp_partition_write(self.slot, offset as usize, d.as_ptr().cast(), d.len()) })?;
-        Ok(())
-    }
-
-    /// Image controleren en als volgende opstart zetten
-    fn af(self) -> anyhow::Result<()> {
-        esp_idf_svc::sys::esp!(unsafe { esp_idf_svc::sys::esp_ota_set_boot_partition(self.slot) })?;
-        Ok(())
-    }
 }
 
 /// Een lopende OTA via Bluetooth
@@ -567,8 +520,11 @@ fn lus(
                         log::info!("BLE-verzoek: {m} {p} → {}", a.code);
                     }
                 }
-                if let Some(conn) = staat().vertrouwd.filter(|c| *c == conn) {
-                    stuur(antwoord, conn, &antwoord_json(&a));
+                // Eerst de lock los (`let`): in een `if let` blijft hij het hele blok vast,
+                // en stuur() kijkt bij een volle buffer zelf in staat() (deadlock → watchdog)
+                let vertrouwd = staat().vertrouwd.filter(|c| *c == conn);
+                if let Some(conn) = vertrouwd {
+                    stuur(antwoord, conn, &antwoord_json(&a, verzoek_id(&bericht).as_ref()));
                 }
             }
             Err(mpsc::RecvTimeoutError::Timeout) => {}
@@ -583,7 +539,8 @@ fn lus(
             let bericht = status_json(deps)?;
             // Ook lezen (READ) geeft de laatste status; die eist een koppeling
             status.lock().set_value(&bericht);
-            if let Some(conn) = staat().vertrouwd {
+            let vertrouwd = staat().vertrouwd; // lock los vóór stuur(), zie boven
+            if let Some(conn) = vertrouwd {
                 stuur(status, conn, &bericht);
             }
         }
@@ -631,19 +588,30 @@ fn status_json(deps: &Deps) -> anyhow::Result<Vec<u8>> {
     .into_bytes())
 }
 
-/// Stuurt een bericht in stukken; bij een volle zendbuffer even wachten en opnieuw
+/// Stuurt een bericht in stukken; bij een volle zendbuffer wachten en opnieuw.
+/// Een groot antwoord (het logboek bij het verbinden, ~10 KB = ~57 stukken) vult de
+/// NimBLE-buffers sneller dan de telefoon ze ophaalt: 5 × 20 ms wachten was te kort, en
+/// dan bleef een half bericht bij de pagina staan waar het volgende antwoord achter plakte.
 fn stuur(kenmerk: &NimbleMutex<BLECharacteristic>, conn: u16, bericht: &[u8]) {
-    for stuk in stukken(bericht) {
-        let mut gelukt = false;
-        for _ in 0..5 {
-            if kenmerk.lock().notify_with(&stuk, conn).is_ok() {
-                gelukt = true;
-                break;
+    let probeer = |stuk: &[u8]| {
+        for poging in 0..STUUR_POGINGEN {
+            if kenmerk.lock().notify_with(stuk, conn).is_ok() {
+                return true;
             }
-            std::thread::sleep(Duration::from_millis(20));
+            if staat().vertrouwd != Some(conn) {
+                return false; // verbinding weg: wachten heeft geen zin
+            }
+            std::thread::sleep(Duration::from_millis(if poging < 5 { 10 } else { 40 }));
         }
-        if !gelukt {
-            // Niet geabonneerd of verbinding weg: de rest heeft geen zin
+        false
+    };
+    for (i, stuk) in stukken(bericht).enumerate() {
+        if !probeer(&stuk) {
+            log::warn!("BLE: zendbuffer bleef vol, bericht van {} bytes afgebroken bij stuk {i}", bericht.len());
+            // Vlag 2 = weggooien (ble_kader): anders plakt het volgende bericht aan dit halve
+            if i > 0 {
+                probeer(&[2]);
+            }
             return;
         }
     }

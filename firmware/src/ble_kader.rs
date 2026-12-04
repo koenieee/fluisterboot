@@ -2,7 +2,8 @@
 //! JSON naar `api::verwerk()`, de koppelmodus en de pincode. Zonder ESP-IDF, zodat
 //! het in de host-tests draait. De GATT-dienst zelf staat in `ble.rs`.
 //!
-//! Een stuk is `[vlag, data...]`: vlag 1 = laatste stuk, 0 = er komt meer.
+//! Een stuk is `[vlag, data...]`: vlag 1 = laatste stuk, 0 = er komt meer. Een stuk `[2]`
+//! (alleen ESP → telefoon) betekent: het halve bericht tot nu toe weggooien, het komt niet af.
 
 use std::time::{Duration, Instant};
 
@@ -89,9 +90,24 @@ pub fn verzoek_uit_json(b: &[u8]) -> Result<(Methode, String, Vec<u8>), String> 
     Ok((methode, pad, body))
 }
 
-/// `{"code": <code>, "json": <json>}` als bytes
-pub fn antwoord_json(a: &Antwoord) -> Vec<u8> {
-    json!({"code": a.code, "json": a.json}).to_string().into_bytes()
+/// Het `"id"` van een verzoek, als het er een heeft. De pagina koppelt het antwoord daarop,
+/// niet op de volgorde: na één verloren antwoord schoof anders alles een plek op (de status
+/// kreeg het log-antwoord).
+pub fn verzoek_id(b: &[u8]) -> Option<Value> {
+    #[derive(Deserialize)]
+    struct MetId {
+        id: Option<Value>,
+    }
+    serde_json::from_slice::<MetId>(b).ok()?.id.filter(|v| !v.is_null())
+}
+
+/// `{"code": <code>, "json": <json>}` als bytes, met `"id"` van het verzoek als dat er was
+pub fn antwoord_json(a: &Antwoord, id: Option<&Value>) -> Vec<u8> {
+    let mut v = json!({"code": a.code, "json": a.json});
+    if let Some(id) = id {
+        v["id"] = id.clone();
+    }
+    v.to_string().into_bytes()
 }
 
 /// Koppelmodus: actief tot `KOPPELTIJD` na de laatste start
@@ -208,6 +224,20 @@ mod tests {
         assert_eq!(serde_json::from_slice::<Value>(&b).unwrap(), json!({"servo_midden_us": 1450}));
         // Geen object: ongewijzigd door
         assert_eq!(controleer_geavanceerd(&huidig, b"[1]").unwrap(), b"[1]");
+    }
+
+    #[test]
+    fn antwoord_draagt_id_van_verzoek() {
+        let a = Antwoord { code: 200, json: json!({"ok": true}) };
+        let id = verzoek_id(br#"{"m":"GET","p":"/api/status","id":7}"#);
+        assert_eq!(id, Some(json!(7)));
+        let v: Value = serde_json::from_slice(&antwoord_json(&a, id.as_ref())).unwrap();
+        assert_eq!(v, json!({"code": 200, "json": {"ok": true}, "id": 7}));
+        // Zonder id (oude pagina, tools/ble_ota.py): antwoord zonder id
+        assert_eq!(verzoek_id(br#"{"m":"GET","p":"/api/status"}"#), None);
+        assert_eq!(verzoek_id(b"kapot"), None);
+        let v: Value = serde_json::from_slice(&antwoord_json(&a, None)).unwrap();
+        assert!(v.get("id").is_none());
     }
 
     #[test]

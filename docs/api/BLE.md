@@ -29,19 +29,24 @@ Alle UUID's: `9a60ff5X-030a-4471-87e9-37afddc7d93d`, met X:
 | X | Naam | Soort | Inhoud |
 |---|---|---|---|
 | `a` | `status` | read + notify, 2× per s | compacte status als JSON, in stukken |
-| `b` | `antwoord` | notify | `{"code": 200, "json": {...}}` in stukken |
-| `c` | `verzoek` | write | `{"m": "GET"\|"POST", "p": "/api/...", "b": {...}}` in stukken |
+| `b` | `antwoord` | notify | `{"code": 200, "json": {...}, "id": 7}` in stukken |
+| `c` | `verzoek` | write | `{"m": "GET"\|"POST", "p": "/api/...", "b": {...}, "id": 7}` in stukken |
 | `d` | `besturen` | write zonder antwoord | 2 bytes, zie onder |
 | `e` | `ota` | write zonder antwoord + notify | firmware bijwerken, zie onder |
 
 Zet notify aan op `antwoord` (en op `ota` voor firmware bijwerken) voordat je verzoeken stuurt.
 Notify op `status` is alleen nodig als de app de status wil volgen.
 
+`"id"` is optioneel (getal of tekst): de ESP zet het ongewijzigd in het antwoord. Koppel antwoorden
+daarop, niet op de volgorde: een antwoord dat verloren gaat of te laat komt, verschuift anders alle
+volgende.
+
 ## Stukken (`verzoek`, `antwoord`, `status`)
 
 Een bericht gaat in stukken van hoogstens 180 bytes: `[vlag][data...]`. Vlag `1` = laatste
 stuk, `0` = er komt meer. Een leeg bericht is `[1]`. Een heel bericht is hoogstens 4096 bytes.
-Een fout (onbekende vlag, te lang) gooit weg wat de ESP al had.
+Een fout (onbekende vlag, te lang) gooit weg wat de ESP al had. Een stuk `[2]` van de ESP
+betekent: het halve bericht tot nu toe weggooien (zendbuffer bleef vol, het komt niet af).
 
 Er staat geen id in een verzoek: stuur het volgende verzoek pas na het antwoord op het vorige.
 

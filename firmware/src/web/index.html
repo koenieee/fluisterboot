@@ -156,6 +156,8 @@
   <h2>Logboek</h2>
   <pre id="log"></pre>
   <p><a href="/api/meetlog" download="meetlog.csv" id="meetlog">Meetlog downloaden (CSV)</a>: spanning, stroom, gas en roer, 10× per seconde, de laatste 10 minuten</p>
+  <p><a href="#" id="logdownload">Logboek downloaden (tekst)</a>: alle regels die de boot nog bewaart, met de tijd in seconden sinds de start</p>
+  <div class="melding" id="m-log"></div>
 </section>
 
 <section>
@@ -192,8 +194,8 @@ const BLE = window.isSecureContext;
 const DIENST = "1b50ca63-672c-40c2-a94c-0f46bcd15559";
 const KENMERK = {
   status: "9a60ff5a-030a-4471-87e9-37afddc7d93d",   // notify 2 Hz: gas, stap, roer, bron, ...
-  antwoord: "9a60ff5b-030a-4471-87e9-37afddc7d93d", // notify: {"code", "json"} in stukken
-  verzoek: "9a60ff5c-030a-4471-87e9-37afddc7d93d",  // write: {"m", "p", "b"} in stukken
+  antwoord: "9a60ff5b-030a-4471-87e9-37afddc7d93d", // notify: {"code", "json", "id"} in stukken
+  verzoek: "9a60ff5c-030a-4471-87e9-37afddc7d93d",  // write: {"m", "p", "b", "id"} in stukken
   besturen: "9a60ff5d-030a-4471-87e9-37afddc7d93d", // write zonder antwoord: [stap i8, roer % i8]
   ota: "9a60ff5e-030a-4471-87e9-37afddc7d93d",
 };
@@ -220,19 +222,34 @@ function samensteller(klaar) {
     if (b[0] === 1) { const t = new TextDecoder().decode(new Uint8Array(buf)); buf = []; klaar(t); }
   };
 }
-// De ESP beantwoordt verzoeken op volgorde: de wachters staan in dezelfde volgorde
+// Elk verzoek heeft een id; de ESP stuurt dat terug (ble_kader::antwoord_json). Op volgorde
+// koppelen ging mis na één verloren antwoord: dan kreeg de status het log-antwoord en zo verder.
+// Oudere firmware stuurt geen id terug: dan toch op volgorde.
+let bleId = 0;
 function bleAntwoord(t) {
-  const w = ble.wachters.shift();
+  let a; try { a = JSON.parse(t); } catch { a = null; }
+  if (a && a.id !== undefined) ble.idTerug = true;
+  // Onleesbaar en de firmware kent id's: niet aan een willekeurige vraag hangen, de time-out vangt het
+  if (!a && ble.idTerug) return;
+  const n = a && a.id !== undefined ? ble.wachters.findIndex(w => w.id === a.id) : 0;
+  if (n < 0) return; // antwoord op een verzoek dat al te laat was
+  const [w] = ble.wachters.splice(n, 1);
   if (!w) return;
-  try { w.ok(JSON.parse(t)); } catch (e) { w.nee(new Error("onleesbaar antwoord")); }
+  if (a) w.ok(a); else w.nee(new Error("onleesbaar antwoord"));
 }
 function bleVerzoek(m, p, b, ms) {
   if (!bleAan()) return Promise.reject(new Error("geen Bluetooth-verbinding"));
-  const json = new TextEncoder().encode(JSON.stringify(b === undefined ? { m, p } : { m, p, b }));
+  const id = ++bleId;
+  const json = new TextEncoder().encode(JSON.stringify(b === undefined ? { m, p, id } : { m, p, b, id }));
   return new Promise((ok, nee) => {
-    const w = {};
-    // Te laat: alle wachters weg, anders hoort elk volgend antwoord bij het verkeerde verzoek
-    const t = setTimeout(() => { for (const x of ble.wachters.splice(0)) x.nee(new Error("geen antwoord van de boot")); }, ms);
+    const w = { id };
+    // Te laat: alleen dit verzoek weg. Zonder id (oude firmware) alle wachters, anders hoort elk
+    // volgend antwoord bij het verkeerde verzoek.
+    const t = setTimeout(() => {
+      const weg = ble.idTerug ? ble.wachters.filter(x => x === w) : ble.wachters.slice();
+      ble.wachters = ble.wachters.filter(x => !weg.includes(x));
+      for (const x of weg) x.nee(new Error("geen antwoord van de boot"));
+    }, ms);
     w.ok = a => { clearTimeout(t); ok(a); };
     w.nee = e => { clearTimeout(t); nee(e); };
     gattNa(async () => {
@@ -288,7 +305,7 @@ async function bleVerbind() {
   for (const [naam, uuid] of Object.entries(KENMERK))
     k[naam] = await dienst.getCharacteristic(uuid).catch(() => null);
   if (!k.verzoek || !k.antwoord || !k.status || !k.besturen) throw new Error("deze firmware kent de Bluetooth-dienst niet");
-  ble.wachters = [];
+  ble.wachters = []; ble.idTerug = false;
   // Lezen eist een koppeling: hier vraagt de telefoon de eerste keer om de pincode
   snelStatus(new TextDecoder().decode(await k.status.readValue()));
   k.status.addEventListener("characteristicvaluechanged", samensteller(snelStatus));
@@ -406,7 +423,9 @@ let logNa = 0;
 async function logboek() {
   if (BLE && (!bleAan() || ble.ota)) return;
   try {
-    const j = await api("/api/log?na=" + logNa);
+    // Via Bluetooth hooguit 30 regels per keer: het hele logboek (~10 KB) bij het verbinden
+    // hield de lijn seconden bezet en vulde de zendbuffer van de ESP
+    const j = await api("/api/log?na=" + logNa + (BLE ? "&max=30" : ""));
     if (j.volgende < logNa) { $("log").textContent = ""; logNa = 0; return logboek(); }
     const el = $("log");
     const onderaan = el.scrollTop + el.clientHeight >= el.scrollHeight - 5;
@@ -778,15 +797,43 @@ $("upload").onclick = async () => {
 };
 
 // ── Via Bluetooth: meetlog, OTA, nieuwste firmware van de site ──
-if (BLE) $("meetlog").onclick = async e => {
+// Logboek als tekstbestand, via WiFi en Bluetooth (zelfde api); de boot bewaart de laatste regels
+function bewaar(tekst, naam, soort) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([tekst], { type: soort }));
+  a.download = naam;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000); // direct intrekken breekt de download soms
+}
+$("logdownload").onclick = async e => {
   e.preventDefault();
   try {
-    const csv = await api("/api/meetlog");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    a.download = "meetlog.csv";
-    a.click();
-    URL.revokeObjectURL(a.href);
+    melding("m-log", "Logboek ophalen …", true);
+    const j = await api("/api/log?na=0");
+    const regels = j.regels.map(([nr, tekst]) => nr + " " + tekst);
+    const tijd = new Date().toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-");
+    bewaar(regels.join("\n") + "\n", "flstrboot-log-" + tijd + ".txt", "text/plain");
+    melding("m-log", "Logboek: " + regels.length + " regels opgeslagen", true);
+  } catch (err) { melding("m-log", "Logboek: " + err.message, false); }
+};
+if (BLE) $("meetlog").onclick = async e => {
+  e.preventDefault();
+  // In blokken van 100 regels (~6 KB): één groot antwoord hield de lijn te lang bezet.
+  // Elke regel begint met nr; verder vanaf het laatste nr + 1, tot een blok niet vol is.
+  try {
+    let csv = "", na = 0;
+    for (;;) {
+      const regels = (await api("/api/meetlog?na=" + na + "&max=100")).split("\n").filter(r => r);
+      if (!csv) csv = regels[0] + "\n";
+      const data = regels.slice(1);
+      if (!data.length) break;
+      csv += data.join("\n") + "\n";
+      na = parseInt(data[data.length - 1]) + 1;
+      melding("m-beheer", "Meetlog: " + (csv.split("\n").length - 2) + " regels …", true);
+      if (data.length < 100) break; // bijgewerkt (er komen steeds nieuwe bij)
+    }
+    bewaar(csv, "meetlog.csv", "text/csv");
+    melding("m-beheer", "Meetlog: " + (csv.split("\n").length - 2) + " regels opgeslagen", true);
   } catch (err) { melding("m-beheer", "Meetlog: " + err.message, false); }
 };
 

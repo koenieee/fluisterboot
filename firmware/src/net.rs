@@ -246,7 +246,7 @@ pub struct NetOmgeving {
 impl Omgeving for NetOmgeving {
     fn opdracht(&self, o: api::Opdracht) -> Result<()> {
         let melding = match o {
-            api::Opdracht::Besturen { stap, roer } => Melding::Api { stap, roer },
+            api::Opdracht::Besturen { stap, roer } => Melding::Api { stap, roer, ble: false },
             api::Opdracht::Kanaal { kanaal, duty } => Melding::Kanaal { kanaal, duty },
             api::Opdracht::Stop => Melding::Stop,
             api::Opdracht::Centreren => Melding::Centreren,
@@ -502,8 +502,10 @@ fn ota_schrijven(req: &mut Request<&mut EspHttpConnection>, len: usize) -> Resul
     if len == 0 || len > MAX_IMAGE_SIZE {
         return Err(anyhow!("Ongeldige grootte {len} (max {MAX_IMAGE_SIZE})"));
     }
-    let mut ota = EspOta::new()?;
-    let mut update = ota.initiate_update()?;
+    // Zelf wissen per 64 KB met rust ertussen (ota_flash), zoals via Bluetooth. Met
+    // EspOta::initiate_update wiste esp_ota_begin het hele slot in één keer: de
+    // besturingslus stond dan > 2 s stil en de watchdog herstartte de ESP (reden 6).
+    let mut flash = crate::ota_flash::Flash::begin(len as u32)?;
     let mut buf = vec![0u8; 4096];
     let mut geschreven = 0;
     let mut stil = 0;
@@ -524,14 +526,15 @@ fn ota_schrijven(req: &mut Request<&mut EspHttpConnection>, len: usize) -> Resul
         if geschreven == 0 && buf[0] != IMAGE_MAGIC {
             return Err(anyhow!("Geen app-image (ELF in plaats van .bin?)"));
         }
-        update.write(&buf[..n])?;
+        flash.schrijf(geschreven as u32, &buf[..n])?;
         geschreven += n;
         crate::leds::ota_voortgang(Some((geschreven * 100 / len) as u8));
     }
     if geschreven != len {
         return Err(anyhow!("Afgebroken: {geschreven} van {len} bytes"));
     }
-    update.complete()?;
+    // Controleert het image en zet het als volgende opstart
+    flash.af()?;
     Ok(())
 }
 

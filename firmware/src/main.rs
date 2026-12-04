@@ -40,6 +40,7 @@ mod lusduur;
 mod meetlog;
 mod metingen;
 mod net;
+mod ota_flash;
 mod pca9685;
 mod rij;
 mod roer;

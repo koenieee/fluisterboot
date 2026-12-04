@@ -185,7 +185,7 @@ als het beeld 10 s stilstaat.
 ```
 firmware/src/
   main.rs         opstarten, I²C, veilige stand, KEY0-check; start netwerk, USB en besturing
-  besturing.rs    besturingslus (20 ms) met watchdog; kiest de bron: controller, WiFi of niets
+  besturing.rs    besturingslus (20 ms) met watchdog; kiest de bron: controller, WiFi, Bluetooth of niets
   rij.rs          alle meldingen per ronde in één keer verwerken
   bediening.rs    gasstappen, relaispauze, roercurves
   roer.rs         roerstand en servobegrenzer (slag, optrekken, rust)

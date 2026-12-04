@@ -82,6 +82,11 @@ mod logger {
     /// In plaats van `EspLogger::initialize_default()`
     pub fn start() {
         log::set_logger(&LOGGER).map(|()| LOGGER.0.filter().initialize()).unwrap();
+        // Bij een volle NimBLE-zendbuffer maakt notify_with een leeg pakket; NimBLE leest dan
+        // het kenmerk "zonder verbinding" en esp32-nimble meldt "the conn handle does not
+        // exist", bij elke nieuwe poging van ble::stuur(). Onschuldig; blijft de buffer
+        // echt vol, dan logt stuur() zelf een waarschuwing.
+        let _ = LOGGER.0.filter().set_target_level("esp32_nimble::server::ble_characteristic", log::LevelFilter::Error);
     }
 }
 

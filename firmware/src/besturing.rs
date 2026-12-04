@@ -56,8 +56,8 @@ pub enum Melding {
     Verbonden(&'static str),
     Invoer(Gamepad),
     Weg,
-    /// Via WiFi: gasstap en roer (−1 … 1)
-    Api { stap: i8, roer: f32 },
+    /// Via de webpagina/app: gasstap en roer (−1 … 1); `ble` = via Bluetooth, anders WiFi
+    Api { stap: i8, roer: f32, ble: bool },
     Stop,
     Instellingen(Instellingen),
     /// Webpagina wijst toetsen toe; herhalen, anders vervalt het na 1 s
@@ -82,6 +82,7 @@ pub enum Bron {
     Geen,
     Controller,
     Wifi,
+    Bluetooth,
 }
 
 /// Voor `GET /api/status`. Alles is wat wij sturen, behalve `metingen`.
@@ -174,7 +175,7 @@ pub fn besturen(
     let mut controller = None;
     let mut pad = Gamepad::default();
     // Laatste WiFi-commando: (wanneer, stap, roer)
-    let mut api: Option<(Instant, i8, f32)> = None;
+    let mut api: Option<(Instant, i8, f32, bool)> = None;
     let mut leren: Option<Instant> = None;
     let mut koppelscherm: Option<Instant> = None;
     let mut handleiding: Option<Instant> = None;
@@ -227,7 +228,7 @@ pub fn besturen(
                     controller = None;
                     pad = Gamepad::default();
                 }
-                Melding::Api { stap, roer } => api = Some((Instant::now(), stap, roer)),
+                Melding::Api { stap, roer, ble } => api = Some((Instant::now(), stap, roer, ble)),
                 Melding::Stop => {
                     bediening.stop();
                     api = None;
@@ -274,7 +275,9 @@ pub fn besturen(
                 let invoer = Invoer::van(&pad, bediening.profiel());
                 (Bron::Controller, bediening.stap(invoer, nu))
             }
-            (None, Some((_, stap, roer))) => (Bron::Wifi, bediening.api(stap, roer, nu)),
+            (None, Some((_, stap, roer, ble))) => {
+                (if ble { Bron::Bluetooth } else { Bron::Wifi }, bediening.api(stap, roer, nu))
+            }
             (None, None) => (Bron::Geen, bediening.los(nu)),
         };
         // Roer in stappen van 10 %, zodat het logboek niet volloopt bij sturen
@@ -402,6 +405,7 @@ pub fn besturen(
             Bron::Geen if leren.is_some() => Some("toewijzen"),
             Bron::Controller => controller,
             Bron::Wifi => Some("WiFi"),
+            Bron::Bluetooth => Some("Bluetooth"),
             Bron::Geen => None,
         };
         if nu.duration_since(gelogd) >= meetlog::INTERVAL {
